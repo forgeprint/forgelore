@@ -4293,3 +4293,42 @@ Ama `release.sh`'in çıktısı "builds these same artifacts again" diyordu, yan
 tam olarak benim yaptığım karşılaştırmaya davet edip yanlış sonuca götürüyordu.
 Metin düzeltildi: hash'lerin neden tutmayacağını ve yayımlanacak varlıkların
 CI'ınkiler olduğunu (provenance onlarda) söylüyor.
+
+### npm: yedi paket yayında, ve iki şey öğrenildi
+
+`forgelore@0.2.0` ve altı platform paketi npm'de. Baştan sona doğrulandı:
+
+```
+npm install forgelore@0.2.0 --prefer-online
+forgelore v0.2.0 darwin/arm64 go1.26.9
+2 packages have verified registry signatures
+```
+
+`go1.26.9` önemli: npm'den gelen ikili CI'ın `go.mod`'daki asgari Go ile
+derlediği, provenance'ı olan ikili. `dist/`'i sürümden indirip checksum'ladığım
+için böyle oldu — yerel `dist/` ile paketleseydim go1.27.1 ile derlenmiş
+ikililer giderdi.
+
+**Giriş ve OTP `[SEN]` kaldı.** `npm whoami` 401 verirken publish 404 diyor
+(kayıt `01M4Q6J8…`), ve 2FA kodunu ben giremem.
+
+**İki yeni kayıt:**
+
+- `01M4Q81W…` (decision) — publish'ten hemen sonraki `npm install` `notarget`
+  diyor; npm metadata'yı kendi önbelleğinden veriyor, yani hata kaydı değil
+  önbelleği anlatıyor. `--prefer-online` geçiyor. Bunu `fix` olarak kaydetmeye
+  çalıştım ve **doğrulama reddetti**: `fix` parmak izi istiyor, bu çıktının
+  tanınan diagnostik şekli yok. Doğrulama haklıydı, tip seçimim yanlıştı — ve
+  kaydın gövdesi zaten bunu söylüyordu.
+- `01M4Q81J…` (decision) — **ilk gözlenen isabetsiz enjeksiyon.** `E403`
+  ("cannot publish over the previously published versions") alınca Forgelore
+  Windows paketlerinin adlandırmasıyla ilgili kaydı enjekte etti: kendi
+  konusunda doğru, bu hatayla ilgisiz. Parmak izi npm hatasını **koduna** göre
+  anahtarlıyor (ADR-0025), ve npm az sayıda kod harcıyor, yani her `E403` aynı
+  parmak izi. İpucu yanlış değil, **belirsiz** — deneme protokolünün "yanlış
+  ipucu var mıydı" sorusunun gerçek cevabı bu, ve kaydedildi.
+
+Bir de şu doğrulandı: `forgelore-darwin-arm64@0.2.0` kayıt listesinde
+görünmezken aslında yayımlanmıştı; kesin kanıt tekrar publish'in `E403`
+vermesi. npm'in "may take a few minutes to become available" uyarısı
+metadata için de geçerli.
