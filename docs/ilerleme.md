@@ -1,34 +1,12 @@
 # İlerleme
 
-Oturumlar arası not defteri (plan, çalışma kuralı 9). Yeni bir oturuma
-başlarken önce bunu oku, sonra `docs/plan.md`'yi.
+Oturumlar arası günlük (plan, çalışma kuralı 9). Kronolojik, uzun, **yalnız
+eklenir**: gerekçeler ve bir şeyin nasıl bulunduğu tarihli bölümlerde, en
+yenisi en sonda.
 
-Dosya kronolojik ve uzun. **Nerede kaldığımız aşağıdaki özette**; gerekçeler
-ve nasıl bulunduğu tarihli bölümlerde, en yenisi en sonda.
-
-## Nerede kaldık — 2026-10-06
-
-| | |
-|---|---|
-| Son sürüm | **v0.1.10**, GitHub release attested, npm'de yedi paket, `latest` 0.1.10 |
-| Kayıt şeması | 1 |
-| Eşleme formatı | 2 (`claude-code` 2 kullanıyor; diğerleri 1) |
-| Ajanlar | Claude Code 2.1.291 **A** · Copilot CLI 1.0.91 **B** · Gemini CLI 0.62.0 **B** · Cursor 2026.10.01 **B** · Codex CLI doğrulanmamış |
-| Hata korpusu | 33 aile |
-| Ajan payload'ları | 26, altı ajan sürümünden; biri (2.1.291) filtrelenmiş bir dökümle |
-| Bu deponun kendi hafızası | `.forgelore/records/`'ta 11 kayıt (5 fix, 6 decision) |
-| Site | **https://forgeprint.github.io/forgelore/** — İngilizce ve Türkçe, ajanlar için ayrı sayfa ve `llms.txt` |
-
-Yayım zinciri elle müdahale istemiyor: etiket → `release.yml` derler, attest
-eder, **taslak** çıkarır; taslağı bir insan yayımlayınca `npm.yml` paketleri
-release'ten indirip trusted publishing ile yayımlar.
-
-**Açık iş:** deneme haftası sürüyor (2026-10-06 başladı, **tek kişilik**,
-bu depoda). Günlük akış ve sonundaki ölçüm için en alttaki bölüme bak.
-
-Codex CLI bilerek `unverified` bırakıldı: engel erişim değil,
-`hooks.json`'ın yeri ve biçimi. Nerede kalındığı en alttaki Codex
-bölümünde yazılı.
+**Nerede kaldığımız burada değil, `docs/durum.md`'de.** Yeni bir oturum oradan
+başlar; buraya bir gerekçe ya da bir bölüm gerektiğinde gelir. Bu dosyanın
+başındaki özet tablosu 2026-12-05'te oraya taşındı, çünkü 6 Ekim'de kalmıştı.
 
 ---
 
