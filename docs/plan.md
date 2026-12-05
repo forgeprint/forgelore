@@ -16,7 +16,7 @@ Bu proje **adım adım, her adımda kullanıcıya sorularak** ilerler. Kurallar:
 6. **Yeni bağımlılık ekleme yasağı.** Go standart kütüphanesi ve `modernc.org/sqlite` dışında hiçbir bağımlılık eklenmez. Eklenmesi gerektiğini düşünüyorsan önce kullanıcıya sor. Onaylanırsa bir ADR yaz ve bağımlılığı `vendor/` altına al.
 7. **Ajanlar hakkında hafızadan bilgi kullanma.** Bir ajanın (Claude Code, Codex, Gemini CLI vb.) hook formatı, olay adları ya da dosya yolları hakkında kod yazmadan önce, o ajanın **güncel resmî dokümantasyonunu** kontrol et, bulduğun kaynağı rapora yaz. Emin olamadığın alanı "doğrulanmadı" olarak işaretle.
 8. **Belirsizlikte tahmin yürütme, sor.** Soruyu kod yorumuna gömme, kullanıcıya sor.
-9. Her fazın sonunda `docs/ilerleme.md` dosyasını güncelle: tamamlanan adımlar, alınan kararlar, açık sorular. Yeni bir oturumda bu dosyayı okuyarak kaldığın yerden devam et.
+9. Her fazın sonunda `docs/ilerleme.md` dosyasını güncelle: tamamlanan adımlar, alınan kararlar, açık sorular. Bu dosya yalnız eklenir. Ardından `docs/durum.md`'yi bugünkü duruma göre **üzerine yaz**: son sürüm, neyin neye karşı doğrulandığı, açık işler, sırada ne var. Yeni bir oturumda önce `durum.md`'yi okuyarak kaldığın yerden devam et; `ilerleme.md`'ye gerekçe gerektiğinde bak. (2026-12-05'te ikiye ayrıldı; öncesinde tek dosyaydı ve özeti bayatlamıştı.)
 
 ---
 
@@ -83,7 +83,8 @@ adapters/                 ajan eşleme dosyaları (binary'ye gömülür)
 testdata/                 ajan olay örnekleri, hata örnekleri
 docs/
   adr/                    mimari karar kayıtları
-  ilerleme.md             oturumlar arası ilerleme notu
+  durum.md                bugünkü durum, üzerine yazılır
+  ilerleme.md             oturumlar arası günlük, yalnız eklenir
 vendor/
 ```
 

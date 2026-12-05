@@ -5,13 +5,16 @@ runtime dependencies. See `README.md` for what it does.
 
 ## Read these first, in this order
 
-1. **`docs/ilerleme.md`** — where the work stands: steps completed, decisions
-   taken, open items, what is next. Turkish. This is the notebook between
-   sessions; start every session here.
-2. **`docs/plan.md`** — the plan and the locked decisions K1 to K15. The source
+1. **`docs/durum.md`** — where the work stands today: the last release, what
+   is verified against what, open items, what is next. Turkish, short, and
+   overwritten at the end of every step. Start every session here.
+2. **`docs/ilerleme.md`** — the log between sessions: what was done and why,
+   dated, newest last. Turkish, long, append-only. Read the last section or
+   two, and the section a line in `durum.md` points at; not the whole file.
+3. **`docs/plan.md`** — the plan and the locked decisions K1 to K15. The source
    of truth for anything architectural. Turkish.
-3. **`docs/adr/`** — one record per decision, with the costs named. English.
-4. **`docs/record-format.md`** — the normative record format, schema version 1.
+4. **`docs/adr/`** — one record per decision, with the costs named. English.
+5. **`docs/record-format.md`** — the normative record format, schema version 1.
 
 ## How this project is worked on
 
@@ -38,12 +41,14 @@ These rules come from `docs/plan.md` and are not optional.
   report. Mark anything you could not verify as unverified.
 - **Do not guess at an ambiguity.** Ask the user. Do not bury the question in a
   code comment.
-- **Update `docs/ilerleme.md`** at the end of every step: what was done, what
-  was decided, what is still open. A session that does not update it has lost
-  the work for the next one.
+- **Update both notes** at the end of every step. Append to
+  `docs/ilerleme.md`: what was done, what was decided, what is still open.
+  Then overwrite `docs/durum.md` so it is true today; re-run the source of any
+  line you change rather than writing it from memory. A session that skips
+  this has lost the work for the next one.
 
 The user writes Turkish; answer in Turkish. Public documents and code comments
-are English; internal notes (`docs/ilerleme.md`, `docs/plan.md`) are Turkish.
+are English; internal notes (`docs/durum.md`, `docs/ilerleme.md`, `docs/plan.md`) are Turkish.
 
 ## Forgelore is installed here
 
@@ -123,7 +128,7 @@ twenty seconds. `go test -short ./...` skips it.
   in `git status`. Format a directory you own instead: `gofmt -w ./internal`,
   `gofmt -w ./cmd`. If it has already happened, `git checkout -- vendor/`.
 - `.gitattributes` forces LF everywhere else. A shell script checked out with
-  CRLF fails on its shebang line, and this project is developed on Windows.
+  CRLF fails on its shebang line, and this project is developed on Windows and macOS.
 - Shell scripts need their executable bit set explicitly on Windows:
   `git add --chmod=+x scripts/foo.sh`.
 - Commits are signed off: `git commit -s`. The DCO application on GitHub checks
