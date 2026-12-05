@@ -18,7 +18,7 @@ ezberden yazma.
 | Ajan payload'ları | 31 payload ve 3 döküm, yedi ajan sürümünden (`testdata/agents/*/*/`) |
 | Bu deponun kendi hafızası | 15 kayıt: 7 fix, 8 decision, biri superseded (`forgelore stats`) |
 | A/B | kapalı: `control_percent: 0` (`.forgelore/config.yaml`) |
-| Dal | `instruction-layer`, `main`'den ayrıldı, push edilmedi. `main` de `origin/main`'den üç commit ileride (`git status -sb`) |
+| Dal | `main`, `origin/main`'den sekiz commit ileride, push edilmedi (`git status -sb`) |
 | Site | https://forgeprint.github.io/forgelore/ |
 
 Yayım zinciri: etiket → `release.yml` derler, attest eder, **taslak** çıkarır;
@@ -33,10 +33,9 @@ yayımlandı, taslak yayımlanmadı.
   Dikkat: yayımlamak `npm.yml`'i tetikler ve 0.2.0 npm'de zaten var; aynı
   sürümü yeniden yayımlamak `E403` verir (kayıt `01M4Q81J…`). İş akışının
   kırmızı bitmesi beklenir, denenmedi.
-- `[SEN]` **`main`'i push etmek.** Üç commit (`c43d5c5`, `abd8205`, `0021fe9`)
-  12 Ekim'deki push'tan sonra, npm yayımı sırasında atıldı. `site/` `main`'e
-  push edilince yayına girer.
-- `[SEN]` **`instruction-layer` dalını `main`'e almak** (ileri sarma yeter).
+- `[SEN]` **`main`'i push etmek.** Sekiz commit: üçü (`c43d5c5`, `abd8205`,
+  `0021fe9`) 12 Ekim'deki push'tan sonra npm yayımı sırasında atıldı, beşi
+  5 Aralık'ın devir notu işi. `site/` `main`'e push edilince yayına girer.
 - **`doctor` kendi ikilisinin eskidiğini söylemiyor.** Öneri, karar bekliyor:
   `ilerleme.md`, 2026-12-05 bölümü.
 - **Codex CLI** bilerek `unverified`: engel erişim değil, `hooks.json`'ın yeri

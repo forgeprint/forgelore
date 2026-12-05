@@ -4402,3 +4402,6 @@ Testler: `./scripts/test.sh` yeşil. Değişen şey belge ve bir ayar dosyası;
 kod değişmedi.
 
 **Kullanıcıya kalanlar** `docs/durum.md`'nin "Açık işler" başlığında.
+
+Aynı gün, sonradan: `instruction-layer` kullanıcının onayıyla `main`'e ileri
+sarıldı ve dal silindi. `main` hâlâ push edilmedi.
