@@ -4310,3 +4310,95 @@ Bir de şu doğrulandı: `forgelore-darwin-arm64@0.2.0` kayıt listesinde
 görünmezken aslında yayımlanmıştı; kesin kanıt tekrar publish'in `E403`
 vermesi. npm'in "may take a few minutes to become available" uyarısı
 metadata için de geçerli.
+
+## 2026-12-05 — devir notu ikiye ayrıldı, ve ikili bir sürüm gerideydi
+
+Depo dışından yapılan bir okuma beş şey söyledi. Beşi de kaynağından
+denetlendi; beşi de doğruydu, ikisi söylenenden fazlasını taşıyordu.
+
+### 1. Özet 6 Ekim'de kalmıştı
+
+Bu dosyanın başındaki "Nerede kaldık" tablosu v0.1.10, 11 kayıt ve süren bir
+deneme diyordu; aynı dosyanın sonu v0.2.0'ı ve denemenin kapanışını
+anlatıyordu. Tablonun her satırı yeniden ölçüldü:
+
+| Satır | 6 Ekim | 5 Aralık | Kaynak |
+|---|---|---|---|
+| Son sürüm | v0.1.10 | v0.2.0, npm `latest` 0.2.0, GitHub'da taslak | `git tag`, `npm view`, `gh release list` |
+| Eşleme formatı 2 | yalnız `claude-code` | `claude-code` ve `codex-cli` | `internal/agent/mappings/*.json` |
+| Claude Code | 2.1.291 | 2.1.296 | eşlemenin `verified_against` alanı |
+| Hata korpusu | 33 aile | 33 aile | `testdata/errors/*/` |
+| Payload | 26, altı sürüm | 31 ve 3 döküm, yedi sürüm | `testdata/agents/*/*/` |
+| Depo hafızası | 11 (5 fix, 6 decision) | 15 (7 fix, 8 decision, biri superseded) | `forgelore stats` |
+
+Eşleme formatı satırı bayat değil, baştan eksikti: `codex-cli` de 2 taşıyor.
+
+### 2. Dosya ikiye ayrıldı (kullanıcı kararı)
+
+4.334 satır ve 54 bölümlük bir dosyaya "her oturuma buradan başla" demek,
+başındaki özeti tek gerçek giriş yapıyordu, ve o özet eklenen bir dosyanın
+üzerine yazılan tek parçasıydı; unutulması kolaydı ve unutuldu.
+
+- `docs/durum.md` yeni: kısa, her adımın sonunda **üzerine yazılır**, her
+  satırı kaynağıyla. Kardeş proje evomem'in düzeni.
+- Bu dosya artık yalnız eklenir.
+- `docs/plan.md` çalışma kuralı 9 iki dosyayı da adlandırıyor. K1–K15'e
+  dokunulmadı.
+- `CLAUDE.md`'nin okuma sırası `durum.md` ile başlıyor.
+
+### 3. A/B kapatıldı (kullanıcı kararı)
+
+`.forgelore/config.yaml` deneme kapandıktan sonra da `control_percent: 20`
+taşıyordu, yani beş oturumdan biri ipucu almıyordu. `docs/team-trial.md`
+bunu gelecek denemeler için zaten "wrong call" diye yazmıştı; bu deponun
+kendi ayarı için karar yazılmamıştı. Şimdi `0`, tuz `trial-1` olarak kaldı.
+
+### 4. Kurulu ikili v0.1.10'du, ve bu üç şeyi birden saklıyordu
+
+`~/.local/bin/forgelore` 6 Ekim'den kalmaydı. Deneme günlüğünün birinci günü
+aynı hatayı yazmıştı ("PATH'teki ikili üç sürüm eskiydi").
+
+- **`scripts/install.sh` bunu düzeltmezdi.** v0.2.0 ve v0.1.11 release'leri
+  GitHub'da hâlâ **taslak**, "Latest" v0.1.10, ve betik `/releases/latest`'e
+  bakıyor. 12 Ekim'de paketler npm'e elle yayımlandı; taslak yayımlanmadı.
+- **Eski ikilinin `doctor`'ı yanlış kayma raporluyordu:** "claude-code
+  verified against 2.1.290, you have 2.1.296". Eşlemeler ikiliye gömülü, yani
+  eski ikili eski eşlemeyi okuyor; depodaki eşleme 2.1.296 diyor.
+- **İş hafızası bu makinede hiç çalışmamıştı.** Yeni ikilinin `doctor`'ı
+  "harvest on, nothing read yet" diyor: v0.2.0'ın getirdiği hasat, hook'ları
+  v0.1.10 çalıştırdığı için 12 Ekim'den beri tek döküm okumadı.
+
+Kurulum (kullanıcı onayıyla): `gh release download v0.2.0` ile
+`forgelore_darwin_arm64` ve `SHA256SUMS`, `shasum -a 256 -c` geçti, ikili
+yerine kondu. Şimdi `forgelore v0.2.0 darwin/arm64 go1.26.9`, yani CI'ın
+derlediği ikili. Eskisi `~/.local/bin/forgelore-0.1.10.bak`. Taslak
+yayımlanmadı.
+
+**Ürün bulgusu, karar bekliyor, kod yazılmadı:** `doctor` çalışan ikilinin
+sürümünü hiç yazmıyor ve eski olduğunu söyleyemiyor (`cmd/forgelore/
+maintenance.go`, `cmdDoctor`). Aynı hata iki kez yaşandı ve ikisinde de bir
+insan `--version` yazınca görüldü. Ağ çağrısı gerektirmeyen iki işaret var:
+depo bir git deposuysa bildiği en yeni `v*` etiketi, ve C10'un zaten
+kullandığı yol, yani ikilinin tanımadığı bir kayıt tipi ya da ayar anahtarı.
+İlki yalnız Forgelore'un kendi deposunda işe yarar; ikincisi her depoda.
+Hangisi, ya da ikisi birden, sorulacak.
+
+### 5. `main` uzak daldan üç commit ileride, ve sebebi yazılı değil
+
+`c43d5c5`, `abd8205`, `0021fe9`; üçü de imzalı. Bu dosya sebep söylemiyor.
+Zaman damgaları söylüyor: `origin/main` `551dcbe`'de (07:18), üç commit
+07:40 ile 08:06 arasında npm yayımı sırasında atıldı ve oturum orada bitti.
+"v0.2.0 çıktı" bölümünün npm kısmı bu yüzden uzakta yok. **Push edilmedi**;
+`[SEN]`.
+
+### Bir de
+
+- `CLAUDE.md` "developed on Windows" diyordu; proje iki makinede geliştiriliyor
+  (kullanıcı), cümle "Windows and macOS" oldu. CRLF ve exec-bit uyarıları
+  yerinde.
+- Bu adımın commit'leri `instruction-layer` dalında, push edilmedi.
+
+Testler: `./scripts/test.sh` yeşil. Değişen şey belge ve bir ayar dosyası;
+kod değişmedi.
+
+**Kullanıcıya kalanlar** `docs/durum.md`'nin "Açık işler" başlığında.
