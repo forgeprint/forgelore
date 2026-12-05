@@ -1,7 +1,10 @@
-# Team trial 1, started 2026-10-06. See docs/team-trial.md.
+# Team trial 1 ran 2026-10-06 to 2026-10-12 and is closed. See
+# docs/team-trial.md.
 #
-# One session in five gets no injections. Twenty rather than fifty because a
-# week cannot be powered to measure anything either way, and a bigger control
-# arm would cost usefulness and buy no significance.
-measure.ab.control_percent: 20
+# A/B is off. It was 20 during the trial, and that was the wrong call: the
+# week produced two sessions, both in the treatment arm, so a fifth of
+# sessions went without hints and nothing was compared. Turn it on when there
+# are tens of sessions per arm, not before. The salt stays so the ledger's
+# arms mean the same thing if it is.
+measure.ab.control_percent: 0
 measure.ab.salt: "trial-1"
