@@ -4405,3 +4405,7 @@ kod değişmedi.
 
 Aynı gün, sonradan: `instruction-layer` kullanıcının onayıyla `main`'e ileri
 sarıldı ve dal silindi. `main` hâlâ push edilmedi.
+
+Yine aynı gün: kullanıcının isteğiyle `main` push edildi (12 Ekim'in üç
+commit'i ve bugünküler). `site/` değişmediği için Pages'in yayımladığı içerik
+aynı. Taslak release'ler yayımlanmadı.
