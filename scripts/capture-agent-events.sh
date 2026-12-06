@@ -56,29 +56,43 @@ claude-code)
 codex-cli)
 	bin=codex
 	version_cmd=(--version)
-	config_path=".codex/hooks.json"
+	# Not where Codex looks. It is written for the record only: a project's
+	# .codex/hooks.json is read only in a trusted project, and this throwaway
+	# directory never is. The hooks reach Codex through -c below instead.
+	config_path="codex-hooks.json"
 	events=(SessionStart PostToolUse SessionEnd)
 	needs_model=(PostToolUse)
+	# Claude Code's shape: each event holds matcher groups, and each group
+	# holds handlers. The October profile wrote handlers straight under the
+	# event, one level short, and no hook ever fired.
 	write_config() {
 		local h hooks=""
 		for e in "${events[@]}"; do
-			h="{\"type\":\"command\",\"command\":\"$1 $e\"}"
+			h="{\"hooks\":[{\"type\":\"command\",\"command\":\"$1 $e\"}]}"
 			hooks="$hooks,\"$e\":[$h]"
 		done
 		printf '{"hooks":{%s}}' "${hooks:1}"
 	}
-	# Three things have to be forced, and only the first two were in the
-	# documentation this profile was written from.
+	# The same hooks as session-layer configuration, so nothing is written to
+	# the user's own ~/.codex. `codex exec --trust` would also load a project
+	# file, but it saves that trust in the user's config.toml for good.
 	#
-	# Hooks are off by default; project configuration needs trust; and
-	# `codex exec` sandboxes model-run commands, so the build the capture
-	# depends on may never execute. The sandbox flag is reasoned from the
-	# CLI's own --help and is **unverified** until a capture runs: if the
-	# session produces no tool event, that is the first thing to look at.
+	# Unverified: the documentation says untrusted projects still load user
+	# and system hooks, and does not say whether -c counts. If a capture
+	# produces nothing, that is the first thing to look at.
+	#
+	# --dangerously-bypass-hook-trust because every non-managed hook is
+	# skipped until a person trusts its hash in /hooks, and exec cannot ask.
+	# --dangerously-bypass-approvals-and-sandbox because exec sandboxes the
+	# commands the capture depends on.
 	run_session() {
+		local e flags=()
+		for e in "${events[@]}"; do
+			flags+=(-c "hooks.$e=[{hooks=[{type=\"command\",command=\"$work/capture.sh $e\"}]}]")
+		done
 		"$bin" exec --dangerously-bypass-hook-trust \
 			--dangerously-bypass-approvals-and-sandbox \
-			-c features.hooks=true "$1"
+			"${flags[@]}" "$1"
 	}
 	;;
 gemini-cli)

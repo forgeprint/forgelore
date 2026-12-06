@@ -4658,3 +4658,48 @@ hook'ları bağlam döndüremiyor, yani Faz 14'te değeri düşük.
 CLI 1.0.121, Cursor 2026.12.04). Gemini CLI kullanıcı kararıyla atlandı.
 Kabul kriterinin "drift issue kapalı" maddesi bu yüzden sağlanmadı: issue
 Gemini'yi ve Codex'i saydıkça açık kalacak. Codex Faz 13'ün işi.
+
+## 2026-12-06 — Faz 13 adım 1: Codex'in hook belgesi, ve Ekim'de neden hiçbir şey ateşlemedi
+
+Kaynak: `learn.chatgpt.com/docs/hooks` (`developers.openai.com/codex/hooks`
+oraya yönleniyor), `learn.chatgpt.com/docs/developer-commands`, ve
+`openai/codex` deposu `rust-v0.174.0` etiketinde (`config/src/hook_config.rs`,
+`hooks/src/engine/discovery.rs`, `hooks/schema/generated/`). Bir alt-ajan
+okudu.
+
+**Ekim'deki iki engel ikisi de profilde:**
+1. **Biçim bir seviye eksikti.** Codex Claude Code'un biçimini kullanıyor:
+   olay → matcher grupları → `hooks` içinde işleyiciler. Profil işleyicileri
+   doğrudan olayın altına yazıyordu. Üst düzeyde `deny_unknown_fields` var;
+   "sarmalayıcıyla oturum askıda kaldı" gözleminin sebebi büyük olasılıkla bu
+   — doğrulanmadı.
+2. **Proje dosyası güvenilmeyen projede hiç okunmuyor.** Belge: "loads hooks
+   only from trusted project layers… User and system hooks can still load in
+   untrusted projects." Yakalamanın geçici dizini hiç güvenilmiyor.
+
+**Karar (kullanıcı):** hook'lar `-c hooks.<Olay>=[…]` ile oturum katmanından
+veriliyor; hiçbir dosya yazılmıyor. `exec --trust` reddedildi: güveni
+kullanıcının `config.toml`'una kalıcı yazar. **Doğrulanmadı:** oturum
+katmanının güvenilmeyen projede yüklendiği belgede yazmıyor; ilk yakalama
+söyleyecek. `-c features.hooks=true` kaldırıldı (varsayılan açık).
+`--dangerously-bypass-hook-trust` kalıyor: yönetilmeyen her hook `/hooks`'ta
+hash'i onaylanana kadar atlanıyor ve `exec` soramıyor — kaynağa göre sessizce.
+
+**Eşleme bugün değişmedi; belgeye göre tutuyor:**
+- kabuk aracının adı `Bash` (eşleme `shell`, `bash`, `Bash` kabul ediyor);
+- `tool_input.command`;
+- `tool_response` Bash için düz bir **dize** — eşlemenin son çıktı yolu zaten
+  `tool_response`;
+- çıkış kodu alanı yok, yalnız modelin başlık metninde; başarısızlık
+  `output_has_diagnostic` ile karar veriliyor, PostToolUse sıfırdan farklı
+  çıkışta da ateşliyor;
+- bağlam `hookSpecificOutput.additionalContext`; PostToolUse'ta düz stdout
+  yok sayılıyor, SessionStart'ta düz stdout da çalışıyor;
+- SessionEnd `reason` her zaman `other`, `model` taşımıyor.
+
+0.160–0.174 sürüm notlarında biçimi ya da olay adlarını değiştiren bir şey yok.
+`transcript_path` dize ya da null; belge biçimin "kararlı arayüz olmadığını"
+söylüyor, yani döküm okunmayacak.
+
+Sıradaki: `[SEN]` Codex'i güncelle (0.160.0 kurulu, son kararlı 0.174.0) ve
+yakalamayı koş.

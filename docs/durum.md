@@ -38,7 +38,7 @@ gerekçe `ilerleme.md`'nin aynı tarihli bölümünde):
 |---|---|---|
 | 11 | Yayın zincirini kapat | **kod tarafı bitti**; kalan `[SEN]` taslak işi, aşağıda |
 | 12 | Doğrulanmış dört ajanın kayması | **bitti**, Gemini hariç (kullanıcı kararı) |
-| 13 | Codex CLI'ı doğrula | hook onayı (`/hooks`) dahil yakalama |
+| 13 | Codex CLI'ı doğrula | profil düzeltildi; `[SEN]` yakalama |
 | 14 | Kapsam: PreCompact, Gemini dökümü, MCP istemcileri, yeni ajanlar | kullanıcı seçer |
 | 15 | Dağıtım: Homebrew, winget, MCP registry, plugin pazarı, çok sistemli CI | kullanıcı seçer |
 | 16 | Bayat kayıt, npm parmak izi belirsizliği, ekip denemesi | her biri ADR ister |
@@ -65,4 +65,4 @@ gerekçe `ilerleme.md`'nin aynı tarihli bölümünde):
 
 ## Sırada ne var
 
-`[SEN]` taslakları kapat. Sonra Faz 13 (Codex CLI). Kullanıcı onaylayınca başlanır.
+Faz 13 adım 1 bitti (belge, yakalama profili düzeltildi). `[SEN]` Codex'i güncelleyip yakalamayı koş.
