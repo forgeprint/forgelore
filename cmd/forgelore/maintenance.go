@@ -5,6 +5,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"sort"
 	"strings"
 	"time"
@@ -118,6 +119,8 @@ func cmdDoctor(e env, args []string) error {
 	settings := cfg.Effective()
 	agents := agentStatuses()
 	work := workStatus(s, cfg)
+	binary := fmt.Sprintf("forgelore %s %s/%s %s", version, runtime.GOOS, runtime.GOARCH, runtime.Version())
+	stale := staleSigns(s.Root(), version, records, problems, configProblems)
 
 	// The secret scan is only as good as what is installed, so doctor says
 	// which half of it will run.
@@ -138,6 +141,8 @@ func cmdDoctor(e env, args []string) error {
 			rows = append(rows, setting{s.Key, s.Value, s.Source, s.From})
 		}
 		return writeJSON(e.stdout, struct {
+			Binary         string        `json:"binary"`
+			Stale          []string      `json:"stale,omitempty"`
 			Root           string        `json:"root"`
 			Records        int           `json:"records"`
 			Indexed        int           `json:"indexed"`
@@ -148,10 +153,11 @@ func cmdDoctor(e env, args []string) error {
 			Work           []string      `json:"work"`
 			Agents         []agentStatus `json:"agents"`
 			Config         []setting     `json:"config"`
-		}{s.Root(), len(records), indexed, skipped,
+		}{binary, stale, s.Root(), len(records), indexed, skipped,
 			problemStrings(problems), configProblemStrings(configProblems), gitleaks, work, agents, rows})
 	}
 
+	fmt.Fprintf(e.stdout, "binary   %s\n", binary)
 	fmt.Fprintf(e.stdout, "store    %s\n", relativeTo(e.wd, s.Root()))
 	fmt.Fprintf(e.stdout, "records  %d readable, %d skipped\n", len(records), skipped)
 	fmt.Fprintf(e.stdout, "index    %d records\n", indexed)
@@ -178,8 +184,18 @@ func cmdDoctor(e env, args []string) error {
 		fmt.Fprintf(e.stdout, "  %-30s %-10s  %s\n", s.Key, s.Value, from)
 	}
 
+	if len(stale) > 0 {
+		fmt.Fprintln(e.stdout, "\nthis binary may be out of date")
+		for _, line := range stale {
+			fmt.Fprintf(e.stdout, "  %s\n", line)
+		}
+		fmt.Fprintln(e.stdout, "  check with: forgelore --version, against the latest release")
+	}
+
 	if len(problems) == 0 && len(configProblems) == 0 {
-		fmt.Fprintln(e.stdout, "\nnothing to report")
+		if len(stale) == 0 {
+			fmt.Fprintln(e.stdout, "\nnothing to report")
+		}
 		return nil
 	}
 	fmt.Fprintln(e.stdout)

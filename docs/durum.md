@@ -17,7 +17,7 @@ yazma.
 | Ajanlar, doğrulanan → yayımlanan | Claude Code 2.1.296 → 2.1.337 · Copilot CLI 1.0.91 → 1.0.121 · Gemini CLI 0.62.0 → 0.72.0 · Cursor 2026.10.01 → 2026.12.04 · Codex CLI hiç → 0.174.0 (`./scripts/drift-versions.sh`) |
 | Hata korpusu | 33 aile, sekiz araç (`testdata/errors/*/`) |
 | Ajan payload'ları | 31 payload ve 3 döküm (`testdata/agents/*/*/`) |
-| Bu deponun kendi hafızası | 15 kayıt: 7 fix, 8 decision (`forgelore stats`); kuyrukta 1 `work` adayı (`forgelore doctor`) |
+| Bu deponun kendi hafızası | 15 kayıt: 7 fix, 8 decision (`forgelore stats`); kuyruk boş (`forgelore review`) |
 | İş hafızası hasadı | açık, bu makinede 1 döküm okundu (`forgelore doctor`) |
 | A/B | kapalı: `control_percent: 0` (`.forgelore/config.yaml`) |
 | Açık issue | "Agent drift: a mapping is behind a released version", 2026-11-30 (`gh issue list`) |
@@ -36,7 +36,7 @@ gerekçe `ilerleme.md`'nin aynı tarihli bölümünde):
 
 | Faz | Konu | İlk adım |
 |---|---|---|
-| 11 | Yayın zincirini kapat | `npm.yml` yayımlanmış sürümü atlasın; `[SEN]` taslakları yayımla |
+| 11 | Yayın zincirini kapat | **kod tarafı bitti**; kalan `[SEN]` taslak işi, aşağıda |
 | 12 | Doğrulanmış dört ajanın kayması | resmî belgeleri oku; `[SEN]` yakalama |
 | 13 | Codex CLI'ı doğrula | hook onayı (`/hooks`) dahil yakalama |
 | 14 | Kapsam: PreCompact, Gemini dökümü, MCP istemcileri, yeni ajanlar | kullanıcı seçer |
@@ -45,15 +45,23 @@ gerekçe `ilerleme.md`'nin aynı tarihli bölümünde):
 
 ## Açık işler
 
-- `[SEN]` **v0.2.0 ve v0.1.11 taslaklarını yayımlamak.** Faz 11 adım 2
-  önce yapılırsa `npm.yml` 0.2.0'ın zaten npm'de olmasına takılmaz.
-- **Faz 11 adım 3 kararı:** `doctor` ikilinin eskidiğini hangi işaretle
-  söylesin — git etiketi, tanınmayan tip/ayar, ya da ikisi.
+- `[SEN]` **Taslaklar, sırası ve tehlikesiyle.** `release` olayı etiketin
+  commit'indeki `npm.yml`'i koşar, yani bugünkü düzeltme bu iki taslağa
+  yetişmez (`ilerleme.md`, 2026-12-06 Faz 11).
+  - **v0.2.0'ı yayımla**, "Set as the latest release" işaretli. `npm.yml`
+    ilk pakette `E403` ile kırmızı biter; npm'de hiçbir şey değişmez.
+  - **v0.1.11'i normal sürüm olarak yayımlama.** 0.1.11 npm'de yok; eski
+    iş akışı onu yayımlar ve npm `latest`'i 0.2.0'dan 0.1.11'e geri gider.
+    Taslağı sil, ya da yayımlanacaksa "pre-release" işaretle (`npm.yml`
+    ön sürümü atlar).
+- **`npm.yml` eski bir hattan çıkan sürümde `latest`'i geri taşır.** Bir
+  sonraki etiketten önce yazılmalı; karar bekliyor (`--tag` adı).
 - **Doğrulanmamış iki iddia** (Faz 12 adım 1): Cursor'ın Grok Build'e, Gemini
   CLI'ın Antigravity CLI'a dönüştüğü.
 - **Gemini CLI döküm ayrıştırıcısı yazılmadı**: modele ulaşan bir yakalama
   gerekiyor (kayıt `01M47KN8K9…`).
+- Bu adımın commit'i push edilmedi (`git status -sb`).
 
 ## Sırada ne var
 
-Önerilen: Faz 11. Kullanıcı onaylayınca başlanır.
+`[SEN]` taslakları kapat; sonra Faz 12. Kullanıcı onaylayınca başlanır.

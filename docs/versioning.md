@@ -63,14 +63,24 @@ reviews.
 
 ### A new value in a closed enum is not a schema change
 
-`type` and `source` are closed enums, validated strictly. Phase 10 added
-`type: work` and `source: distill` and the schema stayed at **1**, which is a
-decision with a visible cost, so it is written here rather than inferred.
+Phase 10 added `type: work` and `source: distill` and the schema stayed at
+**1**, which is a decision with a visible cost, so it is written here rather
+than inferred.
 
-An older binary meeting one of those values refuses the record and reports it
-through `doctor`. It does not misread it, and it does not touch it — the file
-stays exactly as the newer binary wrote it, so updating the older binary is the
-whole fix. What the team loses meanwhile is that one record, not the store.
+The two fields do not degrade the same way. This section said until
+2026-12-06 that both are closed enums; only `source` is.
+
+- An unknown **`type`** is read and preserved, and behaves like a `note`:
+  searchable, never injected (ADR-0016). An older binary meeting `type: work`
+  keeps the record but does not put it in the session-start index.
+- An unknown **`source`** fails validation, so an older binary skips the
+  record.
+
+Neither is misread, and neither file is touched — it stays exactly as the newer
+binary wrote it, so updating the older binary is the whole fix. What the team
+loses meanwhile is one record's behaviour, not the store. `doctor` names both
+under "this binary may be out of date", together with a setting the binary
+does not know.
 
 The alternative was `schema: 2`, which says "an older reader cannot read this"
 more loudly. It would also have made every record in the store unreadable to

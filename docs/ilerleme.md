@@ -4469,3 +4469,64 @@ web arayüzü, SKILL.md önerisi) Faz 16'da "önerilmiyor" diye ve hangi kararla
 çatıştığı yazılı olarak duruyor. Sıra önerisi 11 → 12 → 13.
 
 Testler: `./scripts/test.sh` (aşağıda). Kod değişmedi.
+
+## 2026-12-06 — Faz 11: npm.yml, `doctor`'ın sürümü, ve taslaklar için bir uyarı
+
+Kullanıcı kararları: `doctor` iki işareti birden kullansın; `npm.yml`
+düzeltmesi taslaklardan önce gelsin.
+
+### `npm.yml` yayımlanmış sürümü atlıyor
+
+Her tarball'dan önce `npm view <ad>@<sürüm> version`; çıktı doluysa `::warning::`
+yazıp geçiyor. Çıkış koduna değil çıktıya bakıyor: bazı npm sürümleri olmayan
+bir sürüm için hiçbir şey basmadan 0 ile çıkıyor. İki sahte tarball'la denendi
+(`forgelore@0.2.0` atlandı, `forgelore@9.9.9` yayımlanacaktı).
+
+### Ama bu düzeltme bekleyen iki taslağa yetişmiyor
+
+`release` olayıyla koşan iş akışı etiketin commit'indeki dosyayı koşuyor.
+Belge bunu açıkça söylemiyor (olaylar sayfasında yalnız `GITHUB_SHA` = "Last
+commit in the tagged release"); kanıt depodan: son `npm.yml` koşusunun
+`head_sha`'sı `b186dca`, yani `v0.1.10` etiketinin commit'i. v0.2.0 ve v0.1.11
+etiketleri eski `npm.yml`'i taşıyor.
+
+Bundan çıkan, `plan.md`'nin Faz 11 adım 1'inde yazılı olmayan bir tehlike:
+**0.1.11 npm'de yok.** v0.1.11 taslağı yayımlanırsa eski iş akışı 0.1.11'i
+yayımlar, ve `npm publish` `--tag` verilmezse `latest`'i taşır — npm'in
+`latest`'i 0.2.0'dan 0.1.11'e **geri gider.** v0.2.0 taslağının ise zararı yok:
+ilk paket `E403` alır, adım durur, npm'de hiçbir şey değişmez.
+
+Gelecek için açık: bir yama sürümü daha eski bir hatta çıkarsa aynı geri gitme
+olur. `npm.yml` eski bir sürümü `latest`'siz yayımlamalı; yazılmadı.
+
+### `doctor` hangi ikilinin koştuğunu ve eskiyebileceğini söylüyor
+
+- İlk satır `binary   forgelore <sürüm> <os>/<arch> <go>`.
+- "this binary may be out of date" bloğu, ağ çağrısı olmadan:
+  bilinmeyen kayıt tipi, bilinmeyen `source` (kayıt atlanmış), bilinmeyen
+  ayar anahtarı; ve proje Forgelore'un kendi deposuysa (`go.mod` modül
+  satırı) ikiliden yeni bir `v*` etiketi. Başka bir projenin etiketi
+  Forgelore hakkında bir şey söylemez, o yüzden orada okunmuyor; ön sürüm
+  ve `dev` karşılaştırılmıyor.
+- Blok varsa "nothing to report" yazılmıyor. `--json` `binary` ve `stale`
+  alanlarını taşıyor.
+- Testler: sürüm satırı; bilinmeyen tip; etiket yalnız kendi deposunda
+  (başka modüldeki daha yeni etiket sessiz); sürüm ayrıştırma `v0.10.0` >
+  `v0.9.9`. Bilinmeyen `source` elle denendi.
+
+### Belge kodla çelişiyordu
+
+`docs/versioning.md` "`type` ve `source` kapalı enum, eski ikili kaydı
+reddeder" diyordu. **`type` için yanlış:** bilinmeyen tip okunur, korunur ve
+`note` gibi davranır (ADR-0016, `TestUnknownTypeSurvivesARoundTrip`); bunu
+`doctor`'ı denerken gördüm — bilinmeyen tipli kayıtla `doctor` "nothing to
+report" diyordu. Bölüm düzeltildi: `type` bozulmadan iner, `source` kaydı
+atlatır.
+
+### Bekleyen aday atıldı
+
+Tek `work` adayı "Pages yalnız `site/**` değişince koşar" diyordu: doğru ama
+`pages.yml`'den okunabilir, ve gövdesi ev dizini yollarını taşıyordu. Kayıt
+yapılmadı (`review --drop`).
+
+Testler: `./scripts/test.sh` yeşil, `crosscheck.sh` altı hedefte geçti.

@@ -65,9 +65,21 @@ jobs:
       # here. The wrapper depends on the platform packages by exact version,
       # so publishing it first leaves anyone installing in that window with
       # no binary at all — which has happened.
+      #
+      # A version already on npm is skipped, not republished: npm refuses
+      # that with E403, and 0.2.0 went out by hand before its release was
+      # published. Skipping is safe because a published version can never
+      # change, so there is nothing this run could have corrected.
       - name: Publish, platform packages first
         run: |
           while read -r tarball; do
+            spec=$(tar -xOzf "$tarball" package/package.json | node -p 'const p = JSON.parse(require("fs").readFileSync(0)); p.name + "@" + p.version')
+            # Output, not exit status: some npm versions exit 0 and print
+            # nothing for a version that does not exist.
+            if [ -n "$(npm view "$spec" version 2>/dev/null)" ]; then
+              echo "::warning::$spec is already on npm; skipped"
+              continue
+            fi
             echo "==> $tarball"
             npm publish --access public "$tarball"
           done < dist/npm/PUBLISH_ORDER
