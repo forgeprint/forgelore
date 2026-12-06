@@ -4530,3 +4530,53 @@ Tek `work` adayı "Pages yalnız `site/**` değişince koşar" diyordu: doğru a
 yapılmadı (`review --drop`).
 
 Testler: `./scripts/test.sh` yeşil, `crosscheck.sh` altı hedefte geçti.
+
+## 2026-12-06 — Faz 12 adım 1: dört ajanın güncel belgesi
+
+Kod değişmedi. Kaynaklar: `code.claude.com/docs/en/hooks` ve Claude Code
+CHANGELOG (2.1.297–2.1.337); `docs.github.com/.../hooks-configuration` ve
+copilot-cli changelog (1.0.92–1.0.121); `cursor.com/changelog`,
+`cursor.com/install`, `docs.grok.com/build/agents-window/hooks`; Google
+Developers Blog'un 19 Mayıs 2026 yazısı, gemini-cli releases ve
+`docs/hooks/reference.md` (v0.62.0 ile main karşılaştırıldı). Hepsi bir
+alt-ajan tarafından okundu; eşlemeyi değiştirecek her şey yakalamayla
+doğrulanacak.
+
+**Claude Code 2.1.337.** Eşlemeyi bozacak bir değişiklik belgede yok.
+- `Interrupt` olayı changelog'da (2.1.335), referansta **yok**; eşlenmez.
+- Belge `scratchpad_dir`'i ortak alan, `last_assistant_message`'ı Stop'ta
+  sayıyor. 2.1.290–2.1.296 yakalamalarında ilki yoktu; yakalama söyler.
+- Başarısız komutun çıkış kodu yine yalnız `error`'ın ilk satırında
+  (`Exit code N`); ayrı alan yok. Yönetilen ayarlardaki PostToolUse
+  hook'larında `tool_response` başarısız çağrıda **dize** olabiliyor.
+- SessionEnd'de `reason` (değerler: `clear`, `resume`, `logout`,
+  `prompt_input_exit`, `other`).
+
+**Copilot CLI 1.0.121.**
+- Olay camelCase yapılandırılırsa payload yine olay adı taşımıyor;
+  PascalCase yapılandırılırsa snake_case alanlar ve `hook_event_name` geliyor.
+  Eşlememiz camelCase; değişiklik gerekmiyor.
+- Depo hook'ları klasör güveni istiyor (1.0.119); yakalama `$COPILOT_HOME`
+  kullandığı için etkilenmiyor. Kurulum talimatına yazılmalı.
+- **Risk:** Copilot `.claude/settings.json`'daki Claude Code hook'larını da
+  okuyor (1.0.115). Orada `--adapter claude-code` ile kurulu bir Forgelore
+  hook'u Copilot'un payload'ını Claude eşlemesiyle okur. K7 gereği bir şey
+  bozulmaz ama sessiz kalır. Yakalamada denenmeli.
+
+**Cursor → Grok Build: doğrulandı.** `cursor.com/changelog` ve `/cli`
+"Cursor is now Grok Build" diyor; tarih ve satın alma yalnız haberde.
+CLI hâlâ dağıtılıyor: `cursor.com/install` `2026.12.04` kuruyor, komutlar
+`agent` ve `cursor-agent` (eski ad). Masaüstü hook'ları aynı:
+`.cursor/hooks.json`, dört kanonik olay, `additional_context`. CLI'ın bu
+hook'ları okuduğunu belge söylemiyor; 6 ve 12 Ekim yakalamaları okuduğunu
+gösterdi. Ayrı Grok Build terminal uygulamasının hook'larında bağlam enjekte
+eden bir alan yok, tool çıktısı yok; Faz 14 için değeri düşük.
+
+**Gemini CLI: kısmen doğru.** 18 Haziran 2026'dan beri AI Pro/Ultra ve
+ücretsiz Code Assist kullanıcılarına kapalı; ücretli API anahtarı ve Code
+Assist Standard/Enterprise ile çalışıyor. Proje sürüyor (v0.72.0, 2 Aralık).
+Hook referansı v0.62.0'dan beri değişmemiş. Ücretsiz AI Studio anahtarının
+çalışıp çalışmadığı belgede yok. Halefi Antigravity CLI'ın hook biçimi
+farklı (camelCase, SessionEnd yok, `injectSteps`); Faz 14 adayı.
+
+Sonraki: `[SEN]` dört ajanı güncelleyip yakalamayı koşmak.

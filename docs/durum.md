@@ -56,11 +56,12 @@ gerekçe `ilerleme.md`'nin aynı tarihli bölümünde):
     ön sürümü atlar).
 - **`npm.yml` eski bir hattan çıkan sürümde `latest`'i geri taşır.** Bir
   sonraki etiketten önce yazılmalı; karar bekliyor (`--tag` adı).
-- **Doğrulanmamış iki iddia** (Faz 12 adım 1): Cursor'ın Grok Build'e, Gemini
-  CLI'ın Antigravity CLI'a dönüştüğü.
+- **Faz 12 adım 1 bitti** (belge okuması, `ilerleme.md` 2026-12-06). Cursor'ın
+  Grok Build olduğu doğru, CLI `2026.12.04` ile sürüyor; Gemini CLI ücretli
+  anahtarla sürüyor. `[SEN]` sırada: ajanları güncelleyip yakalama koşmak.
 - **Gemini CLI döküm ayrıştırıcısı yazılmadı**: modele ulaşan bir yakalama
   gerekiyor (kayıt `01M47KN8K9…`).
 
 ## Sırada ne var
 
-`[SEN]` taslakları kapat; sonra Faz 12. Kullanıcı onaylayınca başlanır.
+`[SEN]` taslakları kapat; Faz 12 adım 2 (yakalama) senin.
