@@ -22,7 +22,7 @@ listed as not measured, and does not count towards a tier.
 |---|---|---|---|---|---|---|
 | Claude Code | **A** | 2.1.337 | ✅ five corpora, 2.1.289 to 2.1.337 | ✅ both protocol eras measured | ✅ status line | ✅ transcript parsed, three captured |
 | Copilot CLI | **B**, hooks verified | 1.0.121 | ✅ 7 captured payloads, 1.0.91 and 1.0.121 | never connected | none known | no transcript sent |
-| Codex CLI | **B**, hooks verified | 0.174.0 | ✅ 8 captured payloads, 0.160.0 and 0.174.0; reply seen reaching the model | never connected | none known | transcript kept, not parsed |
+| Codex CLI | **B**, hooks verified | 0.174.0 | ✅ 8 captured payloads, 0.160.0 and 0.174.0; reply seen reaching the model | ✅ 0.174.0 speaks 2026-07-28; `search` result reached the reply; no `session` passed | none known | transcript kept, not parsed |
 | Gemini CLI | **B**, hooks verified | 0.62.0 | ✅ 4 captured payloads | never connected | none known | path sent, format unparsed |
 | Cursor (Grok Build) | **B**, hooks verified | 2026.12.04 | ✅ 12 captured payloads, 2026.10.01 and 2026.12.04 | never connected | none known | ✅ transcript parsed, commands and closing words only |
 
@@ -76,8 +76,19 @@ anything: `forgelore init` prints the line to add to `AGENTS.md`.
 client, not about Forgelore. `forgelore mcp` serves two protocol revisions
 and is exercised by two real clients — Claude Code and the official MCP
 inspector — so a client that speaks either revision should work. What has
-not been established for Copilot CLI or Codex CLI is whether theirs does,
-and nobody should assume it from this table.
+not been established for Copilot CLI, Gemini CLI or Cursor is whether
+theirs does, and nobody should assume it from this table.
+
+"Should work" was wrong once. Codex CLI 0.174.0 opens with
+`server/discover` on revision 2026-07-28, and that result is a
+`CacheableResult`: `ttlMs` and `cacheScope` are required. Forgelore sent
+them on `tools/list` and not on discover. Codex asked twice, dropped the
+server without a word, and the model said it had no such tools. Claude
+Code had never minded. Fixed on 2026-12-06 and measured with
+`scripts/probe-mcp.sh codex-cli`: discover, `tools/list`, `search` and
+`recall_error`, and the token from the search result in the reply. The
+model did not pass a `session`, so through MCP alone Codex's lookups are
+answered but not counted.
 
 One thing is worth knowing before wiring any agent through MCP:
 `recall_error` only counts towards `forgelore report` when the caller passes

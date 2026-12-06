@@ -4854,3 +4854,32 @@ recall 1 oturumsuz, belirteç döndü), bağlanmayan sahte `copilot` (çıkış 
 yanlış argüman. Gerçek ajanla **koşulmadı** — `[SEN]`, kredi harcar.
 
 Açık: üç ajanla koşmak ve sonuçları `compatibility.md` tablosuna işlemek.
+
+## 2026-12-06 — Codex'in MCP istemcisi bağlandı, bir spesifikasyon hatası düzeldi
+
+İlk gerçek koşu (Codex 0.174.0): sunucu başladı, 2 mesaj aldı, model
+"forgelore araçları yok" dedi. Betik başarısızlıkta hat kaydını silip
+gidiyordu; artık iki yönü de basıyor. İkinci koşunun kaydı: Codex
+`server/discover`'ı (2026-07-28) iki kez gönderdi, cevabı aldı, `tools/list`
+hiç göndermedi.
+
+Sebep resmî şemada (`schema/2026-07-28/schema.ts`): `DiscoverResult extends
+CacheableResult`, ve `ttlMs` ile `cacheScope` zorunlu. Biz ikisini
+`tools/list`'te gönderiyor, discover'da göndermiyorduk. rmcp'nin
+`DiscoverResult`'ı ikisini de zorunlu tutuyor (rust-sdk `model.rs`, özetten;
+Codex'in ayrıştırma kodu satır satır okunmadı). Claude Code aynı cevabı
+kabul ediyordu, bu yüzden hiç görülmemişti.
+
+Düzeltme: `internal/mcp/server.go` `discover` → `cacheScope: "public"`,
+`ttlMs` araç listesiyle aynı. Test önce kırıldı, sonra geçti; `tools/list`
+testi artık iki alanı zorunlu tutuyor (önceden yalnız birlikte geldiklerini
+kontrol ediyordu).
+
+Üçüncü koşu: 4 mesaj gitti 4 geldi; `search` 1, `recall_error` 1, belirteç
+cevaba döndü. **`session` geçmedi** — Codex'in MCP üzerinden aramaları
+cevaplanıyor ama `report`'ta sayılmıyor. `compatibility.md` Codex satırı
+güncellendi. Kayıt: `01M95Q6F…` (decision, team).
+
+Açık: Copilot ve Cursor sondası `[SEN]`. Codex'in katmanı hâlâ "B, hooks
+verified" yazıyor: hook + MCP + CLI artık üçü de doğrulandı, A'ya çıkıp
+çıkmayacağı kullanıcı kararı.

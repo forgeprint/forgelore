@@ -127,7 +127,7 @@ if [ ! -s "$work/in.jsonl" ]; then
 	echo "connected   no: the server was never started or never spoken to"
 	exit 1
 fi
-echo "connected   yes, $(wc -l < "$work/in.jsonl" | tr -d ' ') message(s) in"
+echo "connected   yes, $(wc -l < "$work/in.jsonl" | tr -d ' ') message(s) in, $(wc -l < "$work/out.jsonl" | tr -d ' ') out"
 echo "protocol    ${proto:-unknown}"
 echo "search      $searches call(s)"
 echo "recall      $recalls call(s), $with_session with a session"
@@ -135,5 +135,12 @@ if grep -q "$token" "$work/session.log"; then
 	echo "reply       repeated $token"
 else
 	echo "reply       did not repeat the token"
+	# The throwaway directory goes with the script, so the conversation is
+	# shown here or not at all. A failed probe is only worth anything with it.
+	echo
+	echo "--- client to server"
+	cut -c1-2000 "$work/in.jsonl"
+	echo "--- server to client"
+	cut -c1-2000 "$work/out.jsonl"
 	exit 1
 fi

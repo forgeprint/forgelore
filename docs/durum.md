@@ -17,7 +17,7 @@ yazma.
 | Ajanlar, doğrulanan → yayımlanan | Claude Code 2.1.337 **güncel** · Copilot CLI 1.0.121 **güncel** · Gemini CLI 0.62.0 → 0.72.0 · Cursor (Grok Build) 2026.12.04 **güncel** · Codex CLI 0.174.0 **güncel** (`./scripts/drift-versions.sh`) |
 | Hata korpusu | 33 aile, sekiz araç (`testdata/errors/*/`) |
 | Ajan payload'ları | 54 payload ve 7 döküm (`testdata/agents/*/*/`) |
-| Bu deponun kendi hafızası | 15 kayıt: 7 fix, 8 decision (`forgelore stats`); kuyruk boş (`forgelore review`) |
+| Bu deponun kendi hafızası | 16 kayıt: 7 fix, 9 decision (`forgelore stats`); kuyruk boş (`forgelore review`) |
 | İş hafızası hasadı | açık, bu makinede 1 döküm okundu (`forgelore doctor`) |
 | A/B | kapalı: `control_percent: 0` (`.forgelore/config.yaml`) |
 | Açık issue | "Agent drift: a mapping is behind a released version", 2026-11-30 (`gh issue list`) |
@@ -39,7 +39,7 @@ gerekçe `ilerleme.md`'nin aynı tarihli bölümünde):
 | 11 | Yayın zincirini kapat | **kod tarafı bitti**; kalan `[SEN]` taslak işi, aşağıda |
 | 12 | Doğrulanmış dört ajanın kayması | **bitti**, Gemini hariç (kullanıcı kararı) |
 | 13 | Codex CLI'ı doğrula | **bitti**: 0.174.0, ipucu modele ulaşıyor (`--probe`) |
-| 14 | Kapsam: sıkıştırma özeti, Gemini dökümü, MCP istemcileri, yeni ajanlar | **sıkıştırma özeti kodlandı**, gerçek `/compact` bekliyor; **MCP sondası yazıldı**, koşulmadı |
+| 14 | Kapsam: sıkıştırma özeti, Gemini dökümü, MCP istemcileri, yeni ajanlar | **sıkıştırma özeti kodlandı**, gerçek `/compact` bekliyor; **MCP sondası yazıldı**; Codex bağlandı, Copilot ve Cursor bekliyor |
 | 15 | Dağıtım: Homebrew, winget, MCP registry, plugin pazarı, çok sistemli CI | kullanıcı seçer |
 | 16 | Bayat kayıt, npm parmak izi belirsizliği, ekip denemesi | her biri ADR ister |
 
@@ -61,9 +61,11 @@ gerekçe `ilerleme.md`'nin aynı tarihli bölümünde):
   adayında görünmeli. Sözleşme testinde `claude-code/PostCompact` örneksiz
   listede; yakalama betiği sıkıştırma tetikleyemiyor, korpusa alma yolu
   karar bekliyor.
-- `[SEN]` **MCP sondası.** `./scripts/probe-mcp.sh codex-cli`,
-  `copilot-cli` ve `cursor`; her biri bir model oturumu harcar. Çıktısı
-  `compatibility.md`'deki "never connected" sütununa işlenecek.
+- `[SEN]` **MCP sondası, kalan iki ajan.** `./scripts/probe-mcp.sh
+  copilot-cli` ve `cursor`; her biri bir model oturumu harcar. Codex
+  0.174.0 bağlandı (discover düzeltmesinden sonra), `session` geçmiyor.
+- **Codex'in katmanı.** Hook, MCP ve CLI üçü de doğrulandı; tablo hâlâ B
+  diyor. A'ya çıkması karar bekliyor.
 - **Gemini CLI 0.62.0'da kaldı** (kullanıcı kararı, ücretli API anahtarı
   yok). Drift issue'su bu ve Codex yüzünden açık kalır.
 - **`capture-agent-events.sh` güncellenmemiş bir ajanla commit'li korpusu
@@ -74,6 +76,6 @@ gerekçe `ilerleme.md`'nin aynı tarihli bölümünde):
 ## Sırada ne var
 
 Faz 11 (kod), 12 (Gemini hariç) ve 13 bitti; Faz 14'ün sıkıştırma özeti
-kodlandı, gerçek `/compact` `[SEN]`. MCP sondası yazıldı; üç ajanla
-koşulması `[SEN]`. Sonra Faz 14'ün kalanı (yeni ajanlar), 15 ya da 16; kullanıcı seçer. `[SEN]` taslak
+kodlandı, gerçek `/compact` `[SEN]`. MCP sondası yazıldı, Codex'le
+geçti; Copilot ve Cursor `[SEN]`. Sonra Faz 14'ün kalanı (yeni ajanlar), 15 ya da 16; kullanıcı seçer. `[SEN]` taslak
 release'ler hâlâ bekliyor.

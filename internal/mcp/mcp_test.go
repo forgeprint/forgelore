@@ -104,6 +104,16 @@ func TestModernDiscover(t *testing.T) {
 	if _, ok := meta[metaServerInfo]; !ok {
 		t.Errorf("no server info in _meta: %v", res["_meta"])
 	}
+
+	// DiscoverResult is a CacheableResult, and both hints are required.
+	// Codex CLI 0.174.0 asked twice for a result without them and then
+	// dropped the server without a word (2026-12-06).
+	if ttl, ok := res["ttlMs"].(float64); !ok || ttl < 0 {
+		t.Errorf("ttlMs = %v, want a number of milliseconds", res["ttlMs"])
+	}
+	if scope := res["cacheScope"]; scope != "public" && scope != "private" {
+		t.Errorf("cacheScope = %v, want public or private", scope)
+	}
 }
 
 // TestIDsSurviveUnchanged: Claude Code sends a string id. A server that
@@ -138,10 +148,9 @@ func TestModernToolsListAndCall(t *testing.T) {
 
 	// A cache hint is only valid with a lifetime beside it; the real client
 	// refuses the list otherwise.
-	if _, ok := list["cacheScope"]; ok {
-		if _, ok := list["ttlMs"].(float64); !ok {
-			t.Error("cacheScope was sent without ttlMs")
-		}
+	if _, ok := list["ttlMs"].(float64); !ok || list["cacheScope"] == nil {
+		t.Errorf("tools/list is a CacheableResult; ttlMs = %v, cacheScope = %v",
+			list["ttlMs"], list["cacheScope"])
 	}
 
 	call := result(t, replies[1])

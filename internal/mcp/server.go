@@ -100,11 +100,18 @@ func (s *Server) era(raw json.RawMessage) (string, *rpcError) {
 // discover is how a modern client learns what this server speaks without
 // committing to a version. The specification requires every server to
 // implement it.
+//
+// The result is a CacheableResult, so ttlMs and cacheScope are required, not
+// hints that may be left out. Codex CLI 0.174.0 asked twice for a result
+// without them and then dropped the server without saying so (2026-12-06).
+// What it describes is as fixed as the tool list, so it shares that lifetime.
 func (s *Server) discover() map[string]any {
 	return map[string]any{
 		"supportedVersions": Supported,
 		"serverInfo":        s.info,
 		"capabilities":      s.capabilities(),
+		"cacheScope":        "public",
+		"ttlMs":             toolCacheTTLMillis,
 	}
 }
 
