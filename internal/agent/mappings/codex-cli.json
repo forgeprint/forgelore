@@ -1,7 +1,7 @@
 {
   "mapping_version": 2,
   "agent": "codex-cli",
-  "verified_against": "",
+  "verified_against": "0.160.0",
   "common": {
     "event_name": "hook_event_name",
     "session": "session_id",

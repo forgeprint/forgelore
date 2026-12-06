@@ -4703,3 +4703,32 @@ söylüyor, yani döküm okunmayacak.
 
 Sıradaki: `[SEN]` Codex'i güncelle (0.160.0 kurulu, son kararlı 0.174.0) ve
 yakalamayı koş.
+
+## 2026-12-06 — Faz 13: Codex'in ilk gerçek payload'ları (0.160.0)
+
+Yakalama, Codex güncellenmeden 0.160.0 ile koştu — ve **ilk kez hook ateşledi**:
+dört payload ve 16 KB'lık rollout. Yani düzeltilen biçim ve `-c` yolu
+doğruydu; oturum katmanının güvenilmeyen dizinde yüklendiği belgede yoktu,
+yakalama gösterdi. Codex korpusu hiç olmadığı için hiçbir şey ezilmedi.
+
+Payload'lar belgeyle birebir: `tool_name: "Bash"`, `tool_input.command`,
+`tool_response` düz dize, çıkış kodu hiçbir yerde yok, `SessionEnd`
+`reason: "other"` ve `model`'siz. Eşleme **değişmeden** tuttu;
+`verified_against` 0.160.0. Sözleşme testleri yeşil.
+
+**Uçtan uca, gerçek payload'la:** geçici bir projede `go build` hatası için
+bir `fix` kaydı yazıldı, `PostToolUse-1.json` `forgelore hook --adapter
+codex-cli`'a verildi: ipucu `hookSpecificOutput.additionalContext` içinde
+döndü. Başarılı `go version` sessiz kaldı. `report` 1 arama, 1 ipucu saydı.
+
+**Görülmeyen:** Codex'in bu bağlamı modele ilettiği. Cursor'da bunu bir
+sonda belirteciyle kanıtlamıştık; Codex'te belge söylüyor, gözlenmedi. Faz
+13'ün kabul kriteri ("gerçek bir Codex oturumunda bilinen hata ipucu alıyor")
+bu yüzden **henüz sağlanmadı**.
+
+`compatibility.md`: satır "B, hooks verified, 0.160.0"; Ekim'in yanlış
+dönemeçleri tarih olarak kaldı, altına "What 2026-12-06 settled" ve bir
+"Wiring it up" örneği eklendi (`~/.codex/hooks.json`, `/hooks` ile onay).
+
+Kalan: 0.174.0'a karşı yakalama (`[SEN]` güncelleme), ve modele ulaşma
+kanıtı.

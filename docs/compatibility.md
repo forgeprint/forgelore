@@ -22,7 +22,7 @@ listed as not measured, and does not count towards a tier.
 |---|---|---|---|---|---|---|
 | Claude Code | **A** | 2.1.337 | ✅ five corpora, 2.1.289 to 2.1.337 | ✅ both protocol eras measured | ✅ status line | ✅ transcript parsed, three captured |
 | Copilot CLI | **B**, hooks verified | 1.0.121 | ✅ 7 captured payloads, 1.0.91 and 1.0.121 | never connected | none known | no transcript sent |
-| Codex CLI | **unverified** | — | mapping written from docs | never connected | none known | not looked at |
+| Codex CLI | **B**, hooks verified | 0.160.0 | ✅ 4 captured payloads; reply not yet seen reaching the model | never connected | none known | transcript kept, not parsed |
 | Gemini CLI | **B**, hooks verified | 0.62.0 | ✅ 4 captured payloads | never connected | none known | path sent, format unparsed |
 | Cursor (Grok Build) | **B**, hooks verified | 2026.12.04 | ✅ 12 captured payloads, 2026.10.01 and 2026.12.04 | never connected | none known | ✅ transcript parsed, commands and closing words only |
 
@@ -173,8 +173,11 @@ a cumulative per-session figure appears. See
 
 ## Codex CLI
 
-Mapping written from the official configuration reference on 2026-10-05, and
-**not verified against a single real payload**.
+Mapping written from the official configuration reference on 2026-10-05,
+and verified against 0.160.0 on 2026-12-06 — the first real payloads, two
+months later. Everything below the next heading up to "What 2026-12-06
+settled" is the history of how it got there, kept because each wrong turn
+is one somebody else would take.
 
 Hooks exist and cover twelve events including `PreToolUse`, `PostToolUse`,
 `SessionStart` and `SessionEnd`, in `~/.codex/hooks.json` or inline in
@@ -227,11 +230,66 @@ top-level `additionalContext`. Codex reads it at
 exactly where Claude Code does. Every injected hint would have gone
 somewhere Codex never looks, and nothing would have errored.
 
-What is still unknown is where the configuration goes and in what shape.
-`$CODEX_HOME/hooks.json` with top-level event keys fires nothing, and a
-`{"hooks": {…}}` wrapper made the session hang until it was killed — which
-suggests the file is read and something in it blocks. Until that is
-settled, nothing here has met a real payload.
+What was still unknown then was where the configuration goes and in what
+shape. `$CODEX_HOME/hooks.json` with top-level event keys fired nothing, and
+a `{"hooks": {…}}` wrapper made the session hang until it was killed.
+
+### What 2026-12-06 settled
+
+The documentation is now at `learn.chatgpt.com/docs/hooks`, and it explains
+both failures.
+
+- **The shape is Claude Code's.** Each event holds matcher groups, and each
+  group holds its handlers under `hooks`:
+  `{"hooks": {"PostToolUse": [{"hooks": [{"type": "command", "command": "…"}]}]}}`.
+  The October attempts were one level short.
+- **A project's `.codex/hooks.json` is read only in a trusted project.** User
+  hooks (`~/.codex/hooks.json`) and system hooks load anywhere.
+- **Every hook is skipped until it is trusted.** Codex records trust against
+  each hook's hash; review and trust it with `/hooks` in the CLI, and again
+  after any edit. `codex exec` cannot ask, and skips it without a word.
+
+The capture passes its hooks as `-c hooks.<Event>=[…]` settings with
+`--dangerously-bypass-hook-trust`, which writes nothing to the user's
+configuration; that the session layer loads in an untrusted directory was
+established by this capture, not by the documentation.
+
+The payloads match the documentation, and the mapping needed no change:
+
+- the shell tool is `Bash`, the command is `tool_input.command`;
+- `tool_response` is the output as a **plain string**, with no exit code
+  anywhere in the payload, so failure is decided by
+  `output_has_diagnostic`. `PostToolUse` fires for a command that exited
+  non-zero; there is no failure event;
+- `SessionEnd` carries `reason: "other"` and no `model`.
+
+Fed back through `forgelore hook --adapter codex-cli`, the failing
+`go build` payload returned a recorded fix as
+`hookSpecificOutput.additionalContext`, and the passing `go version` returned
+nothing. What has **not** been seen is Codex handing that context to the
+model, which Cursor's probe token established for Cursor. Until it is, the
+reply path is the documentation's word, and the documentation was wrong
+about Codex once already.
+
+`transcript_path` points at a rollout file under `~/.codex/sessions/`. One is
+kept in the corpus; nothing parses it, because the documentation calls its
+format "not a stable interface".
+
+### Wiring it up
+
+In `~/.codex/hooks.json`, then trust each entry once with `/hooks`:
+
+```json
+{
+  "hooks": {
+    "SessionStart": [{ "hooks": [{ "type": "command", "command": "forgelore hook --adapter codex-cli" }] }],
+    "PostToolUse":  [{ "matcher": "Bash", "hooks": [{ "type": "command", "command": "forgelore hook --adapter codex-cli", "timeout": 10 }] }],
+    "SessionEnd":   [{ "hooks": [{ "type": "command", "command": "forgelore hook --adapter codex-cli" }] }]
+  }
+}
+```
+
+`timeout` is seconds; `SessionEnd` allows at most three.
 
 ## Copilot CLI
 
