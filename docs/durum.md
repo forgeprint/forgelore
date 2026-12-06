@@ -60,7 +60,6 @@ gerekçe `ilerleme.md`'nin aynı tarihli bölümünde):
   CLI'ın Antigravity CLI'a dönüştüğü.
 - **Gemini CLI döküm ayrıştırıcısı yazılmadı**: modele ulaşan bir yakalama
   gerekiyor (kayıt `01M47KN8K9…`).
-- Bu adımın commit'i push edilmedi (`git status -sb`).
 
 ## Sırada ne var
 
