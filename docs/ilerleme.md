@@ -4785,3 +4785,39 @@ biçimde olduğu — ki sözleşme testi bunu tutuyor.
 
 `compatibility.md`: "reply seen reaching the model".
 `verified_against` 0.174.0. Faz 13 bitti.
+
+## 2026-12-06 — Faz 14 / Faz 10.1: sıkıştırma özeti iş hafızasına
+
+Kullanıcı Faz 14'e Faz 10.1 ile başlamayı seçti, sonra PreCompact yerine
+PostCompact'ı ("PostCompact özeti").
+
+**Öncül çürüdü.** Faz 10.1 "sıkıştırmada atılacak olanı atılmadan yakala"
+diyordu. Ölçüm: Claude Code sıkıştırınca döküm dosyasından hiçbir şey
+silmiyor; yereldeki bir dökümde `compact_boundary`'den önce 1.500 mesaj
+duruyor. Gerçek açık, hasadın dökümün yalnız son 8 MB'ını okuması
+(`worklog.Cap`); bu makinedeki altı dökümden biri 19 MB.
+
+**Karar (ADR-0029, ADR-0020'yi değiştirir):** altıncı kanonik olay
+`session_compacted`, eşlemede `summary` yolu. Claude Code `PostCompact`'ın
+`compact_summary`'si (hooks referansı, code.claude.com/docs/en/hooks)
+maskelenir, son 8 KB'ı tutulur (satır başından, `[…]` işaretiyle), oturum
+kimliğiyle iş adayına `Upsert` edilir. Sonraki oturum başındaki hasat aynı
+adaya ekler; yani bir oturum `review`'da hâlâ tek karar. Hiçbir şey
+enjekte edilmez, hook hiçbir şey basmaz. `work.harvest: false` bunu da
+kapatır. PreCompact kullanılmadı: oraya basılan metin özetin talimatı olur.
+
+Codex'te `PostCompact` var ama özet alanı yok; Copilot'ta yalnız
+`preCompact`. İkisi eşlenmedi.
+
+Değişenler: `internal/agent/event.go`, `mapping.go`, `claude-code.json`;
+`cmd/forgelore/hook.go`, `recap.go` (`onSessionCompacted`); eklenti
+`hooks.json` ve README'si; `compatibility.md`; `plan.md` Faz 10.1 yeniden
+yazıldı. Testler: özet adaya giriyor ve hasatla aynı adayda buluşuyor; sır
+maskeleniyor, uzun özetin sonu kalıyor; boş özet, boş oturum ve kapalı ayar
+hiçbir şey yazmıyor. Sözleşme testinde `claude-code/PostCompact` örneksiz
+listede: gerçek bir sıkıştırma yakalanmadı.
+
+Açık: `[SEN]` eklenti kuruluyken bir oturumda `/compact`, ardından
+`forgelore review` — Faz 10.1'in kabul kriteri buna bağlı. Yakalama betiği
+sıkıştırmayı tetikleyemiyor; payload'ı korpusa almak için ayrı bir yol
+gerekecek (karar bekliyor).

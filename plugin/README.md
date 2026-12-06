@@ -12,6 +12,7 @@ The hooks it registers, and why each one:
 | `SessionStart` | Hands over a budgeted list of command and decision titles | 5 s |
 | `PostToolUseFailure` (Bash) | Fingerprints the error and injects a hint if one is known | 5 s |
 | `PostToolUse` (Bash) | Notices a command that failed earlier and now works, and proposes a fix | 5 s |
+| `PostCompact` | Adds the agent's compaction summary to the session's work proposal; says nothing back | 5 s |
 | `SessionEnd` | Says how many proposals are waiting | 1 s |
 
 The timeouts are the outer guard. Forgelore holds itself to `hook.deadline_ms`

@@ -5,7 +5,9 @@ import (
 	"path/filepath"
 	"strings"
 	"time"
+	"unicode/utf8"
 
+	"github.com/forgeprint/forgelore/internal/agent"
 	"github.com/forgeprint/forgelore/internal/candidate"
 	"github.com/forgeprint/forgelore/internal/config"
 	"github.com/forgeprint/forgelore/internal/measure"
@@ -229,6 +231,39 @@ func proposeWork(s *store.Store, session *worklog.Session) error {
 		Session: session.ID,
 		Kind:    candidate.KindWork,
 		Body:    body,
+	})
+}
+
+// summaryCap is how much of a compaction summary is kept. A summary ends with
+// where the work stands, so the end is what survives the cut.
+const summaryCap = 8 << 10
+
+// onSessionCompacted folds the agent's own summary of the session into the
+// session's work candidate (ADR-0029). The harvest at the next session start
+// adds its facts to the same candidate, keyed by session.
+func onSessionCompacted(s *store.Store, e agent.Event) error {
+	if e.Session == "" {
+		return nil
+	}
+	summary, _ := redact.Text(strings.TrimSpace(e.Summary))
+	if summary == "" {
+		return nil
+	}
+	if len(summary) > summaryCap {
+		cut := len(summary) - summaryCap
+		for cut < len(summary) && !utf8.RuneStart(summary[cut]) {
+			cut++
+		}
+		if i := strings.IndexByte(summary[cut:], '\n'); i >= 0 && i < 512 {
+			cut += i + 1
+		}
+		summary = "[…]\n" + summary[cut:]
+	}
+	return candidate.Upsert(s.Root(), candidate.Candidate{
+		Time:    e.Time,
+		Session: e.Session,
+		Kind:    candidate.KindWork,
+		Body:    "Summary the agent wrote when it compacted the session:\n\n" + summary,
 	})
 }
 

@@ -370,22 +370,36 @@ raporlanmış. Dökümde geçen bir sır hiçbir dosyaya yazılmıyor, testi var
 
 ---
 
-### Faz 10.1 — Sıkıştırma anı (PreCompact)
+### Faz 10.1 — Sıkıştırma anı (PostCompact)
 
-**Amaç:** Bağlam sıkıştırılırken atılmak üzere olan şeyi, atılmadan önce
-yakalamak. Faz 10'dan ayrı tutulur, çünkü ikinci bir ajan formatına bağımlılık
-demektir ve Faz 10'un kazancı buna bağlı değildir.
+> **2026-12-06'da değişti** (kullanıcı kararı, ADR-0029). İlk hali
+> PreCompact'ta "atılmak üzere olanı atılmadan" yakalamaktı. Öncül yanlış
+> çıktı: Claude Code sıkıştırınca döküm dosyasından hiçbir şey silmiyor —
+> yereldeki bir dökümde sıkıştırma sınırından önce 1.500 mesaj duruyor. Yani
+> bir sonraki oturum başındaki hasat zaten hepsini görebilir; gerçek açık,
+> hasadın dökümün yalnız son 8 MB'ını okuması.
+
+**Amaç:** Ajanın sıkıştırmada yazdığı özeti, o oturumun iş adayına eklemek.
+Özet, ajanın o ana kadarki işi kendi cümleleriyle anlatması — ADR-0026'nın
+"yargı" kaynağı, bedava ve modelin zaten harcadığı bir çağrıdan. Uzun bir
+oturumun hasadın 8 MB tavanının dışında kalan başı da böylece kaybolmuyor.
 
 Adımlar:
-1. `[CLAUDE]` Olayın adı, zamanlaması ve payload'ı güncel resmî
-   dokümantasyondan doğrulanır (kural 7); kanonik olay kümesine eklenmesi
-   gerekiyorsa ADR-0020 güncellenir.
-2. `[SEN]` Gerçek bir sıkıştırma olayı örneği toplanır.
-3. `[CLAUDE]` Davranış: sıkıştırma öncesi Faz 10'un çıkarıcısı çalışır, aday
-   üretilir. Hiçbir şey enjekte edilmez — bu an yazma anıdır, okuma anı değil.
+1. `[CLAUDE]` Olay ve alan resmî belgeden: Claude Code `PostCompact`,
+   `compact_summary` (code.claude.com/docs/en/hooks). Codex `PostCompact`'ı
+   belgeliyor ama özet alanı yok; Copilot'ta yalnız `preCompact` var. Yani
+   bugün yalnız Claude Code.
+2. `[CLAUDE]` Altıncı kanonik olay `session_compacted` ve eşlemede `summary`
+   yolu (ADR-0029, ADR-0020'yi değiştirir).
+3. `[CLAUDE]` Davranış: özet maskelenir, kuyruğundan kırpılır, oturum
+   kimliğiyle bekleyen iş adayına `Upsert` edilir; sonraki oturum başındaki
+   hasat aynı adaya kendi olgularını ekler. Hiçbir şey enjekte edilmez.
+4. `[SEN]` Gerçek bir sıkıştırma: Forgelore eklentisi kuruluyken bir oturumda
+   `/compact`, ardından `forgelore review`.
 
-Kabul kriterleri: Gerçek bir sıkıştırmada aday üretiliyor, ve olay hiç
-gelmezse Faz 10 tek başına eksiksiz çalışmaya devam ediyor.
+Kabul kriterleri: Gerçek bir sıkıştırmada özet adayın gövdesinde görünüyor;
+özetteki bir sır yazılmıyor (testi var); olay hiç gelmezse Faz 10 eskisi gibi
+çalışıyor.
 
 ---
 

@@ -30,8 +30,8 @@ yayımlandı, taslak yayımlanmadı.
 
 ## Plan
 
-Faz 0–10 bitti; Faz 10'dan açık kalan yalnız **Faz 10.1** (PreCompact), ve o
-Faz 14'ün ilk adımı oldu. **Faz 11–16** 2026-12-06'da eklendi (`plan.md`;
+Faz 0–10 bitti. **Faz 10.1** PostCompact'a çevrildi (ADR-0029) ve kodu
+yazıldı; kabul kriteri gerçek bir sıkıştırmayı bekliyor. **Faz 11–16** 2026-12-06'da eklendi (`plan.md`;
 gerekçe `ilerleme.md`'nin aynı tarihli bölümünde):
 
 | Faz | Konu | İlk adım |
@@ -39,7 +39,7 @@ gerekçe `ilerleme.md`'nin aynı tarihli bölümünde):
 | 11 | Yayın zincirini kapat | **kod tarafı bitti**; kalan `[SEN]` taslak işi, aşağıda |
 | 12 | Doğrulanmış dört ajanın kayması | **bitti**, Gemini hariç (kullanıcı kararı) |
 | 13 | Codex CLI'ı doğrula | **bitti**: 0.174.0, ipucu modele ulaşıyor (`--probe`) |
-| 14 | Kapsam: PreCompact, Gemini dökümü, MCP istemcileri, yeni ajanlar | kullanıcı seçer |
+| 14 | Kapsam: sıkıştırma özeti, Gemini dökümü, MCP istemcileri, yeni ajanlar | **sıkıştırma özeti kodlandı**; gerçek `/compact` bekliyor |
 | 15 | Dağıtım: Homebrew, winget, MCP registry, plugin pazarı, çok sistemli CI | kullanıcı seçer |
 | 16 | Bayat kayıt, npm parmak izi belirsizliği, ekip denemesi | her biri ADR ister |
 
@@ -56,6 +56,11 @@ gerekçe `ilerleme.md`'nin aynı tarihli bölümünde):
     ön sürümü atlar).
 - **`npm.yml` eski bir hattan çıkan sürümde `latest`'i geri taşır.** Bir
   sonraki etiketten önce yazılmalı; karar bekliyor (`--tag` adı).
+- `[SEN]` **Gerçek bir sıkıştırma.** Eklenti kuruluyken bir Claude Code
+  oturumunda `/compact`, sonra `forgelore review`: özet o oturumun iş
+  adayında görünmeli. Sözleşme testinde `claude-code/PostCompact` örneksiz
+  listede; yakalama betiği sıkıştırma tetikleyemiyor, korpusa alma yolu
+  karar bekliyor.
 - **Gemini CLI 0.62.0'da kaldı** (kullanıcı kararı, ücretli API anahtarı
   yok). Drift issue'su bu ve Codex yüzünden açık kalır.
 - **`capture-agent-events.sh` güncellenmemiş bir ajanla commit'li korpusu
@@ -65,4 +70,7 @@ gerekçe `ilerleme.md`'nin aynı tarihli bölümünde):
 
 ## Sırada ne var
 
-Faz 11 (kod), 12 (Gemini hariç) ve 13 bitti. Sırada 14, 15 ya da 16; kullanıcı seçer. `[SEN]` taslak release'ler hâlâ bekliyor.
+Faz 11 (kod), 12 (Gemini hariç) ve 13 bitti; Faz 14'ün sıkıştırma özeti
+kodlandı, gerçek `/compact` `[SEN]`. Sırada Faz 14'ün kalanı (MCP
+istemcileri, yeni ajanlar), 15 ya da 16; kullanıcı seçer. `[SEN]` taslak
+release'ler hâlâ bekliyor.

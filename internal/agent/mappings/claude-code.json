@@ -57,6 +57,11 @@
       "prompt": "prompt"
     },
     {
+      "agent_event": "PostCompact",
+      "kind": "session_compacted",
+      "summary": "compact_summary"
+    },
+    {
       "agent_event": "SessionEnd",
       "kind": "session_ended",
       "reply": "notice"

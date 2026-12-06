@@ -29,6 +29,9 @@ var withoutSamples = map[string]string{
 	// postToolUse with "exit code 1" in the result text. Provoking a real
 	// tool failure needs something other than a broken build.
 	"copilot-cli/postToolUseFailure": "a failing command is not a failing tool; needs a tool error to provoke",
+	// Compaction happens when a session's context fills or somebody types
+	// /compact; neither fits a scripted capture run (ADR-0029).
+	"claude-code/PostCompact": "needs a real compaction; documented, not yet captured",
 }
 
 // deliberatelyUnmapped is the other direction: an event the corpus holds

@@ -97,6 +97,15 @@ puts its output in a top-level `error`, not in `tool_response`; a successful
 one uses `tool_response` as an object. `is_interrupt` marks a command the
 user stopped, and it is ignored.
 
+Since 2026-12-06 the plugin also registers `PostCompact`, whose
+`compact_summary` is the agent's own summary of the session so far; it goes
+into the session's work proposal and nothing is said back (ADR-0029). The
+field is documented in the hooks reference
+(code.claude.com/docs/en/hooks) and **not yet captured**: no corpus holds a
+real compaction, and the contract test lists the event as without a sample
+until one does. `PreCompact` is not used, because what a hook prints there
+becomes instructions for the summary.
+
 Measured end to end on 2026-10-05: the plugin was installed from the
 Forgeprint marketplace, a recorded fix was injected into five real sessions,
 and `forgelore report` counted them. Hook latency was 10 ms at p95.

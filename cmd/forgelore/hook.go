@@ -111,6 +111,12 @@ func runHook(e env, adapter, mappingFile, callerEvent, dir string, started *time
 		text, err = onPromptSubmitted(s, cfg, event, deadline, *started)
 	case agent.SessionEnded:
 		text, err = onSessionEnded(s, event)
+	case agent.SessionCompacted:
+		// Written, never answered: nothing goes back to the agent here
+		// (ADR-0029).
+		if cfg.Bool("work.harvest") {
+			err = onSessionCompacted(s, event)
+		}
 	}
 	if err != nil || text == "" {
 		return "", err

@@ -130,6 +130,7 @@ type Match struct {
 
 	Tool    Path `json:"tool,omitempty"`
 	Prompt  Path `json:"prompt,omitempty"`
+	Summary Path `json:"summary,omitempty"`
 	Command Path `json:"command,omitempty"`
 	Output  Path `json:"output,omitempty"`
 
@@ -231,7 +232,7 @@ func ParseMapping(data []byte) (*Mapping, error) {
 		}
 		switch ev.Kind {
 		case SessionStarted, CommandFailed, CommandSucceeded, SessionEnded,
-			PromptSubmitted:
+			PromptSubmitted, SessionCompacted:
 		case "":
 			return nil, fmt.Errorf("agent: %s has no kind", ev.AgentEvent)
 		default:
@@ -293,6 +294,7 @@ func (m *Mapping) Translate(payload []byte, callerEvent string, now time.Time) (
 		e.TranscriptFormat = m.Common.TranscriptFormat
 		e.Command, _ = lookup(raw, match.Command)
 		e.Prompt, _ = lookup(raw, match.Prompt)
+		e.Summary, _ = lookup(raw, match.Summary)
 		e.Output, _ = lookup(raw, match.Output)
 
 		// A match that maps to one outcome says so; one that has to read

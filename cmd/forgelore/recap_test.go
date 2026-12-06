@@ -356,3 +356,91 @@ func TestTheHarvestRedactsEverythingItCarries(t *testing.T) {
 		t.Errorf("redaction took the whole account with it:\n%s", body)
 	}
 }
+
+func compactPayload(session, summary string) string {
+	data, _ := json.Marshal(map[string]any{
+		"hook_event_name": "PostCompact",
+		"session_id":      session,
+		"cwd":             "/w",
+		"trigger":         "auto",
+		"compact_summary": summary,
+	})
+	return string(data)
+}
+
+// TestCompactionSummaryJoinsTheSessionsWorkCandidate is ADR-0029: the
+// summary is written, nothing is said back, and the harvest of the same
+// session later lands in the same candidate.
+func TestCompactionSummaryJoinsTheSessionsWorkCandidate(t *testing.T) {
+	project := newProject(t)
+	const summary = "Moved the parser into internal/worklog; the cap is still open."
+
+	if out := mustCLI(t, project, compactPayload("sess-9", summary), "hook"); strings.TrimSpace(out) != "" {
+		t.Errorf("compaction answered the agent:\n%s", out)
+	}
+	if out := mustCLI(t, project, "", "review"); !strings.Contains(out, "sess-9") {
+		t.Fatalf("the summary did not become a candidate:\n%s", out)
+	}
+
+	transcripts := t.TempDir()
+	current := writeTranscript(t, transcripts, "current.jsonl", oneEditOneFailure, 0)
+	writeTranscript(t, transcripts, "done.jsonl", closingAndWork, time.Hour)
+	mustCLI(t, project, fmt.Sprintf(`{"hook_event_name":"SessionStart","session_id":"now","transcript_path":%q}`, current), "hook")
+
+	var pending struct {
+		Candidates []struct {
+			Session string `json:"session"`
+			Body    string `json:"body"`
+		} `json:"candidates"`
+	}
+	if err := json.Unmarshal([]byte(mustCLI(t, project, "", "review", "--json")), &pending); err != nil {
+		t.Fatal(err)
+	}
+	var bodies []string
+	for _, c := range pending.Candidates {
+		if c.Session == "sess-9" {
+			bodies = append(bodies, c.Body)
+		}
+	}
+	if len(bodies) != 1 {
+		t.Fatalf("session sess-9 has %d candidates, want one", len(bodies))
+	}
+	if !strings.Contains(bodies[0], summary) || !strings.Contains(bodies[0], "Files touched") {
+		t.Errorf("the summary and the harvest did not meet:\n%s", bodies[0])
+	}
+}
+
+func TestCompactionSummaryIsRedactedAndCut(t *testing.T) {
+	project := newProject(t)
+	long := "The key was AKIAIOSFODNN7EXAMPLE.\n" + strings.Repeat("early detail\n", 1000) + "Where it stands: tests pass."
+	mustCLI(t, project, compactPayload("s1", long), "hook")
+
+	out := mustCLI(t, project, "", "review", "--json")
+	if strings.Contains(out, "AKIAIOSFODNN7EXAMPLE") {
+		t.Errorf("a secret reached the review queue")
+	}
+	if !strings.Contains(out, "Where it stands: tests pass.") {
+		t.Errorf("the end of the summary was cut away")
+	}
+	if len(out) > summaryCap+2048 {
+		t.Errorf("the summary was not capped: %d bytes", len(out))
+	}
+}
+
+func TestCompactionWritesNothingWhenEmptyOrOff(t *testing.T) {
+	project := newProject(t)
+	mustCLI(t, project, compactPayload("s1", "  "), "hook")
+	mustCLI(t, project, compactPayload("", "a summary"), "hook")
+	if out := mustCLI(t, project, "", "review"); !strings.Contains(out, "nothing waiting") {
+		t.Errorf("an empty summary or session queued something:\n%s", out)
+	}
+
+	if err := os.WriteFile(filepath.Join(project, ".forgelore", "config.yaml"),
+		[]byte("work.harvest: false\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	mustCLI(t, project, compactPayload("s1", "a summary"), "hook")
+	if out := mustCLI(t, project, "", "review"); !strings.Contains(out, "nothing waiting") {
+		t.Errorf("the summary was kept with work memory off:\n%s", out)
+	}
+}

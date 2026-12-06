@@ -28,6 +28,10 @@ const (
 	// the only one that fires on a person speaking rather than on a
 	// command or a session boundary.
 	PromptSubmitted Kind = "prompt_submitted"
+	// SessionCompacted: the agent summarised the session so far to free its
+	// context, and the summary is work memory (ADR-0029). Nothing is said
+	// back.
+	SessionCompacted Kind = "session_compacted"
 )
 
 // Event is one thing that happened, in Forgelore's vocabulary.
@@ -62,6 +66,10 @@ type Event struct {
 	// never stored: what it names decides a lookup, and the prompt itself
 	// goes nowhere (ADR-0013).
 	Prompt string
+
+	// Summary is the agent's own account of the session so far, set for
+	// SessionCompacted. It is redacted before it is written anywhere.
+	Summary string
 
 	// Tool, Command and Output are set for the two command events.
 	Tool    string
