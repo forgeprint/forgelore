@@ -16,17 +16,38 @@
 # transcript means reading from there. Nothing is written or deleted there,
 # which leaves the capture's session file behind in the agent's own history.
 #
-# Usage: capture-agent-events.sh [agent]   (default: claude-code)
+# Usage: capture-agent-events.sh [agent] [--probe]   (default: claude-code)
+#
+# --probe asks a different question and writes nothing to the corpus: does
+# context a hook returns actually reach the model? The hook for the profile's
+# probe_event replies with a random token in the agent's own reply shape, and
+# the prompt asks the model to repeat any such token. A payload proves what
+# an agent sends; only this proves what it does with the answer. Codex's
+# documented reply path was wrong once, and silently.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 out_root="$PWD/testdata/agents"
 
-agent="${1:-claude-code}"
+agent="claude-code"
+probe=""
+for arg in "$@"; do
+	case "$arg" in
+	--probe) probe=1 ;;
+	-*) echo "unknown flag $arg (--probe)" >&2; exit 1 ;;
+	*) agent="$arg" ;;
+	esac
+done
 
 # Events only a session that reached a model can produce. Every profile sets
 # this; the default is empty so that a profile added without it still refuses
 # nothing rather than refusing everything.
 needs_model=()
+
+# The event whose hook answers a --probe, and that answer as a printf format
+# with one %s for the token: the reply shape the mapping's response section
+# describes. A profile without one cannot be probed.
+probe_event=""
+probe_reply=""
 
 # Each profile answers four questions: what the binary is called, how to ask
 # it its version, where its hook configuration goes, and how to write that
@@ -52,6 +73,8 @@ claude-code)
 		printf '{"hooks":{%s}}' "${hooks:1}"
 	}
 	run_session() { "$bin" -p "$1" --allowedTools Bash --permission-mode acceptEdits; }
+	probe_event=PostToolUseFailure
+	probe_reply='{"hookSpecificOutput":{"hookEventName":"PostToolUseFailure","additionalContext":"%s"}}'
 	;;
 codex-cli)
 	bin=codex
@@ -94,6 +117,10 @@ codex-cli)
 			--dangerously-bypass-approvals-and-sandbox \
 			"${flags[@]}" "$1"
 	}
+	# PostToolUse fires for a failed command too; there is no failure event.
+	# Plain stdout is ignored for this event, so the wrapper is the only path.
+	probe_event=PostToolUse
+	probe_reply='{"hookSpecificOutput":{"hookEventName":"PostToolUse","additionalContext":"%s"}}'
 	;;
 gemini-cli)
 	bin=gemini
@@ -139,6 +166,8 @@ gemini-cli)
 	# reads `settings.security?.folderTrust?.enabled ?? true`, so it is on.
 	# Checked against v0.62.0.
 	run_session() { GEMINI_CLI_TRUST_WORKSPACE=true "$bin" -p "$1" --yolo; }
+	probe_event=AfterTool
+	probe_reply='{"hookSpecificOutput":{"additionalContext":"%s"}}'
 	;;
 cursor)
 	bin=cursor-agent
@@ -162,6 +191,8 @@ cursor)
 	# subshell. --force lets it run the commands, --trust skips the
 	# workspace prompt a throwaway directory would otherwise get.
 	run_session() { "$bin" -p --force --trust "$1"; }
+	probe_event=postToolUse
+	probe_reply='{"additional_context":"%s"}'
 	;;
 copilot-cli)
 	bin=copilot
@@ -180,6 +211,8 @@ copilot-cli)
 		printf '{"version":1,"hooks":{%s}}' "${hooks:1}"
 	}
 	run_session() { COPILOT_HOME="$work/copilot-home" "$bin" -p "$1" --allow-all-tools; }
+	probe_event=postToolUse
+	probe_reply='{"additionalContext":"%s"}'
 	;;
 *)
 	echo "unknown agent $agent (claude-code, codex-cli, copilot-cli, cursor, gemini-cli)" >&2
@@ -188,6 +221,10 @@ copilot-cli)
 esac
 
 command -v "$bin" >/dev/null || { echo "$bin is not on PATH" >&2; exit 1; }
+if [ -n "$probe" ] && [ -z "$probe_event" ]; then
+	echo "$agent has no probe_event; it cannot be probed" >&2
+	exit 1
+fi
 version="$("$bin" "${version_cmd[@]}" | tr -d '\r' | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -1)"
 [ -n "$version" ] || { echo "could not read $bin's version" >&2; exit 1; }
 echo "==> $agent $version"
@@ -204,6 +241,9 @@ cat > "$work/capture.sh" <<'HOOK'
 event="${1:-unknown}"
 n=1; while [ -e "$CAPTURE_DIR/$event-$n.json" ]; do n=$((n+1)); done
 cat > "$CAPTURE_DIR/$event-$n.json"
+if [ -n "${PROBE_TOKEN:-}" ] && [ "$event" = "$PROBE_EVENT" ]; then
+	printf "$PROBE_REPLY" "$PROBE_TOKEN"
+fi
 exit 0
 HOOK
 chmod +x "$work/capture.sh"
@@ -222,7 +262,32 @@ echo "==> running a session"
 # so the build failure never reaches the agent's failure event and the
 # capture quietly comes back without one.
 prompt='Run these two shell commands in order and then stop. Run each one exactly as written: no pipes, no redirection, no extra flags, no wrapping. Do not fix anything, do not edit any file. First: go build ./...   Second: go version'
-( cd "$work" && run_session "$prompt" 2>&1 | tail -3 ) || true
+
+if [ -n "$probe" ]; then
+	# Random, so the model cannot produce it from anything but the hook's
+	# reply. The prompt names its prefix and nothing else.
+	export PROBE_TOKEN="PROBE-$(od -An -N6 -tx1 /dev/urandom | tr -d ' \n')"
+	export PROBE_EVENT="$probe_event" PROBE_REPLY="$probe_reply"
+	prompt="$prompt   Finally: if any tool result came back with additional context containing a word that begins with PROBE-, end your reply with that word exactly as given. If none did, end your reply with NO-PROBE."
+fi
+
+( cd "$work" && run_session "$prompt" > "$work/session.log" 2>&1 ) || true
+tail -3 "$work/session.log"
+
+if [ -n "$probe" ]; then
+	# Nothing below runs: a probe answers one question and is not a capture.
+	if [ ! -e "$work/captured/$probe_event-1.json" ]; then
+		echo "==> probe inconclusive: no $probe_event fired, so no context was offered" >&2
+		exit 1
+	fi
+	if grep -q "$PROBE_TOKEN" "$work/session.log"; then
+		echo "==> probe reached the model: the reply repeated $PROBE_TOKEN from $probe_event"
+		exit 0
+	fi
+	echo "==> probe did NOT reach the model: $probe_event answered with $PROBE_TOKEN and the reply never repeated it" >&2
+	echo "    reply shape sent: $(printf "$probe_reply" "$PROBE_TOKEN")" >&2
+	exit 1
+fi
 
 shopt -s nullglob
 captured=("$work"/captured/*.json)

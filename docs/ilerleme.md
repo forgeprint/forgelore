@@ -4742,3 +4742,29 @@ uçtan uca deneme aynı ipucunu döndürdü. 0.160.0 korpusu da kalıyor.
 
 Faz 13'te kalan tek şey: Codex'in `additionalContext`'i modele ilettiğinin
 kanıtı.
+
+## 2026-12-06 — Faz 13: yakalama script'ine `--probe`
+
+Kullanıcı onayıyla. Cursor'da elle yapılan "hook bir belirteç döndürür, model
+tekrar eder mi" denemesi artık her ajan için tek komut:
+
+    ./scripts/capture-agent-events.sh <ajan> --probe
+
+- Her profil `probe_event` ve `probe_reply` (eşlemenin `response`
+  bölümündeki biçim, `%s` belirteç) tanımlıyor; beş profilin beşi de
+  tanımlı. Tanımsız profil sondayı reddediyor.
+- Belirteç `/dev/urandom`'dan; prompt yalnız `PROBE-` önekini adlandırıyor ve
+  yoksa `NO-PROBE` demesini istiyor.
+- **Korpusa hiçbir şey yazmıyor**; üç sonuç: ulaştı (0), ulaşmadı (1, giden
+  cevabı da basıyor), sonuçsuz — `probe_event` hiç ateşlemedi (1).
+- Oturum çıktısı artık bir dosyaya gidiyor ve son üç satırı basılıyor;
+  normal yakalamanın görünen davranışı aynı.
+- Bilinmeyen bayrak reddediliyor; ajan ve `--probe` herhangi bir sırada.
+
+Denendi: komut satırı bayraklarını okuyup hook'u çalıştıran sahte bir `codex`
+ile "ulaştı" ve "yok sayıldı" yolları, ve yanlış bayrak. Gerçek ajanla
+**koşulmadı** — `[SEN]`, Codex kredisi harcar.
+
+Bir sınır: model belirteci tekrar ederse bağlam ulaşmıştır; etmezse ya
+ulaşmamıştır ya da model talimata uymamıştır. "Ulaşmadı" sonucu bu yüzden
+bir kez daha koşulmadan kesin sayılmamalı.

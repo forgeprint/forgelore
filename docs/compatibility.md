@@ -269,7 +269,8 @@ Fed back through `forgelore hook --adapter codex-cli`, the failing
 nothing. What has **not** been seen is Codex handing that context to the
 model, which Cursor's probe token established for Cursor. Until it is, the
 reply path is the documentation's word, and the documentation was wrong
-about Codex once already.
+about Codex once already. `capture-agent-events.sh codex-cli --probe` is
+the test.
 
 `transcript_path` points at a rollout file under `~/.codex/sessions/`. One is
 kept in the corpus; nothing parses it, because the documentation calls its
@@ -552,7 +553,13 @@ with the agent signed in.
 3. Leave `verified_against` empty until the captured payloads pass, then set
    it to the version they came from. A test refuses a claim with no corpus
    behind it.
-4. Measure which MCP protocol revision the agent's client speaks, and
+4. `./scripts/capture-agent-events.sh <agent> --probe` once the payloads
+   pass. It writes nothing; it answers whether the context a hook returns
+   reaches the model, by replying with a random token and asking the model
+   to repeat it. A payload proves what an agent sends, not what it does
+   with the answer, and a reply path read from documentation has been wrong
+   and silent before.
+5. Measure which MCP protocol revision the agent's client speaks, and
    whether it passes `session` to `recall_error`. Do not assume either:
    Claude Code speaks two revisions, and which one depends on a flag.
-5. Update the table, including the columns you did **not** check.
+6. Update the table, including the columns you did **not** check.

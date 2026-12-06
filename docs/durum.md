@@ -65,4 +65,4 @@ gerekçe `ilerleme.md`'nin aynı tarihli bölümünde):
 
 ## Sırada ne var
 
-Faz 13: Codex 0.174.0 doğrulandı. Kalan: ipucunun modele ulaştığını gösteren bir sonda.
+Faz 13: Codex 0.174.0 doğrulandı. `[SEN]` `./scripts/capture-agent-events.sh codex-cli --probe` — ipucunun modele ulaştığının kanıtı, Faz 13'ün son kabul kriteri.
