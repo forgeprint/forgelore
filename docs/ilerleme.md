@@ -4883,3 +4883,10 @@ güncellendi. Kayıt: `01M95Q6F…` (decision, team).
 Açık: Copilot ve Cursor sondası `[SEN]`. Codex'in katmanı hâlâ "B, hooks
 verified" yazıyor: hook + MCP + CLI artık üçü de doğrulandı, A'ya çıkıp
 çıkmayacağı kullanıcı kararı.
+
+Danışman notuyla eklendi: düzeltme yalnız ağaçta; v0.2.0 (npm `latest`)
+hatayı taşıyor, `compatibility.md` bunu söylüyor ve `durum.md`'de açık iş.
+Diğer modern sonuçlar (`tools/list`, `tools/call`, `ping`) şemanın zorunlu
+alanlarına karşı denetlendi: `resultType`, araçlarda `name` ve
+`inputSchema.type: "object"`, `content` içinde `text` blokları — eksik yok.
+Kayıt sayısı `forgelore stats`'tan yeniden ölçüldü: 16, 7 fix, 9 decision.

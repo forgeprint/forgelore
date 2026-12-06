@@ -22,7 +22,7 @@ listed as not measured, and does not count towards a tier.
 |---|---|---|---|---|---|---|
 | Claude Code | **A** | 2.1.337 | ✅ five corpora, 2.1.289 to 2.1.337 | ✅ both protocol eras measured | ✅ status line | ✅ transcript parsed, three captured |
 | Copilot CLI | **B**, hooks verified | 1.0.121 | ✅ 7 captured payloads, 1.0.91 and 1.0.121 | never connected | none known | no transcript sent |
-| Codex CLI | **B**, hooks verified | 0.174.0 | ✅ 8 captured payloads, 0.160.0 and 0.174.0; reply seen reaching the model | ✅ 0.174.0 speaks 2026-07-28; `search` result reached the reply; no `session` passed | none known | transcript kept, not parsed |
+| Codex CLI | **B**, hooks verified | 0.174.0 | ✅ 8 captured payloads, 0.160.0 and 0.174.0; reply seen reaching the model | ✅ 0.174.0 speaks 2026-07-28; `search` result reached the reply; no `session` passed. **Needs a Forgelore newer than v0.2.0** | none known | transcript kept, not parsed |
 | Gemini CLI | **B**, hooks verified | 0.62.0 | ✅ 4 captured payloads | never connected | none known | path sent, format unparsed |
 | Cursor (Grok Build) | **B**, hooks verified | 2026.12.04 | ✅ 12 captured payloads, 2026.10.01 and 2026.12.04 | never connected | none known | ✅ transcript parsed, commands and closing words only |
 
@@ -89,6 +89,13 @@ Code had never minded. Fixed on 2026-12-06 and measured with
 `recall_error`, and the token from the search result in the reply. The
 model did not pass a `session`, so through MCP alone Codex's lookups are
 answered but not counted.
+
+**v0.2.0 and every earlier release have the bug.** The fix is in `main`
+and not yet in a release, so until the next one a Codex user who wires up
+`forgelore mcp` from npm or a release binary gets the silent drop. The
+same check found the other results this server returns — `tools/list`,
+`tools/call`, `ping` — carrying every field the 2026-07-28 schema
+requires; that is a reading of the schema, not a stricter client.
 
 One thing is worth knowing before wiring any agent through MCP:
 `recall_error` only counts towards `forgelore report` when the caller passes

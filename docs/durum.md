@@ -64,6 +64,9 @@ gerekçe `ilerleme.md`'nin aynı tarihli bölümünde):
 - `[SEN]` **MCP sondası, kalan iki ajan.** `./scripts/probe-mcp.sh
   copilot-cli` ve `cursor`; her biri bir model oturumu harcar. Codex
   0.174.0 bağlandı (discover düzeltmesinden sonra), `session` geçmiyor.
+- **Codex'in MCP'si bir sürüm bekliyor.** Düzeltme (`0c163c4`) yalnız
+  `main`'de; v0.2.0'la Codex sunucuyu sessizce bırakır. PostCompact da
+  yalnız `main`'de. Taslak release kararıyla birlikte düşünülmeli.
 - **Codex'in katmanı.** Hook, MCP ve CLI üçü de doğrulandı; tablo hâlâ B
   diyor. A'ya çıkması karar bekliyor.
 - **Gemini CLI 0.62.0'da kaldı** (kullanıcı kararı, ücretli API anahtarı
