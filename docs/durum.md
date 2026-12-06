@@ -14,9 +14,9 @@ yazma.
 | Kurulu ikili | `forgelore v0.2.0 darwin/arm64 go1.26.9` (`forgelore --version`) |
 | Kayıt şeması | 1 (`docs/record-format.md`) |
 | Eşleme formatı | 2: `claude-code` ve `codex-cli`; diğer üçü 1 (`internal/agent/mappings/*.json`) |
-| Ajanlar, doğrulanan → yayımlanan | Claude Code 2.1.337 **güncel** · Copilot CLI 1.0.121 **güncel** · Gemini CLI 0.62.0 → 0.72.0 · Cursor 2026.10.01 → 2026.12.04 · Codex CLI hiç → 0.174.0 (`./scripts/drift-versions.sh`) |
+| Ajanlar, doğrulanan → yayımlanan | Claude Code 2.1.337 **güncel** · Copilot CLI 1.0.121 **güncel** · Gemini CLI 0.62.0 → 0.72.0 · Cursor (Grok Build) 2026.12.04 **güncel** · Codex CLI hiç → 0.174.0 (`./scripts/drift-versions.sh`) |
 | Hata korpusu | 33 aile, sekiz araç (`testdata/errors/*/`) |
-| Ajan payload'ları | 40 payload ve 4 döküm (`testdata/agents/*/*/`) |
+| Ajan payload'ları | 46 payload ve 5 döküm (`testdata/agents/*/*/`) |
 | Bu deponun kendi hafızası | 15 kayıt: 7 fix, 8 decision (`forgelore stats`); kuyruk boş (`forgelore review`) |
 | İş hafızası hasadı | açık, bu makinede 1 döküm okundu (`forgelore doctor`) |
 | A/B | kapalı: `control_percent: 0` (`.forgelore/config.yaml`) |
@@ -37,7 +37,7 @@ gerekçe `ilerleme.md`'nin aynı tarihli bölümünde):
 | Faz | Konu | İlk adım |
 |---|---|---|
 | 11 | Yayın zincirini kapat | **kod tarafı bitti**; kalan `[SEN]` taslak işi, aşağıda |
-| 12 | Doğrulanmış dört ajanın kayması | resmî belgeleri oku; `[SEN]` yakalama |
+| 12 | Doğrulanmış dört ajanın kayması | **bitti**, Gemini hariç (kullanıcı kararı) |
 | 13 | Codex CLI'ı doğrula | hook onayı (`/hooks`) dahil yakalama |
 | 14 | Kapsam: PreCompact, Gemini dökümü, MCP istemcileri, yeni ajanlar | kullanıcı seçer |
 | 15 | Dağıtım: Homebrew, winget, MCP registry, plugin pazarı, çok sistemli CI | kullanıcı seçer |
@@ -56,12 +56,8 @@ gerekçe `ilerleme.md`'nin aynı tarihli bölümünde):
     ön sürümü atlar).
 - **`npm.yml` eski bir hattan çıkan sürümde `latest`'i geri taşır.** Bir
   sonraki etiketten önce yazılmalı; karar bekliyor (`--tag` adı).
-- **Faz 12 adım 1 bitti** (belge okuması, `ilerleme.md` 2026-12-06). Cursor'ın
-  Grok Build olduğu doğru, CLI `2026.12.04` ile sürüyor; Gemini CLI ücretli
-  anahtarla sürüyor. Claude Code 2.1.337 ve Copilot CLI 1.0.121 doğrulandı;
-  `[SEN]` sırada Cursor yakalaması. **Gemini CLI atlandı** (kullanıcı
-  kararı, ücretli API anahtarı yok); satırı 0.62.0'da kalır ve drift issue'su
-  bu yüzden açık kalır.
+- **Gemini CLI 0.62.0'da kaldı** (kullanıcı kararı, ücretli API anahtarı
+  yok). Drift issue'su bu ve Codex yüzünden açık kalır.
 - **`capture-agent-events.sh` güncellenmemiş bir ajanla commit'li korpusu
   ezer.** Öneri: izlenen dizine yazmayı reddetsin. Karar bekliyor.
 - **Gemini CLI döküm ayrıştırıcısı yazılmadı**: modele ulaşan bir yakalama
@@ -69,4 +65,4 @@ gerekçe `ilerleme.md`'nin aynı tarihli bölümünde):
 
 ## Sırada ne var
 
-`[SEN]` taslakları kapat; Faz 12 adım 2 (yakalama) senin.
+`[SEN]` taslakları kapat. Sonra Faz 13 (Codex CLI). Kullanıcı onaylayınca başlanır.

@@ -4638,3 +4638,23 @@ olarak kalıyor; `drift-versions.sh` onu her hafta geride gösterecek ve açık
 issue bu yüzden kapanmayacak. Hook referansı v0.62.0'dan beri değişmemiş, yani
 eşlemenin bugün de çalışması olası — ama gözlenmedi, ve tablo bunu iddia
 etmiyor.
+
+## 2026-12-06 — Faz 12: Cursor 2026.12.04 doğrulandı, Faz 12 kapandı
+
+Kullanıcı CLI'ı güncelledi (`cursor.com/install`, 2026.12.04); ilk yakalama
+"Authentication required" ile hiçbir şey yazmadan durdu (güncelleme oturumu
+düşürmüş), `agent login`'den sonra koştu: altı payload ve 4 KB döküm.
+
+Elle karşılaştırma (aynı gerekçe: `drift-payloads.sh` bir kez daha yakalardı):
+dört tool/oturum olayı ve dökümün üç girdi tipi alan alana aynı.
+`afterShellExecution`'a `tool_use_id` eklenmiş; o olay eşlenmiyor.
+`cwd: ""` ve yolun `workspace_roots`'ta gelmesi Ekim'deki gibi sürüyor.
+Sözleşme testleri yeşil, `verified_against` 2026.12.04.
+
+Grok Build adı `compatibility.md`'ye yazıldı; ayrı terminal uygulamasının
+hook'ları bağlam döndüremiyor, yani Faz 14'te değeri düşük.
+
+**Faz 12'nin durumu:** dört ajandan üçü güncel (Claude Code 2.1.337, Copilot
+CLI 1.0.121, Cursor 2026.12.04). Gemini CLI kullanıcı kararıyla atlandı.
+Kabul kriterinin "drift issue kapalı" maddesi bu yüzden sağlanmadı: issue
+Gemini'yi ve Codex'i saydıkça açık kalacak. Codex Faz 13'ün işi.

@@ -1,7 +1,7 @@
 {
   "mapping_version": 1,
   "agent": "cursor",
-  "verified_against": "2026.10.01",
+  "verified_against": "2026.12.04",
   "common": {
     "event_name": "hook_event_name",
     "session": "session_id",

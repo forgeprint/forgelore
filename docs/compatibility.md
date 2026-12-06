@@ -24,7 +24,7 @@ listed as not measured, and does not count towards a tier.
 | Copilot CLI | **B**, hooks verified | 1.0.121 | ✅ 7 captured payloads, 1.0.91 and 1.0.121 | never connected | none known | no transcript sent |
 | Codex CLI | **unverified** | — | mapping written from docs | never connected | none known | not looked at |
 | Gemini CLI | **B**, hooks verified | 0.62.0 | ✅ 4 captured payloads | never connected | none known | path sent, format unparsed |
-| Cursor | **B**, hooks verified | 2026.10.01 | ✅ 6 captured payloads | never connected | none known | ✅ transcript parsed, commands and closing words only |
+| Cursor (Grok Build) | **B**, hooks verified | 2026.12.04 | ✅ 12 captured payloads, 2026.10.01 and 2026.12.04 | never connected | none known | ✅ transcript parsed, commands and closing words only |
 
 Gemini CLI and Cursor are B for the same reason as Copilot CLI: their
 hooks are verified, but nobody has pointed their MCP clients at
@@ -398,7 +398,21 @@ capture cannot give, hence `--yolo`.
 ## Cursor
 
 Verified against `cursor-agent` 2026.10.01 on 2026-10-06, recaptured
-2026-10-12.
+2026-10-12, and against 2026.12.04 on 2026-12-06.
+
+### Cursor is now Grok Build
+
+`cursor.com/changelog` and `cursor.com/cli` both say so, and
+`cursor.com/docs/agent/hooks` redirects to `docs.grok.com`. For Forgelore
+nothing changed by 2026.12.04: `cursor.com/install` still installs the CLI,
+as `agent` with `cursor-agent` kept as the old name, and it still reads
+`.cursor/hooks.json`. The tool events and the transcript have the same
+fields as in October; only `afterShellExecution` gained a `tool_use_id`.
+
+Grok Build's separate terminal app has hooks of its own
+(`~/.grok/hooks/*.json`), but its documentation names no field that carries
+a tool's output and none that returns context to the model. That would be a
+new agent, and not one Forgelore could answer from.
 
 ### The same version string sent a different payload
 
