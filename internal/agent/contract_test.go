@@ -263,6 +263,11 @@ var emailish = regexp.MustCompile(`[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,
 // because that run never reached a model. Second reading: 2.1.289 carried
 // it on all four events, so it was called the rule. Then 2.1.290 dropped it
 // from every event again, and neither 2.1.291 nor 2.1.296 brought it back.
+// Then 2.1.337 settled what kind of field it is: the capture committed here
+// has none, and a second capture of the same version minutes later, by
+// drift-payloads.sh, carried it on all five events. It varies between runs
+// of one binary, not between versions. The hooks reference now lists it as
+// a common field that is "absent when the session has no scratchpad".
 //
 // So the field is optional in practice and not only on paper, and the
 // fallback is load-bearing rather than a corner. Nothing breaks either way:
@@ -282,6 +287,7 @@ func TestTheScratchpadCameAndWent(t *testing.T) {
 		{"2.1.290", false},
 		{"2.1.291", false},
 		{"2.1.296", false},
+		{"2.1.337", false},
 	} {
 		for _, name := range events {
 			payload, err := os.ReadFile(filepath.Join(corpusRoot, tc.version, name))

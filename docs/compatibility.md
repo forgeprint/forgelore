@@ -20,7 +20,7 @@ listed as not measured, and does not count towards a tier.
 
 | Agent | Tier | Verified against | Hooks | MCP | Usage reader | Work memory |
 |---|---|---|---|---|---|---|
-| Claude Code | **A** | 2.1.296 | ✅ four corpora, 2.1.289 to 2.1.296 | ✅ both protocol eras measured | ✅ status line | ✅ transcript parsed, two captured |
+| Claude Code | **A** | 2.1.337 | ✅ five corpora, 2.1.289 to 2.1.337 | ✅ both protocol eras measured | ✅ status line | ✅ transcript parsed, three captured |
 | Copilot CLI | **B**, hooks verified | 1.0.91 | ✅ 3 captured payloads | never connected | none known | no transcript sent |
 | Codex CLI | **unverified** | — | mapping written from docs | never connected | none known | not looked at |
 | Gemini CLI | **B**, hooks verified | 0.62.0 | ✅ 4 captured payloads | never connected | none known | path sent, format unparsed |
@@ -126,6 +126,22 @@ when it does — so a piped build is recalled like any other. See
 a command that succeeds while printing error-shaped text, `cat build.log`
 for instance, is now read as a failure. Nothing is written to memory either
 way; the visible effect is a lookup that probably misses.
+
+### What changed by 2.1.337
+
+Recaptured on 2026-12-06. Nothing a mapping or the transcript parser reads
+moved; everything `drift-payloads.sh` reported was new:
+
+- `scratchpad_dir` was on every event of one capture and on none of
+  another, minutes apart, from the same binary. It depends on the run, not
+  the version, which is what the hooks reference now says too.
+- Assistant entries in the transcript carry `thinking` and `signature`
+  blocks. The parser reads `text` blocks only, so they are ignored.
+
+The hooks reference also documents `last_assistant_message` on `Stop`, which
+Forgelore does not map; work memory reads the transcript (ADR-0026). The
+changelog adds an `Interrupt` event that the reference does not yet describe,
+so nothing is mapped to it.
 
 ### What changed in 2.1.290
 

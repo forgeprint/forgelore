@@ -4580,3 +4580,26 @@ Hook referansı v0.62.0'dan beri değişmemiş. Ücretsiz AI Studio anahtarını
 farklı (camelCase, SessionEnd yok, `injectSteps`); Faz 14 adayı.
 
 Sonraki: `[SEN]` dört ajanı güncelleyip yakalamayı koşmak.
+
+## 2026-12-06 — Faz 12: Claude Code 2.1.337 doğrulandı
+
+Kullanıcı CLI'ı güncelledi (`claude update`, 2.1.296 → 2.1.337) ve yakalamayı
+koştu; ilk deneme "Not logged in" ile hiçbir şey yazmadan durdu, koruma doğru
+çalıştı. İkinci koşu: beş payload ve 28 KB'lık döküm.
+
+`drift-payloads.sh` (2.1.296'ya karşı) yalnız ekleme buldu:
+- dökümde asistan bloklarında `thinking` ve `signature` — ayrıştırıcı yalnız
+  `text` okuyor, etkisiz;
+- beş olayın beşinde `scratchpad_dir`.
+
+**Son madde yanıltıcıydı.** Commit'lenen yakalamada `scratchpad_dir` yok;
+`drift-payloads.sh` karşılaştırmak için aynı sürümle **ikinci** bir yakalama
+yapıyor ve onda var. Yani alan aynı ikilinin iki koşusu arasında değişiyor,
+sürüme bağlı değil. `TestTheScratchpadCameAndWent` 2.1.337'yi "yok" diye
+tutuyor ve yorumu bunu yazıyor; ilk denemede `true` yazdım ve test haklı
+olarak kırıldı. Belge de artık "oturumun scratchpad'i yoksa yok" diyor.
+
+Eşleme `verified_against` 2.1.337; eşleme içeriği değişmedi.
+`compatibility.md` satırı ve "What changed by 2.1.337" bölümü güncellendi.
+
+Faz 12'de kalan: Copilot CLI, Cursor, Gemini CLI.

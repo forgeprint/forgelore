@@ -14,9 +14,9 @@ yazma.
 | Kurulu ikili | `forgelore v0.2.0 darwin/arm64 go1.26.9` (`forgelore --version`) |
 | Kayıt şeması | 1 (`docs/record-format.md`) |
 | Eşleme formatı | 2: `claude-code` ve `codex-cli`; diğer üçü 1 (`internal/agent/mappings/*.json`) |
-| Ajanlar, doğrulanan → yayımlanan | Claude Code 2.1.296 → 2.1.337 · Copilot CLI 1.0.91 → 1.0.121 · Gemini CLI 0.62.0 → 0.72.0 · Cursor 2026.10.01 → 2026.12.04 · Codex CLI hiç → 0.174.0 (`./scripts/drift-versions.sh`) |
+| Ajanlar, doğrulanan → yayımlanan | Claude Code 2.1.337 **güncel** · Copilot CLI 1.0.91 → 1.0.121 · Gemini CLI 0.62.0 → 0.72.0 · Cursor 2026.10.01 → 2026.12.04 · Codex CLI hiç → 0.174.0 (`./scripts/drift-versions.sh`) |
 | Hata korpusu | 33 aile, sekiz araç (`testdata/errors/*/`) |
-| Ajan payload'ları | 31 payload ve 3 döküm (`testdata/agents/*/*/`) |
+| Ajan payload'ları | 36 payload ve 4 döküm (`testdata/agents/*/*/`) |
 | Bu deponun kendi hafızası | 15 kayıt: 7 fix, 8 decision (`forgelore stats`); kuyruk boş (`forgelore review`) |
 | İş hafızası hasadı | açık, bu makinede 1 döküm okundu (`forgelore doctor`) |
 | A/B | kapalı: `control_percent: 0` (`.forgelore/config.yaml`) |
@@ -58,7 +58,8 @@ gerekçe `ilerleme.md`'nin aynı tarihli bölümünde):
   sonraki etiketten önce yazılmalı; karar bekliyor (`--tag` adı).
 - **Faz 12 adım 1 bitti** (belge okuması, `ilerleme.md` 2026-12-06). Cursor'ın
   Grok Build olduğu doğru, CLI `2026.12.04` ile sürüyor; Gemini CLI ücretli
-  anahtarla sürüyor. `[SEN]` sırada: ajanları güncelleyip yakalama koşmak.
+  anahtarla sürüyor. Claude Code 2.1.337 doğrulandı; `[SEN]` sırada Copilot
+  CLI, Cursor ve Gemini CLI yakalamaları.
 - **Gemini CLI döküm ayrıştırıcısı yazılmadı**: modele ulaşan bir yakalama
   gerekiyor (kayıt `01M47KN8K9…`).
 
