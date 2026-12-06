@@ -4732,3 +4732,13 @@ dönemeçleri tarih olarak kaldı, altına "What 2026-12-06 settled" ve bir
 
 Kalan: 0.174.0'a karşı yakalama (`[SEN]` güncelleme), ve modele ulaşma
 kanıtı.
+
+## 2026-12-06 — Faz 13: Codex 0.174.0
+
+Kullanıcı güncelledi (`npm install -g --prefix ~/.local @openai/codex@latest`)
+ve yakaladı: dört payload, 16 KB rollout. 0.160.0 ile **alan alana aynı**;
+eşleme değişmedi, `verified_against` 0.174.0, sözleşme testleri yeşil, aynı
+uçtan uca deneme aynı ipucunu döndürdü. 0.160.0 korpusu da kalıyor.
+
+Faz 13'te kalan tek şey: Codex'in `additionalContext`'i modele ilettiğinin
+kanıtı.

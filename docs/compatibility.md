@@ -22,7 +22,7 @@ listed as not measured, and does not count towards a tier.
 |---|---|---|---|---|---|---|
 | Claude Code | **A** | 2.1.337 | ✅ five corpora, 2.1.289 to 2.1.337 | ✅ both protocol eras measured | ✅ status line | ✅ transcript parsed, three captured |
 | Copilot CLI | **B**, hooks verified | 1.0.121 | ✅ 7 captured payloads, 1.0.91 and 1.0.121 | never connected | none known | no transcript sent |
-| Codex CLI | **B**, hooks verified | 0.160.0 | ✅ 4 captured payloads; reply not yet seen reaching the model | never connected | none known | transcript kept, not parsed |
+| Codex CLI | **B**, hooks verified | 0.174.0 | ✅ 8 captured payloads, 0.160.0 and 0.174.0; reply not yet seen reaching the model | never connected | none known | transcript kept, not parsed |
 | Gemini CLI | **B**, hooks verified | 0.62.0 | ✅ 4 captured payloads | never connected | none known | path sent, format unparsed |
 | Cursor (Grok Build) | **B**, hooks verified | 2026.12.04 | ✅ 12 captured payloads, 2026.10.01 and 2026.12.04 | never connected | none known | ✅ transcript parsed, commands and closing words only |
 

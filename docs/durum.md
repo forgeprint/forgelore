@@ -14,9 +14,9 @@ yazma.
 | Kurulu ikili | `forgelore v0.2.0 darwin/arm64 go1.26.9` (`forgelore --version`) |
 | Kayıt şeması | 1 (`docs/record-format.md`) |
 | Eşleme formatı | 2: `claude-code` ve `codex-cli`; diğer üçü 1 (`internal/agent/mappings/*.json`) |
-| Ajanlar, doğrulanan → yayımlanan | Claude Code 2.1.337 **güncel** · Copilot CLI 1.0.121 **güncel** · Gemini CLI 0.62.0 → 0.72.0 · Cursor (Grok Build) 2026.12.04 **güncel** · Codex CLI 0.160.0 → 0.174.0 (ilk doğrulama) (`./scripts/drift-versions.sh`) |
+| Ajanlar, doğrulanan → yayımlanan | Claude Code 2.1.337 **güncel** · Copilot CLI 1.0.121 **güncel** · Gemini CLI 0.62.0 → 0.72.0 · Cursor (Grok Build) 2026.12.04 **güncel** · Codex CLI 0.174.0 **güncel** (`./scripts/drift-versions.sh`) |
 | Hata korpusu | 33 aile, sekiz araç (`testdata/errors/*/`) |
-| Ajan payload'ları | 50 payload ve 6 döküm (`testdata/agents/*/*/`) |
+| Ajan payload'ları | 54 payload ve 7 döküm (`testdata/agents/*/*/`) |
 | Bu deponun kendi hafızası | 15 kayıt: 7 fix, 8 decision (`forgelore stats`); kuyruk boş (`forgelore review`) |
 | İş hafızası hasadı | açık, bu makinede 1 döküm okundu (`forgelore doctor`) |
 | A/B | kapalı: `control_percent: 0` (`.forgelore/config.yaml`) |
@@ -38,7 +38,7 @@ gerekçe `ilerleme.md`'nin aynı tarihli bölümünde):
 |---|---|---|
 | 11 | Yayın zincirini kapat | **kod tarafı bitti**; kalan `[SEN]` taslak işi, aşağıda |
 | 12 | Doğrulanmış dört ajanın kayması | **bitti**, Gemini hariç (kullanıcı kararı) |
-| 13 | Codex CLI'ı doğrula | 0.160.0 payload'larıyla doğrulandı; kalan 0.174.0 ve modele ulaşma kanıtı |
+| 13 | Codex CLI'ı doğrula | 0.160.0 ve 0.174.0 doğrulandı; kalan: ipucunun modele ulaştığının kanıtı |
 | 14 | Kapsam: PreCompact, Gemini dökümü, MCP istemcileri, yeni ajanlar | kullanıcı seçer |
 | 15 | Dağıtım: Homebrew, winget, MCP registry, plugin pazarı, çok sistemli CI | kullanıcı seçer |
 | 16 | Bayat kayıt, npm parmak izi belirsizliği, ekip denemesi | her biri ADR ister |
@@ -65,4 +65,4 @@ gerekçe `ilerleme.md`'nin aynı tarihli bölümünde):
 
 ## Sırada ne var
 
-Faz 13: Codex 0.160.0 doğrulandı. `[SEN]` Codex'i 0.174.0'a güncelleyip yakalamayı tekrar koş; sonra ipucunun modele ulaştığını gösteren bir sonda.
+Faz 13: Codex 0.174.0 doğrulandı. Kalan: ipucunun modele ulaştığını gösteren bir sonda.
