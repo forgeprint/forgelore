@@ -1,7 +1,7 @@
 {
   "mapping_version": 1,
   "agent": "copilot-cli",
-  "verified_against": "1.0.91",
+  "verified_against": "1.0.121",
   "common": {
     "event_name": "",
     "session": ["sessionId", "session_id"],

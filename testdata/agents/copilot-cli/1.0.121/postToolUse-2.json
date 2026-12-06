@@ -1,0 +1,1 @@
+{"sessionId":"fb871d54-a831-46e1-ad4e-51f780c64e7b","timestamp":1796558588114,"cwd":"/private/work","toolCallId":"call_jm9XaP5UOl6MaYvJtCq7reo7","toolName":"bash","toolArgs":{"command":"go version","description":"Check Go version","mode":"sync"},"toolResult":{"resultType":"success","textResultForLlm":"go version go1.27.1 darwin/arm64\n<shellId: 1 completed with exit code 0>"}}

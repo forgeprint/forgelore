@@ -4603,3 +4603,29 @@ Eşleme `verified_against` 2.1.337; eşleme içeriği değişmedi.
 `compatibility.md` satırı ve "What changed by 2.1.337" bölümü güncellendi.
 
 Faz 12'de kalan: Copilot CLI, Cursor, Gemini CLI.
+
+## 2026-12-06 — Faz 12: Copilot CLI 1.0.121 doğrulandı, ve script'in bir açığı
+
+İlk yakalama **güncellenmemiş** 1.0.91 ile koştu ve script commit'li
+`1.0.91/` korpusunu sessizce ezdi (üç dosya değişti, biri eklendi). Geri
+almayı denedim, otomatik izin denetimi silmeyi engelledi; kullanıcı
+`git checkout` ile geri aldı. Sonra `copilot update` (→ 1.0.121) ve yeni
+yakalama ayrı dizine yazıldı.
+
+**Açık: script aynı sürümün commit'li korpusunu soruşturmadan eziyor.**
+`rm -rf` ile başlıyor; bunun gerekçesi yarım bir yakalamanın eskisiyle
+karışmaması. Ama dizin git'te izleniyorsa bu bir kayma kanıtını siler, ve
+güncellemeyi unutmak kolay. Öneri: izlenen bir dizine yazmayı reddetsin ya da
+`--force` istesin. Karar bekliyor.
+
+Karşılaştırma `drift-payloads.sh` ile değil elle yapıldı: o script
+karşılaştırmak için bir kez daha yakalıyor, yani kullanıcının kredisini bir
+kez daha harcıyor. Alan yolları farkı: `postToolUse`'a `toolCallId` eklenmiş,
+`toolArgs.initial_wait` bu koşuda yok; `sessionStart` ve `sessionEnd`
+değişmemiş. Eşlemenin okuduğu `toolArgs.command`, `textResultForLlm` ve
+`completed with exit code N` satırı yerinde. Sözleşme testleri yeşil,
+`verified_against` 1.0.121.
+
+`compatibility.md`'ye iki not: depo hook'ları klasör güveni istiyor, ve
+Copilot `.claude/settings.json`'daki Claude Code hook'larını da koşuyor —
+orada kurulu bir Forgelore hook'u yanlış adaptörle sessiz kalır, denenmedi.

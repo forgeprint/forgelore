@@ -1,0 +1,1 @@
+{"sessionId":"fb871d54-a831-46e1-ad4e-51f780c64e7b","timestamp":1796558583836,"cwd":"/private/work","source":"new","initialPrompt":"Run these two shell commands in order and then stop. Run each one exactly as written: no pipes, no redirection, no extra flags, no wrapping. Do not fix anything, do not edit any file. First: go build ./...   Second: go version"}

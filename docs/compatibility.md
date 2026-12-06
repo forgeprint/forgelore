@@ -21,7 +21,7 @@ listed as not measured, and does not count towards a tier.
 | Agent | Tier | Verified against | Hooks | MCP | Usage reader | Work memory |
 |---|---|---|---|---|---|---|
 | Claude Code | **A** | 2.1.337 | ✅ five corpora, 2.1.289 to 2.1.337 | ✅ both protocol eras measured | ✅ status line | ✅ transcript parsed, three captured |
-| Copilot CLI | **B**, hooks verified | 1.0.91 | ✅ 3 captured payloads | never connected | none known | no transcript sent |
+| Copilot CLI | **B**, hooks verified | 1.0.121 | ✅ 7 captured payloads, 1.0.91 and 1.0.121 | never connected | none known | no transcript sent |
 | Codex CLI | **unverified** | — | mapping written from docs | never connected | none known | not looked at |
 | Gemini CLI | **B**, hooks verified | 0.62.0 | ✅ 4 captured payloads | never connected | none known | path sent, format unparsed |
 | Cursor | **B**, hooks verified | 2026.10.01 | ✅ 6 captured payloads | never connected | none known | ✅ transcript parsed, commands and closing words only |
@@ -235,8 +235,24 @@ settled, nothing here has met a real payload.
 
 ## Copilot CLI
 
-Verified against 1.0.91 on 2026-10-05. Both guesses made from the
-documentation were wrong, and in ways that would have left Forgelore silent.
+Verified against 1.0.91 on 2026-10-05 and against 1.0.121 on 2026-12-06.
+Both guesses made from the documentation were wrong, and in ways that would
+have left Forgelore silent.
+
+Between the two versions nothing the mapping reads moved: `postToolUse`
+gained a `toolCallId`, and a failing build still ends its result text with
+`<shellId: 0 completed with exit code 1>`. Two things the 1.0.121
+documentation adds are worth knowing before wiring it up:
+
+- **Repository hooks need folder trust** (1.0.119). Hooks in
+  `.github/hooks/` do nothing in a folder Copilot has not been told to
+  trust; the home location does not need it.
+- **Copilot also runs Claude Code's hooks** from `.claude/settings.json`
+  (1.0.115). A Forgelore hook installed there for Claude Code would receive
+  Copilot's payload under `--adapter claude-code`, which does not match it.
+  Nothing breaks (ADR-0007), but nothing is recalled either. Not yet
+  exercised. The Claude Code plugin is not affected, since it does not live
+  in that file.
 
 **The payload does not name its event.** There is no `hookEventName` field of
 any spelling: a payload carries `sessionId`, `timestamp`, `cwd` and whatever
