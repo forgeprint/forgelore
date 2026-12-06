@@ -59,7 +59,9 @@ gerekçe `ilerleme.md`'nin aynı tarihli bölümünde):
 - **Faz 12 adım 1 bitti** (belge okuması, `ilerleme.md` 2026-12-06). Cursor'ın
   Grok Build olduğu doğru, CLI `2026.12.04` ile sürüyor; Gemini CLI ücretli
   anahtarla sürüyor. Claude Code 2.1.337 ve Copilot CLI 1.0.121 doğrulandı;
-  `[SEN]` sırada Cursor ve Gemini CLI yakalamaları.
+  `[SEN]` sırada Cursor yakalaması. **Gemini CLI atlandı** (kullanıcı
+  kararı, ücretli API anahtarı yok); satırı 0.62.0'da kalır ve drift issue'su
+  bu yüzden açık kalır.
 - **`capture-agent-events.sh` güncellenmemiş bir ajanla commit'li korpusu
   ezer.** Öneri: izlenen dizine yazmayı reddetsin. Karar bekliyor.
 - **Gemini CLI döküm ayrıştırıcısı yazılmadı**: modele ulaşan bir yakalama

@@ -4629,3 +4629,12 @@ değişmemiş. Eşlemenin okuduğu `toolArgs.command`, `textResultForLlm` ve
 `compatibility.md`'ye iki not: depo hook'ları klasör güveni istiyor, ve
 Copilot `.claude/settings.json`'daki Claude Code hook'larını da koşuyor —
 orada kurulu bir Forgelore hook'u yanlış adaptörle sessiz kalır, denenmedi.
+
+## 2026-12-06 — Faz 12: Gemini CLI atlandı (kullanıcı kararı)
+
+Yakalama ücretli bir `GEMINI_API_KEY` istiyor (18 Haziran 2026'dan beri
+ücretsiz ve AI Pro/Ultra hesaplarına kapalı) ve bu makinede yok. Satır 0.62.0
+olarak kalıyor; `drift-versions.sh` onu her hafta geride gösterecek ve açık
+issue bu yüzden kapanmayacak. Hook referansı v0.62.0'dan beri değişmemiş, yani
+eşlemenin bugün de çalışması olası — ama gözlenmedi, ve tablo bunu iddia
+etmiyor.
