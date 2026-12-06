@@ -38,7 +38,7 @@ gerekçe `ilerleme.md`'nin aynı tarihli bölümünde):
 |---|---|---|
 | 11 | Yayın zincirini kapat | **kod tarafı bitti**; kalan `[SEN]` taslak işi, aşağıda |
 | 12 | Doğrulanmış dört ajanın kayması | **bitti**, Gemini hariç (kullanıcı kararı) |
-| 13 | Codex CLI'ı doğrula | 0.160.0 ve 0.174.0 doğrulandı; kalan: ipucunun modele ulaştığının kanıtı |
+| 13 | Codex CLI'ı doğrula | **bitti**: 0.174.0, ipucu modele ulaşıyor (`--probe`) |
 | 14 | Kapsam: PreCompact, Gemini dökümü, MCP istemcileri, yeni ajanlar | kullanıcı seçer |
 | 15 | Dağıtım: Homebrew, winget, MCP registry, plugin pazarı, çok sistemli CI | kullanıcı seçer |
 | 16 | Bayat kayıt, npm parmak izi belirsizliği, ekip denemesi | her biri ADR ister |
@@ -65,4 +65,4 @@ gerekçe `ilerleme.md`'nin aynı tarihli bölümünde):
 
 ## Sırada ne var
 
-Faz 13: Codex 0.174.0 doğrulandı. `[SEN]` `./scripts/capture-agent-events.sh codex-cli --probe` — ipucunun modele ulaştığının kanıtı, Faz 13'ün son kabul kriteri.
+Faz 11 (kod), 12 (Gemini hariç) ve 13 bitti. Sırada 14, 15 ya da 16; kullanıcı seçer. `[SEN]` taslak release'ler hâlâ bekliyor.

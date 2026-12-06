@@ -22,7 +22,7 @@ listed as not measured, and does not count towards a tier.
 |---|---|---|---|---|---|---|
 | Claude Code | **A** | 2.1.337 | ✅ five corpora, 2.1.289 to 2.1.337 | ✅ both protocol eras measured | ✅ status line | ✅ transcript parsed, three captured |
 | Copilot CLI | **B**, hooks verified | 1.0.121 | ✅ 7 captured payloads, 1.0.91 and 1.0.121 | never connected | none known | no transcript sent |
-| Codex CLI | **B**, hooks verified | 0.174.0 | ✅ 8 captured payloads, 0.160.0 and 0.174.0; reply not yet seen reaching the model | never connected | none known | transcript kept, not parsed |
+| Codex CLI | **B**, hooks verified | 0.174.0 | ✅ 8 captured payloads, 0.160.0 and 0.174.0; reply seen reaching the model | never connected | none known | transcript kept, not parsed |
 | Gemini CLI | **B**, hooks verified | 0.62.0 | ✅ 4 captured payloads | never connected | none known | path sent, format unparsed |
 | Cursor (Grok Build) | **B**, hooks verified | 2026.12.04 | ✅ 12 captured payloads, 2026.10.01 and 2026.12.04 | never connected | none known | ✅ transcript parsed, commands and closing words only |
 
@@ -266,11 +266,13 @@ The payloads match the documentation, and the mapping needed no change:
 Fed back through `forgelore hook --adapter codex-cli`, the failing
 `go build` payload returned a recorded fix as
 `hookSpecificOutput.additionalContext`, and the passing `go version` returned
-nothing. What has **not** been seen is Codex handing that context to the
-model, which Cursor's probe token established for Cursor. Until it is, the
-reply path is the documentation's word, and the documentation was wrong
-about Codex once already. `capture-agent-events.sh codex-cli --probe` is
-the test.
+nothing.
+
+And the reply reaches the model. `capture-agent-events.sh codex-cli
+--probe` on 0.174.0 had the `PostToolUse` hook answer with a random token
+as `hookSpecificOutput.additionalContext`, and Codex's final reply repeated
+it. This is the check that caught nothing being wrong, which is the point
+of running it: the documented reply path had been wrong once before.
 
 `transcript_path` points at a rollout file under `~/.codex/sessions/`. One is
 kept in the corpus; nothing parses it, because the documentation calls its

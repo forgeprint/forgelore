@@ -4768,3 +4768,20 @@ ile "ulaştı" ve "yok sayıldı" yolları, ve yanlış bayrak. Gerçek ajanla
 Bir sınır: model belirteci tekrar ederse bağlam ulaşmıştır; etmezse ya
 ulaşmamıştır ya da model talimata uymamıştır. "Ulaşmadı" sonucu bu yüzden
 bir kez daha koşulmadan kesin sayılmamalı.
+
+## 2026-12-06 — Faz 13 kapandı: ipucu Codex'te modele ulaşıyor
+
+Kullanıcı sondayı gerçek Codex 0.174.0 ile koştu:
+
+    ==> probe reached the model: the reply repeated PROBE-245640191b09 from PostToolUse
+
+`PostToolUse` hook'unun `hookSpecificOutput.additionalContext` cevabı modele
+ulaşıyor. Faz 13'ün kabul kriteri ("gerçek bir Codex oturumunda bilinen bir
+hata ipucu alıyor") iki yarıdan kuruldu: gerçek payload'la
+`forgelore hook`'un ipucunu döndürmesi, ve aynı cevap biçiminin modele
+ulaşması. İkisi tek oturumda, Forgelore'un kendisi hook olarak kuruluyken
+gözlenmedi; aradaki tek varsayım, Forgelore'un cevabının sondanınkiyle aynı
+biçimde olduğu — ki sözleşme testi bunu tutuyor.
+
+`compatibility.md`: "reply seen reaching the model".
+`verified_against` 0.174.0. Faz 13 bitti.
