@@ -4409,3 +4409,63 @@ sarıldı ve dal silindi. `main` hâlâ push edilmedi.
 Yine aynı gün: kullanıcının isteğiyle `main` push edildi (12 Ekim'in üç
 commit'i ve bugünküler). `site/` değişmediği için Pages'in yayımladığı içerik
 aynı. Taslak release'ler yayımlanmadı.
+
+## 2026-12-06 — eksikler araştırıldı, Faz 11–16 plana girdi
+
+Kullanıcı isteği: güncel durumu araştır, eksikleri fazlara böl. Kod yazılmadı;
+değişen şey `plan.md` ve iki not. Fazlar kullanıcı onayıyla eklendi.
+
+### Depoda ölçülen
+
+- `drift-versions.sh`: beş ajanın beşi de geride. Claude Code 2.1.296 →
+  2.1.337, Copilot CLI 1.0.91 → 1.0.121, Gemini CLI 0.62.0 → 0.72.0, Cursor
+  2026.10.01 → 2026.12.04, Codex CLI hiç doğrulanmamış (en yeni 0.174.0).
+  30 Kasım'dan beri açık bir "Agent drift" issue'su var.
+- `gh release list`: v0.2.0 ve v0.1.11 hâlâ taslak, "Latest" v0.1.10.
+- `doctor`: hasat bu makinede artık çalışıyor (1 döküm okundu, 6 Aralık), ve
+  kuyrukta bir `work` adayı bekliyor.
+- **Faz 10'un kalanı netleşti.** `durum.md` "adım 6, 7, 8, 10 ve 10.1
+  doğrulanmadı" diyordu. 12 Ekim bölümü (A2–A5) adım 6, 7, 8 ve 10'u kapatıyor;
+  açık kalan yalnız **Faz 10.1**, ve kodda `PreCompact` geçen tek satır yok.
+- MCP sunucusu 2026-07-28 revizyonunu zaten konuşuyor: `server/discover`,
+  `resultType`, `ttlMs`, `cacheScope`, `-32022` kodda var. Bu tarafta eksik
+  bulunmadı.
+- CI yalnız `ubuntu-24.04`'te koşuyor.
+
+### Dış araştırma (ikinci el; kod yazmadan önce resmî belge yeniden okunur)
+
+Ajanlar:
+- **Codex CLI** hook'ları resmî belgede: `~/.codex/hooks.json`, güvenilen
+  projede `.codex/hooks.json`, ya da `config.toml` içinde `[hooks]`.
+  Yönetilmeyen hook'lar `/hooks` ile onaylanana kadar **atlanıyor**, onay
+  hook'un hash'ine bağlı. Ekim'de hiçbir hook'un ateşlememesinin açıklaması bu
+  olabilir; denenmedi.
+- **Claude Code**: `Interrupt` ve `PreSkillShellCommand` olayları; döküm artık
+  API isteklerinin sistem prompt'unu da yazıyor. Belge `scratchpad_dir` ve
+  `last_assistant_message` alanlarını sayıyor — ikisi de 2.1.296 yakalamasında
+  yoktu, yani ya belge ya gözlem yanlış; yeni yakalama söyler.
+- **Copilot CLI**: depo hook'ları klasör güveni istiyor; `preCompact` ve
+  `transcriptPath` var.
+- **Doğrulanmamış iki büyük iddia:** Cursor'ın Grok Build'e dönüştüğü, ve
+  Gemini CLI'ın bireysel hesaplara kapanıp yerine farklı hook biçimli
+  Antigravity CLI'ın geldiği. İki ajan da sürüm çıkarmaya devam ediyor.
+- Yeni adaylar: Qwen Code ve Factory Droid Claude biçimine yakın hook'lar ve
+  `transcript_path` taşıyor. Crush, Junie, Kiro'nun da hook'u var; OpenCode,
+  Cline ve Amp'in kabuk hook'u yok.
+
+Rakipler:
+- Bizde olmayan: Homebrew/winget kanalı, MCP registry kaydı, bayat kayıt
+  yönetimi (Copilot Memory kullanılmayanı 28 günde düşürüyor), ajanın
+  yerleşik hafızasıyla birlikte yaşama anlatısı, isteğe bağlı anlamsal arama,
+  inceleme arayüzü.
+- Bulunan hiçbir araçta olmayan: hata parmak izi eşlemesi ve enjekte edilen
+  bayt ile token'ı karşılaştıran defter.
+
+### Karar
+
+`plan.md`'ye Faz 11–16 eklendi, kullanıcıya ait işler tablosu genişletildi.
+K1–K15'e dokunulmadı. Kilitli bir kararla çatışan üç fikir (anlamsal arama,
+web arayüzü, SKILL.md önerisi) Faz 16'da "önerilmiyor" diye ve hangi kararla
+çatıştığı yazılı olarak duruyor. Sıra önerisi 11 → 12 → 13.
+
+Testler: `./scripts/test.sh` (aşağıda). Kod değişmedi.

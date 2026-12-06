@@ -389,6 +389,160 @@ gelmezse Faz 10 tek başına eksiksiz çalışmaya devam ediyor.
 
 ---
 
+> **Faz 11–16, 2026-12-06'da eklendi.** Kaynak: o günkü depo ölçümü
+> (`drift-versions.sh`, `doctor`, `gh release list`) ve iki dış araştırma.
+> Ajanlar hakkındaki her cümle kural 7'ye tabidir: araştırma ikinci elden bir
+> okumadır, kod yazmadan önce resmî belge yeniden okunur. Sıra önerisi
+> 11 → 12 → 13; 14, 15 ve 16 birbirinden bağımsızdır ve önceliği kullanıcı
+> belirler. Hiçbiri K1–K15'i değiştirmez; değiştirecek bir öneri ayrıca
+> işaretlidir.
+
+### Faz 11 — Yayın zincirini kapat
+
+**Amaç:** Yayımlanmış sürümle kurulan sürümün aynı olması, ve bir ikilinin
+eskidiğini bir insanın `--version` yazmasına gerek kalmadan söylemesi.
+
+Adımlar:
+1. `[SEN]` v0.1.11 ve v0.2.0 taslaklarını yayımla. `npm.yml` 0.2.0 için `E403`
+   verecek, çünkü paketler elle yayımlandı (kayıt `01M4Q81J…`).
+2. `[CLAUDE]` `npm.yml`: npm'de zaten bulunan bir sürüm hata değil, atlanır.
+   Adım 1'den önce yapılırsa iş akışı yeşil biter.
+3. `[CLAUDE]` `doctor` çalışan ikilinin sürümünü yazsın ve eskidiğini söylesin.
+   Ağ çağrısı yok. İki işaret aday: depodaki en yeni `v*` etiketi, ve ikilinin
+   tanımadığı bir kayıt tipi ya da ayar anahtarı.
+4. `[CLAUDE]` Bu deponun bekleyen adayını `review` ile kapat.
+
+Sorulacaklar: Adım 3'te hangi işaret, ya da ikisi birden?
+
+Kabul kriterleri: GitHub'da "Latest" en yeni sürüm. `install.sh` temiz bir
+makinede onu kuruyor ve checksum doğruluyor. `npm.yml` yeşil. Eski bir ikilinin
+`doctor`'ı eskidiğini söylüyor, testi var.
+
+---
+
+### Faz 12 — Kaymayı kapat: doğrulanmış dört ajan
+
+**Amaç:** `compatibility.md`'deki her "verified against" satırının bugün yine
+doğru olması.
+
+2026-12-06 ölçümü: Claude Code 2.1.296 → 2.1.337, Copilot CLI 1.0.91 → 1.0.121,
+Gemini CLI 0.62.0 → 0.72.0, Cursor 2026.10.01 → 2026.12.04. Açık issue: "Agent
+drift" (2026-11-30).
+
+Adımlar:
+1. `[CLAUDE]` Dört ajanın güncel resmî belgesini oku. Araştırmanın getirdiği,
+   doğrulanması gereken iddialar:
+   - Claude Code: yeni `Interrupt` ve `PreSkillShellCommand` olayları; döküm
+     artık API isteklerinin sistem prompt'unu da kaydediyor (ayrıştırıcıyı ve
+     maskelemeyi etkiler); belge `scratchpad_dir` ve `last_assistant_message`
+     alanlarını sayıyor, ki ikisi de 2.1.296 yakalamasında yoktu (ADR-0026).
+   - Copilot CLI: depo hook'ları klasör güveni istiyor (1.0.119); `preCompact`
+     ve `transcriptPath` var.
+   - **Doğrulanmadı:** "Cursor artık Grok Build" ve "Gemini CLI bireysel
+     hesaplara kapandı, yerine farklı hook biçimli Antigravity CLI geldi". İki
+     ajan da sürüm çıkarmaya devam ediyor, yani ikisi de önce resmî kaynaktan
+     teyit edilir.
+2. `[SEN]` Dört ajan için `./scripts/capture-agent-events.sh <ajan>`. Gemini
+   için `GEMINI_API_KEY` gerekir.
+3. `[CLAUDE]` `drift-payloads.sh` sonucuna göre eşlemeler, sözleşme testleri,
+   `verified_against`, `compatibility.md`.
+4. `[CLAUDE]` Cursor ya da Gemini başka bir ürüne dönüştüyse o ürün Faz 14'te
+   yeni ajan olarak ele alınır; eski satır ne doğrulandığını söyleyerek kalır.
+
+Kabul kriterleri: `drift-versions.sh` dört ajan için temiz, issue kapalı,
+`doctor` "verified against this version" diyor.
+
+---
+
+### Faz 13 — Codex CLI'ı doğrula
+
+**Amaç:** Hiç gerçek payload görmemiş tek eşlemeyi doğrulanmış hale getirmek.
+
+Adımlar:
+1. `[CLAUDE]` Güncel resmî belgeyi oku. Araştırmanın söylediği: belge
+   `learn.chatgpt.com/docs/hooks`'ta; yollar `~/.codex/hooks.json`, güvenilen
+   projede `.codex/hooks.json`, ya da `config.toml` içinde `[hooks]`; ve
+   yönetilmeyen hook'lar `/hooks` ile onaylanana kadar **atlanıyor**, onay
+   hook'un hash'ine bağlı. Ekim'deki "hiçbir şey ateşlemedi" sonucunun sebebi
+   bu olabilir — denenmedi.
+2. `[SEN]` Yakalama: hook onayı dahil.
+3. `[CLAUDE]` Eşleme, sözleşme testi, kurulum talimatı. Döküm biçimi (rollout)
+   belgede "kararlı arayüz değil" diye geçiyor; okunacaksa yeri ve biçimi
+   gerçek dosyadan alınır.
+
+Kabul kriterleri: Gerçek bir Codex oturumunda bilinen bir hata ipucu alıyor;
+`verified_against` dolu.
+
+---
+
+### Faz 14 — Kapsamı genişlet
+
+**Amaç:** Hook'u olan ama bugün yarım ya da hiç desteklenmeyen yerler.
+
+Adımlar (birbirinden bağımsız):
+1. Faz 10.1 (PreCompact): olay artık Claude Code, Codex CLI ve Copilot CLI'da
+   belgeli. Faz 10.1'in adımları aynen geçerli.
+2. Gemini döküm ayrıştırıcısı: Faz 12'nin yakalaması modele ulaşırsa.
+3. MCP istemci doğrulaması: Copilot CLI, Gemini CLI ve Cursor
+   `compatibility.md`'de "never connected". Bağlanıp `search` çalışırsa B
+   katmanı gerçekten kazanılır.
+4. Yeni ajanlar, Faz 7'nin döngüsüyle. Öneri sırası: Qwen Code ve Factory
+   Droid (Claude biçimine yakın hook'lar, `transcript_path`), sonra Faz 12'de
+   doğrulanırsa Antigravity CLI ve Grok Build. Crush, Junie ve Kiro'nun da
+   hook'u var.
+
+Sorulacaklar: Hangi yeni ajanlar ve hangi sırayla?
+
+Kabul kriterleri: Her adım kendi ajanının `compatibility.md` satırını
+doğrulanmış bir sürümle güncelliyor.
+
+---
+
+### Faz 15 — Dağıtım ve keşfedilebilirlik
+
+**Amaç:** Kurulumun bir paket yöneticisi ya da pazar kadar uzakta olması.
+
+Adımlar:
+1. `[CLAUDE]` Homebrew tap formülü; winget ve scoop manifestleri. Hepsi
+   release'in `SHA256SUMS`'ından üretilir.
+2. `[CLAUDE]` MCP registry için `server.json`. `[SEN]` yayımlamak.
+3. `[SEN]` Claude Code resmî plugin pazarına başvuru.
+4. `[CLAUDE]` CI testleri Windows ve macOS'ta da koşsun; proje iki sistemde
+   geliştiriliyor, CI yalnız Ubuntu'da.
+5. `[CLAUDE]` README: ajanın yerleşik hafızasıyla (auto memory, Copilot
+   Memory, Codex memories) birlikte nasıl yaşadığı.
+
+Sorulacaklar: Tap ve manifest depoları nerede açılsın?
+
+Kabul kriterleri: `brew install` ve `winget install` temiz makinede çalışıyor;
+CI üç sistemde yeşil.
+
+---
+
+### Faz 16 — Ürün derinliği
+
+**Amaç:** Hafızanın zamanla doğru kalması ve iddiaların ikinci bir kişiyle
+sınanması. Her madde kendi kararını ve ADR'sini ister.
+
+Adımlar:
+1. `[CLAUDE]` Bayat kayıt: kaydın andığı dosya ya da sembol artık yoksa
+   işaretle; "faydasız kayıtlar zamanla dizinden düşer" sözünün bugünkü
+   halini ölç.
+2. `[CLAUDE]` npm hata kodu belirsizliği: aynı kodu taşıyan farklı hatalar
+   aynı parmak izini alıyor (kayıt `01M4Q81J…`). ADR-0025 değişir.
+3. `[SEN]` İkinci kişiyle ekip denemesi; Faz 6 adım 6 hiç sınanmadı. Kullanım
+   kablolaması gün sıfırda (`team-trial.md`).
+
+Tartışmaya açık, önerilmiyor — her biri kilitli bir kararla çatışır:
+- isteğe bağlı anlamsal arama (K3: yeni bağımlılık),
+- inceleme için web arayüzü (K8: kalıcı servis yok),
+- kayıtlardan SKILL.md önerisi (K8: model çağrısı; damıtmanın genişlemesi).
+
+Kabul kriterleri: Adım 1 ve 2 için ADR yazılı ve testli; adım 3'ün raporu
+`ilerleme.md`'de.
+
+---
+
 ## 5. Kullanıcıya ait işlerin özeti
 
 | Faz | Senin yapacakların |
@@ -401,6 +555,12 @@ gelmezse Faz 10 tek başına eksiksiz çalışmaya devam ediyor.
 | 8 | Yayın, imzalama kararı, Forgeprint marketplace kaydı |
 | 10 | Döküm yakalama script'ini koşmak |
 | 10.1 | Gerçek bir sıkıştırma olayı örneği toplamak |
+| 11 | Taslak release'leri yayımlamak |
+| 12 | Dört ajan için yakalama koşmak (Gemini için API anahtarı) |
+| 13 | Codex yakalaması, hook onayı dahil |
+| 14 | Her yeni ajanı kurup yakalama koşmak |
+| 15 | MCP registry yayımı, plugin pazarı başvurusu |
+| 16 | İkinci kişiyle ekip denemesi |
 
 ---
 
