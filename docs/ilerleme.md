@@ -4821,3 +4821,36 @@ Açık: `[SEN]` eklenti kuruluyken bir oturumda `/compact`, ardından
 `forgelore review` — Faz 10.1'in kabul kriteri buna bağlı. Yakalama betiği
 sıkıştırmayı tetikleyemiyor; payload'ı korpusa almak için ayrı bir yol
 gerekecek (karar bekliyor).
+
+## 2026-12-06 — Faz 14 / adım 3: MCP sondası
+
+Kullanıcı Faz 14'ün kalanından MCP doğrulamasını seçti, ayrı betik olarak.
+
+`scripts/probe-mcp.sh <agent>` (claude-code, codex-cli, copilot-cli,
+cursor): ağaçtan Forgelore'u derler, geçici bir projede başlığında rastgele
+belirteç olan bir karar kaydı açar, `forgelore mcp`'yi iki yönü de dosyaya
+yazan bir sarmalayıcıyla yalnız o oturuma bağlar. Raporu modelin ne
+dediğinden değil hattan çıkarır: bağlandı mı, protokol sürümü, `search` ve
+`recall_error` çağrıları, `recall_error`'a istenmeden `session` geçti mi,
+belirteç cevaba döndü mü. Kullanıcının ajan yapılandırmalarına ve korpusa
+yazmaz; `ci.sh`'a girmez.
+
+Ajan başına bağlama yolu ve kaynağı:
+- Codex: `-c mcp_servers.forgelore.command=…` — `mcp_servers.<ad>` tablosu
+  OpenAI MCP belgesinde (developers.openai.com/codex/mcp, yönlendirmeyle);
+  `-c`'nin bu anahtarı kabul ettiği belgede yazmıyor, `-c`'nin genel
+  tanımına dayanıyor: **doğrulanmadı**.
+- Copilot: `--additional-mcp-config @dosya` (yerel `copilot --help`),
+  `"type":"local"` (docs.github.com, add-mcp-servers), `--allow-all-tools`.
+- Cursor (Grok Build): geçici projede `.cursor/mcp.json`, `"type":"stdio"`
+  (docs.grok.com/build/agents-window/mcp); `--approve-mcps` yerel
+  `--help`'ten. Print modunda proje mcp.json'unun yüklendiği belgede
+  yazmıyor: **doğrulanmadı**.
+- Claude Code: `--mcp-config` + `--strict-mcp-config` (yerel `--help`);
+  zaten ölçülmüştü, karşılaştırma için.
+
+Denendi: sahte bir `codex` ile tam yol (bağlandı, 2025-11-25, search 1,
+recall 1 oturumsuz, belirteç döndü), bağlanmayan sahte `copilot` (çıkış 1),
+yanlış argüman. Gerçek ajanla **koşulmadı** — `[SEN]`, kredi harcar.
+
+Açık: üç ajanla koşmak ve sonuçları `compatibility.md` tablosuna işlemek.

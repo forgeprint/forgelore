@@ -570,7 +570,11 @@ with the agent signed in.
    to repeat it. A payload proves what an agent sends, not what it does
    with the answer, and a reply path read from documentation has been wrong
    and silent before.
-5. Measure which MCP protocol revision the agent's client speaks, and
-   whether it passes `session` to `recall_error`. Do not assume either:
-   Claude Code speaks two revisions, and which one depends on a flag.
+5. `./scripts/probe-mcp.sh <agent>`: connects the agent's MCP client to
+   `forgelore mcp` for one session and reports, from the wire, which
+   protocol revision it spoke, whether the model called `search` and
+   `recall_error`, whether it passed a `session` unprompted, and whether
+   the search result reached the reply. Do not assume any of these: Claude
+   Code speaks two revisions, and which one depends on a flag. A new agent
+   needs a profile in the script first.
 6. Update the table, including the columns you did **not** check.

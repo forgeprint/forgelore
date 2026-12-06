@@ -39,7 +39,7 @@ gerekçe `ilerleme.md`'nin aynı tarihli bölümünde):
 | 11 | Yayın zincirini kapat | **kod tarafı bitti**; kalan `[SEN]` taslak işi, aşağıda |
 | 12 | Doğrulanmış dört ajanın kayması | **bitti**, Gemini hariç (kullanıcı kararı) |
 | 13 | Codex CLI'ı doğrula | **bitti**: 0.174.0, ipucu modele ulaşıyor (`--probe`) |
-| 14 | Kapsam: sıkıştırma özeti, Gemini dökümü, MCP istemcileri, yeni ajanlar | **sıkıştırma özeti kodlandı**; gerçek `/compact` bekliyor |
+| 14 | Kapsam: sıkıştırma özeti, Gemini dökümü, MCP istemcileri, yeni ajanlar | **sıkıştırma özeti kodlandı**, gerçek `/compact` bekliyor; **MCP sondası yazıldı**, koşulmadı |
 | 15 | Dağıtım: Homebrew, winget, MCP registry, plugin pazarı, çok sistemli CI | kullanıcı seçer |
 | 16 | Bayat kayıt, npm parmak izi belirsizliği, ekip denemesi | her biri ADR ister |
 
@@ -61,6 +61,9 @@ gerekçe `ilerleme.md`'nin aynı tarihli bölümünde):
   adayında görünmeli. Sözleşme testinde `claude-code/PostCompact` örneksiz
   listede; yakalama betiği sıkıştırma tetikleyemiyor, korpusa alma yolu
   karar bekliyor.
+- `[SEN]` **MCP sondası.** `./scripts/probe-mcp.sh codex-cli`,
+  `copilot-cli` ve `cursor`; her biri bir model oturumu harcar. Çıktısı
+  `compatibility.md`'deki "never connected" sütununa işlenecek.
 - **Gemini CLI 0.62.0'da kaldı** (kullanıcı kararı, ücretli API anahtarı
   yok). Drift issue'su bu ve Codex yüzünden açık kalır.
 - **`capture-agent-events.sh` güncellenmemiş bir ajanla commit'li korpusu
@@ -71,6 +74,6 @@ gerekçe `ilerleme.md`'nin aynı tarihli bölümünde):
 ## Sırada ne var
 
 Faz 11 (kod), 12 (Gemini hariç) ve 13 bitti; Faz 14'ün sıkıştırma özeti
-kodlandı, gerçek `/compact` `[SEN]`. Sırada Faz 14'ün kalanı (MCP
-istemcileri, yeni ajanlar), 15 ya da 16; kullanıcı seçer. `[SEN]` taslak
+kodlandı, gerçek `/compact` `[SEN]`. MCP sondası yazıldı; üç ajanla
+koşulması `[SEN]`. Sonra Faz 14'ün kalanı (yeni ajanlar), 15 ya da 16; kullanıcı seçer. `[SEN]` taslak
 release'ler hâlâ bekliyor.

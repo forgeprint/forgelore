@@ -93,10 +93,11 @@ Every check CI runs is a script, and CI runs nothing else:
 ./scripts/install.sh         # what a user runs; not needed to develop
 ./scripts/drift-versions.sh  # has an agent released a version nobody checked?
 ./scripts/drift-payloads.sh <agent>  # recapture and diff against the corpus
+./scripts/probe-mcp.sh <agent>  # does the agent's MCP client reach forgelore mcp?
 ```
 
-`drift-versions.sh` and `drift-payloads.sh` are deliberately **not** in
-`ci.sh`: the first needs the network and the second needs a signed-in agent,
+`drift-versions.sh`, `drift-payloads.sh` and `probe-mcp.sh` are deliberately
+**not** in `ci.sh`: the first needs the network and the others a signed-in agent,
 and `ci.sh` has to stay runnable offline on any machine. The weekly
 `.github/workflows/drift.yml` runs the first one.
 
