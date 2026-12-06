@@ -4890,3 +4890,33 @@ Diğer modern sonuçlar (`tools/list`, `tools/call`, `ping`) şemanın zorunlu
 alanlarına karşı denetlendi: `resultType`, araçlarda `name` ve
 `inputSchema.type: "object"`, `content` içinde `text` blokları — eksik yok.
 Kayıt sayısı `forgelore stats`'tan yeniden ölçüldü: 16, 7 fix, 9 decision.
+
+## 2026-12-06 — Faz 14 / adım 4: Qwen Code, yakalama hazırlığı
+
+Kullanıcı yeni ajanlardan Qwen Code'u seçti, "önce yakala, sonra eşle"
+sırasıyla. Kaynak: QwenLM/qwen-code `main`, `docs/users/features/hooks.md`,
+`headless.md`, `mcp.md`, `configuration/auth.md`, `trusted-folders.md`.
+Sürüm 0.29.4 (`npm view @qwen-code/qwen-code version`; GitHub'da CLI
+"Release v0.29.4", 4 Aralık).
+
+Belgede okunan (doğrulanmadı, yakalama doğrulayacak):
+- Olaylar Claude Code'la aynı adlarda, `PostToolUseFailure` dahil (girdi:
+  `error`, `is_interrupt`); 23 olay, `PostCompact` da var.
+- Ortak alanlar `session_id`, `transcript_path`, `cwd`, `hook_event_name`.
+- Kabuk aracı `run_shell_command`; `Bash` eşleyicide takma ad olarak kabul.
+- `tool_response` "bir nesne", biçimi belgelenmemiş; çıkış kodu alanı yok.
+- Cevap: `hookSpecificOutput.additionalContext`.
+- Proje hook'ları yalnız onay, klasör güveni ya da komut satırında `--yolo`
+  ile çalışır; headless hiçbirini sormaz.
+- Döküm: `~/.qwen/projects/<cwd>/chats` altında JSONL, alanları belgesiz.
+- Headless kimlik: OAuth ortam değişkeniyle kurulamıyor; belge CI için API
+  anahtarı öneriyor (`OPENAI_API_KEY` vb.).
+
+Yapılan (eşleme yok, kasıtlı): `capture-agent-events.sh` `qwen-code`
+profili (proje `.qwen/settings.json`, `qwen -p … --yolo`, probe
+`PostToolUseFailure`); `probe-mcp.sh` `qwen-code` profili (proje
+`mcpServers`, `trust: true`); `drift-versions.sh` npm kaydı (eşleme
+yazılınca devreye girer). Sahte bir `qwen` ile yakalama (5 payload,
+korpusa değil scratchpad'e) ve `--probe` denendi.
+
+Açık: `[SEN]` kur, giriş yap, yakala. Sonra eşleme gerçek payload'lardan.

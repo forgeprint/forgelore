@@ -194,6 +194,31 @@ cursor)
 	probe_event=postToolUse
 	probe_reply='{"additional_context":"%s"}'
 	;;
+qwen-code)
+	bin=qwen
+	version_cmd=(--version)
+	# Qwen Code reads project hooks from .qwen/settings.json in Claude Code's
+	# shape: matcher groups holding handlers, timeout in seconds
+	# (docs/users/features/hooks.md in QwenLM/qwen-code). Nothing is written
+	# to the user's own ~/.qwen.
+	config_path=".qwen/settings.json"
+	events=(SessionStart UserPromptSubmit PostToolUse PostToolUseFailure SessionEnd)
+	needs_model=(PostToolUse PostToolUseFailure)
+	write_config() {
+		local h hooks=""
+		for e in "${events[@]}"; do
+			h="{\"type\":\"command\",\"command\":\"$1 $e\",\"timeout\":10}"
+			hooks="$hooks,\"$e\":[{\"hooks\":[$h]}]"
+		done
+		printf '{"hooks":{%s}}' "${hooks:1}"
+	}
+	# A project's hooks run only with an approval of that exact configuration,
+	# folder trust, or --yolo on the command line; a headless run prompts for
+	# neither. --yolo is the one that leaves nothing behind in ~/.qwen.
+	run_session() { "$bin" -p "$1" --yolo; }
+	probe_event=PostToolUseFailure
+	probe_reply='{"hookSpecificOutput":{"hookEventName":"PostToolUseFailure","additionalContext":"%s"}}'
+	;;
 copilot-cli)
 	bin=copilot
 	version_cmd=(--version)
@@ -215,7 +240,7 @@ copilot-cli)
 	probe_reply='{"additionalContext":"%s"}'
 	;;
 *)
-	echo "unknown agent $agent (claude-code, codex-cli, copilot-cli, cursor, gemini-cli)" >&2
+	echo "unknown agent $agent (claude-code, codex-cli, copilot-cli, cursor, gemini-cli, qwen-code)" >&2
 	exit 1
 	;;
 esac

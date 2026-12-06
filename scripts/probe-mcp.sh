@@ -19,7 +19,7 @@
 # Each agent is given the server with a per-session flag, or in a project
 # file inside the throwaway directory. It costs one model session.
 #
-# Usage: probe-mcp.sh <agent>   (claude-code, codex-cli, copilot-cli, cursor)
+# Usage: probe-mcp.sh <agent>   (claude-code, codex-cli, copilot-cli, cursor, qwen-code)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 repo="$PWD"
@@ -72,8 +72,21 @@ cursor)
 		"$bin" -p --force --trust --approve-mcps "$1"
 	}
 	;;
+qwen-code)
+	bin=qwen
+	# A project .qwen/settings.json inside the throwaway project. "trust"
+	# skips the per-call confirmation; --yolo approves the project's own
+	# configuration, which a headless run cannot ask about. --mcp-config
+	# exists but its value format is not documented.
+	run_session() {
+		mkdir -p "$project/.qwen"
+		printf '{"mcpServers":{"forgelore":{"command":"%s","trust":true}}}' "$wrapper" \
+			> "$project/.qwen/settings.json"
+		"$bin" -p "$1" --yolo
+	}
+	;;
 *)
-	echo "usage: probe-mcp.sh <agent>   (claude-code, codex-cli, copilot-cli, cursor)" >&2
+	echo "usage: probe-mcp.sh <agent>   (claude-code, codex-cli, copilot-cli, cursor, qwen-code)" >&2
 	exit 1
 	;;
 esac

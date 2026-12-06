@@ -69,6 +69,9 @@ gerekçe `ilerleme.md`'nin aynı tarihli bölümünde):
   yalnız `main`'de. Taslak release kararıyla birlikte düşünülmeli.
 - **Codex'in katmanı.** Hook, MCP ve CLI üçü de doğrulandı; tablo hâlâ B
   diyor. A'ya çıkması karar bekliyor.
+- `[SEN]` **Qwen Code yakalaması.** `npm install -g @qwen-code/qwen-code`,
+  `qwen` ile giriş, sonra `./scripts/capture-agent-events.sh qwen-code`.
+  Profil hazır; eşleme gerçek payload'lardan yazılacak.
 - **Gemini CLI 0.62.0'da kaldı** (kullanıcı kararı, ücretli API anahtarı
   yok). Drift issue'su bu ve Codex yüzünden açık kalır.
 - **`capture-agent-events.sh` güncellenmemiş bir ajanla commit'li korpusu
@@ -80,5 +83,6 @@ gerekçe `ilerleme.md`'nin aynı tarihli bölümünde):
 
 Faz 11 (kod), 12 (Gemini hariç) ve 13 bitti; Faz 14'ün sıkıştırma özeti
 kodlandı, gerçek `/compact` `[SEN]`. MCP sondası yazıldı, Codex'le
-geçti; Copilot ve Cursor `[SEN]`. Sonra Faz 14'ün kalanı (yeni ajanlar), 15 ya da 16; kullanıcı seçer. `[SEN]` taslak
+geçti; Copilot ve Cursor `[SEN]`. Qwen Code'un
+yakalama profili hazır, yakalama `[SEN]`; sonra eşleme. Ardından 15 ya da 16; kullanıcı seçer. `[SEN]` taslak
 release'ler hâlâ bekliyor.

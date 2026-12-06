@@ -33,6 +33,10 @@ latest_version() {
 		curl -fsSL https://registry.npmjs.org/@google/gemini-cli/latest |
 			sed -n 's/.*"version"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p'
 		;;
+	qwen-code)
+		curl -fsSL https://registry.npmjs.org/@qwen-code/qwen-code/latest |
+			sed -n 's/.*"version"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p'
+		;;
 	cursor)
 		# Not on a registry: the install script pins the version it fetches.
 		curl -fsSL https://cursor.com/install |
