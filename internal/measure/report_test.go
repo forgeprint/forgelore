@@ -45,3 +45,22 @@ func TestDiscoveryComesFromSessionLinesOnly(t *testing.T) {
 		t.Errorf("difference = %v, want control higher", r.Discovery.Difference)
 	}
 }
+
+// TestHookLatencyLeavesDistillationOut: a distill line carries the model's
+// running time, which nobody waited on in a hook. Counted as hook latency it
+// turned a few milliseconds into seconds.
+func TestHookLatencyLeavesDistillationOut(t *testing.T) {
+	at := time.Date(2026, 10, 12, 9, 0, 0, 0, time.UTC)
+	entries := []Entry{
+		{Time: at, Event: EventMiss, HookMS: 4},
+		{Time: at, Event: EventInject, HookMS: 6},
+		{Time: at, Event: EventDistill, HookMS: 41000},
+	}
+	r := Build(&Ledger{Entries: entries}, at.Add(-time.Hour), at.Add(time.Hour))
+	if r.Hook == nil {
+		t.Fatal("no latency was reported")
+	}
+	if r.Hook.Samples != 2 || r.Hook.Max != 6 {
+		t.Errorf("latency = %+v, want two samples and a worst of 6 ms", *r.Hook)
+	}
+}

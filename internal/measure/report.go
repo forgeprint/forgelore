@@ -325,11 +325,13 @@ func percentile(sorted []float64, p float64) float64 {
 	return sorted[lo] + (pos-float64(lo))*(sorted[hi]-sorted[lo])
 }
 
-// hookLatency summarises how long the agent waited on Forgelore.
+// hookLatency summarises how long the agent waited on Forgelore. A distill
+// line is left out: its HookMS is how long the model ran, in a command a
+// person started, and nobody's agent was waiting on it.
 func hookLatency(entries []Entry) *Latency {
 	var ms []float64
 	for _, e := range entries {
-		if e.HookMS > 0 {
+		if e.HookMS > 0 && e.Event != EventDistill {
 			ms = append(ms, float64(e.HookMS))
 		}
 	}
