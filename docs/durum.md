@@ -52,6 +52,11 @@ kaynakları `ilerleme.md`'nin aynı tarihli bölümünde, doğrulanmamış.
 
 ## Açık işler
 
+- **v0.3.1 bekliyor.** `main`'de Cursor MCP düzeltmesi (`e07f1fb`) var,
+  sürümde yok; tablo Cursor için "v0.3.1 or newer" diyor. Sonraki adım:
+  uzak CI yeşilse etiket → taslak → doğrula → yayımla → npm doğrula.
+  Sürüm notu `structuredContent` biçim değişikliğini açıkça söylemeli.
+- **Kayıt sayısı 18** (`ls .forgelore/records | wc -l`).
 - **v0.3.0 yayında.** Mevcut kurulumlarda eski `local/candidates.jsonl` ve oturum durumu
   maskesiz kalabilir; bir sonraki `review` yazımında maskelenir, taşıma
   yok.
@@ -69,11 +74,9 @@ kaynakları `ilerleme.md`'nin aynı tarihli bölümünde, doğrulanmamış.
   adayında görünmeli. Sözleşme testinde `claude-code/PostCompact` örneksiz
   listede; yakalama betiği sıkıştırma tetikleyemiyor, korpusa alma yolu
   karar bekliyor.
-- `[SEN]` **MCP sondası, kalan iki ajan.** `./scripts/probe-mcp.sh
+- ~~MCP sondası~~ yapıldı (2026-12-12); Copilot ve Cursor A. **Eski not:** `./scripts/probe-mcp.sh
   copilot-cli` ve `cursor`; her biri bir model oturumu harcar. Codex
   0.174.0 bağlandı (discover düzeltmesinden sonra), `session` geçmiyor.
-- **Codex'in katmanı.** Hook, MCP ve CLI üçü de doğrulandı ve MCP
-  düzeltmesi v0.3.0'da; tablo hâlâ B diyor. A'ya çıkması karar bekliyor.
 - `[SEN]` **Qwen Code yakalaması.** `npm install -g @qwen-code/qwen-code`,
   `qwen` ile giriş, sonra `./scripts/capture-agent-events.sh qwen-code`.
   Profil hazır; eşleme gerçek payload'lardan yazılacak.

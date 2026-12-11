@@ -5164,3 +5164,24 @@ Kullanıcı: "yayımlamayı ve sonrasında npm'i doğrulamayı sen yap." Bu kez
 - `compatibility.md`: Codex MCP satırı "v0.3.0 or newer".
 
 Taslak kalan: v0.2.0 ve v0.1.11, `durum.md`'deki uyarılarla.
+
+## 2026-12-12 — Dört ajan A katmanında; Cursor MCP hatası
+
+Kullanıcı: "Sırayla yap bana sorma … hepsi bitsin."
+
+- `probe-mcp.sh`: Copilot CLI 1.0.121 geçti. Cursor 2026.12.04 başarısız:
+  `search`/`recall_error` `structuredContent`'e dizi koyuyordu, şema nesne
+  ister; Cursor istemci tarafında reddetti. Önce test
+  (`TestStructuredContentIsAnObject`), sonra düzeltme (`e07f1fb`):
+  `{"results": [...]}`, `{"errors": [...]}`. Dört ajan bu yapıyla yeniden
+  sondalandı, dördü de token'ı tekrarladı. Kayıt `01M9KJ4K…`.
+- `capture-agent-events.sh --probe` üzerine-yazma korumasından muaf
+  (korpusa yazmaz). Copilot hook sondası: bağlam modele ulaştı.
+- Katman: Codex, Copilot, Cursor → A (`80b5444`); Gemini B. README ve site
+  tablosu güncellendi. Cursor MCP v0.3.1 gerektiriyor.
+- Harcanan ajan oturumları: Copilot MCP ×2 + hook ×1, Cursor MCP ×2, Codex
+  ×1, Claude Code ×1.
+- **Yapılmadı (kullanım sınırı):** v0.3.1 sürümü, 100k karakter yakalama,
+  `/compact` yakalaması, Faz 15 manifestleri, eski taslaklar. Danışman
+  önerisi: sürümü bir kez, yakalamalardan sonra çıkar; v0.1.11'i hiçbir
+  biçimde yayımlama; v0.2.0'ı `--latest=false` ile.
