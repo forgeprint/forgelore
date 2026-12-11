@@ -52,10 +52,14 @@ kaynakları `ilerleme.md`'nin aynı tarihli bölümünde, doğrulanmamış.
 
 ## Açık işler
 
-- **Komut metni yerelde maskesiz yazılıyor** (Faz 16 adım 4). `hook.go`
-  başarısız komutu oturum durumuna ve aday kuyruğuna `redact`'siz yazıyor;
-  kayıt yolu maskeli. SECURITY.md kapsamında. Plan metni herkese açık
-  depoda bunu açıklıyor; push'tan önce düzeltilip düzeltilmeyeceği karar.
+- **Maskeleme düzeltmesi yayında değil.** Faz 16 adım 4 `main`'de
+  (2026-12-11), push ve sürüm bekliyor. Mevcut kurulumlarda eski
+  `local/candidates.jsonl` ve oturum durumu maskesiz kalabilir; dosya bir
+  sonraki `review` yazımında maskelenir, taşıma yok.
+- **`TestHookRecordsLatency` kararsız.** Hook 1 ms'nin altında biterse
+  `hook_ms` 0 yazılıyor (`omitempty`), rapor gecikme satırını atlıyor ve
+  test düşüyor. Dört koşudan birinde görüldü; değişiklikten bağımsız
+  (temel ağaçta da aynı mantık). Düzeltilmedi.
 
 - `[SEN]` **Taslaklar, sırası ve tehlikesiyle.** `release` olayı etiketin
   commit'indeki `npm.yml`'i koşar, yani bugünkü düzeltme bu iki taslağa
@@ -97,5 +101,5 @@ Faz 11 (kod), 12 (Gemini hariç) ve 13 bitti; Faz 14'ün sıkıştırma özeti
 kodlandı, gerçek `/compact` `[SEN]`. MCP sondası yazıldı, Codex'le
 geçti; Copilot ve Cursor `[SEN]`. Qwen Code'un
 yakalama profili hazır, yakalama `[SEN]`; sonra eşleme. Ardından 15, 16
-ya da 17; kullanıcı seçer. Öneri: önce Faz 16 adım 4 (maskeleme), sonra
-Faz 17. `[SEN]` taslak release'ler hâlâ bekliyor.
+ya da 17; kullanıcı seçer. Faz 16 adım 4 (maskeleme) bitti. `[SEN]` taslak
+release'ler hâlâ bekliyor.

@@ -16,6 +16,8 @@ import (
 	"path/filepath"
 	"strings"
 	"time"
+
+	"github.com/forgeprint/forgelore/internal/redact"
 )
 
 // file is where candidates accumulate inside a .forgelore directory.
@@ -70,6 +72,17 @@ func (c Candidate) Key() string {
 	return c.Session
 }
 
+// redacted masks the text a candidate carries. Every write goes through it:
+// a command line, a title an agent proposed and a body read from a transcript
+// can all hold a secret, and the candidates file is on disk even though it is
+// never shared (SECURITY.md counts that). Redacting twice changes nothing.
+func (c Candidate) redacted() Candidate {
+	c.Command, _ = redact.Text(c.Command)
+	c.Title, _ = redact.Text(c.Title)
+	c.Body, _ = redact.Text(c.Body)
+	return c
+}
+
 // Path returns the candidates file for a store root.
 func Path(root string) string { return filepath.Join(root, file) }
 
@@ -79,7 +92,7 @@ func Append(root string, c Candidate) error {
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 		return err
 	}
-	line, err := json.Marshal(c)
+	line, err := json.Marshal(c.redacted())
 	if err != nil {
 		return err
 	}
@@ -126,7 +139,7 @@ func Write(root string, cs []Candidate) error {
 	}
 	var b strings.Builder
 	for _, c := range cs {
-		line, err := json.Marshal(c)
+		line, err := json.Marshal(c.redacted())
 		if err != nil {
 			return err
 		}
@@ -161,6 +174,7 @@ func Take(cs []Candidate, key string) (taken *Candidate, rest []Candidate, err e
 // one thing. Appending text that is already there is skipped, so running the
 // same command twice changes nothing.
 func Upsert(root string, c Candidate) error {
+	c = c.redacted()
 	waiting, err := Read(root)
 	if err != nil {
 		return err

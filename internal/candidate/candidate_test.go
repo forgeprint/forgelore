@@ -155,3 +155,28 @@ func TestWorkIsKeyedBySessionAndFoldsTogether(t *testing.T) {
 		t.Errorf("took %+v, left %+v", taken, rest)
 	}
 }
+
+// TestAppendRedactsBeforeItWrites: every caller reaches the file through
+// Append, so this is the one place a secret can be stopped for all of them.
+func TestAppendRedactsBeforeItWrites(t *testing.T) {
+	root := t.TempDir()
+	const secret = "abcd1234efgh5678"
+	if err := Append(root, Candidate{
+		Time: now, Fingerprint: "aaaabbbbccccdddd",
+		Command: "deploy --api-key " + secret,
+		Title:   "Pass --api-key " + secret,
+		Body:    "Worked with --api-key " + secret,
+	}); err != nil {
+		t.Fatal(err)
+	}
+	data, err := os.ReadFile(Path(root))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(data), secret) {
+		t.Errorf("a secret reached the candidates file:\n%s", data)
+	}
+	if !strings.Contains(string(data), "[redacted:") {
+		t.Errorf("nothing was marked as redacted:\n%s", data)
+	}
+}

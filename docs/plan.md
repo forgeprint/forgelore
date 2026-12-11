@@ -551,7 +551,9 @@ Adımlar:
    komutu oturum durumuna (`state.Failed`) ve aday kuyruğuna
    (`candidate.Append`) `redact.Text`'ten geçirmeden yazıyor. Kayda giden
    yol (`store.Put`) maskeliyor; sızıntı yerel. SECURITY.md bunu kapsamda
-   sayıyor. Önce test (komut satırında sır), sonra düzeltme.
+   sayıyor. Önce test (komut satırında sır), sonra düzeltme. **Bitti
+   (2026-12-11):** `candidate` paketinin her yazımı ve oturum durumu
+   maskeliyor; MCP `propose` da bu yoldan geçtiği için kapandı.
 5. `[CLAUDE]` Hata yolundaki enjeksiyonun token bütçesi yok: eşleşen her
    kayıt bir satır ekliyor. Bütçeye bağlansın mı, karar.
 6. `[CLAUDE]` ADR-0018 örnek anahtar olarak `hook.timeout_ms` diyor, kod

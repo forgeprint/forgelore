@@ -16,6 +16,7 @@ import (
 	"github.com/forgeprint/forgelore/internal/inject"
 	"github.com/forgeprint/forgelore/internal/measure"
 	"github.com/forgeprint/forgelore/internal/record"
+	"github.com/forgeprint/forgelore/internal/redact"
 	"github.com/forgeprint/forgelore/internal/store"
 )
 
@@ -260,7 +261,7 @@ func onCommandFailed(s *store.Store, cfg *config.Config, e agent.Event, deadline
 		if e.Inferred && len(hits) == 0 {
 			continue
 		}
-		state.Failed[ev.Sum] = e.Command
+		state.Failed[ev.Sum] = storedCommand(e.Command)
 
 		entry := measure.Entry{
 			Time: e.Time, Session: e.Session, Group: group,
@@ -400,9 +401,10 @@ func onCommandSucceeded(s *store.Store, e agent.Event) error {
 		return nil
 	}
 
+	command := storedCommand(e.Command)
 	var proposed []string
-	for sum, command := range state.Failed {
-		if command != e.Command {
+	for sum, failed := range state.Failed {
+		if failed != command {
 			continue
 		}
 		proposed = append(proposed, sum)
@@ -417,7 +419,7 @@ func onCommandSucceeded(s *store.Store, e agent.Event) error {
 			Time:        e.Time,
 			Session:     e.Session,
 			Fingerprint: sum,
-			Command:     e.Command,
+			Command:     command,
 			Tainted:     e.Untrusted,
 		}); err != nil {
 			return err
@@ -425,6 +427,14 @@ func onCommandSucceeded(s *store.Store, e agent.Event) error {
 		delete(state.Failed, sum)
 	}
 	return agent.SaveState(path, state)
+}
+
+// storedCommand is a command line as it may be written to disk: redacted.
+// The session state compares a later command against it, so both sides go
+// through the same function and a redacted command still matches itself.
+func storedCommand(command string) string {
+	command, _ = redact.Text(command)
+	return command
 }
 
 // onSessionEnded reminds the user what is waiting for them. Claude Code gives

@@ -3,6 +3,7 @@ package main
 import (
 	"encoding/json"
 	"fmt"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"strings"
@@ -506,4 +507,39 @@ func TestPromptLookupOffersNothingForProseOrForFixes(t *testing.T) {
 	if got := hookContext(t, dir, promptPayload("s2", "look at store_index.go")); got != "" {
 		t.Errorf("a fix was injected on a prompt:\n%s", got)
 	}
+}
+
+// TestASecretInACommandNeverReachesDisk: the hook keeps a failed command in
+// the session state and later in the candidates file. Both are local, and
+// SECURITY.md still counts an unredacted secret on disk as a vulnerability.
+// The redacted command must still match itself, or no fix is proposed.
+func TestASecretInACommandNeverReachesDisk(t *testing.T) {
+	dir := newProject(t)
+	const secret = "abcd1234efgh5678"
+	command := "go build --api-key " + secret + " ./..."
+
+	mustCLI(t, dir, hookPayload("PostToolUseFailure", "s1", command, "./main.go:5:14: undefined: greet"), "hook")
+	assertNoFileContains(t, filepath.Join(dir, ".forgelore"), secret)
+
+	mustCLI(t, dir, hookPayload("PostToolUse", "s1", command, "ok"), "hook")
+	assertNoFileContains(t, filepath.Join(dir, ".forgelore"), secret)
+
+	out := mustCLI(t, dir, "", "review")
+	if !strings.Contains(out, "go build --api-key [redacted:") {
+		t.Errorf("the redacted command was not proposed:\n%s", out)
+	}
+}
+
+func assertNoFileContains(t *testing.T, root, secret string) {
+	t.Helper()
+	_ = filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
+		if err != nil || d.IsDir() {
+			return nil
+		}
+		data, _ := os.ReadFile(path)
+		if strings.Contains(string(data), secret) {
+			t.Errorf("a secret reached %s", path)
+		}
+		return nil
+	})
 }

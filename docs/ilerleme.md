@@ -4970,3 +4970,41 @@ Ayrıca: Faz 14 adım 1 hâlâ "PreCompact" diyordu; PostCompact ve bugünkü
 durumla düzeltildi.
 
 Açık: Faz 16 adım 4 (redact) önce mi, Faz 17 mi; kullanıcı seçer.
+
+## 2026-12-11 — Faz 16 / adım 4: komut metni artık maskeli yazılıyor
+
+Kullanıcı "önce test, sonra düzeltme" dedi; push bu düzeltmeden sonraya
+kaldı.
+
+Önce testler, ikisi de doğru nedenle kırmızıydı:
+- `internal/candidate`: `TestAppendRedactsBeforeItWrites`, başlık, gövde ve
+  komutta `--api-key` ile bir sır; dosyada sır kalmamalı.
+- `cmd/forgelore`: `TestASecretInACommandNeverReachesDisk`, aynı komut önce
+  başarısız sonra başarılı; `.forgelore/` altında hiçbir dosyada sır yok ve
+  aday hâlâ önerilmeli (maskeli komut kendisiyle eşleşmeli). Kırmızıyken
+  sır iki dosyada çıktı: `cache/sessions/*.json` ve `local/candidates.jsonl`.
+- Sır olarak `.gitleaks.toml`'un değerle izin verdiği `abcd1234efgh5678`
+  kullanıldı; yeni bir istisna gerekmedi.
+
+Düzeltme:
+- `candidate.Candidate.redacted()` komut, başlık ve gövdeyi `redact.Text`'ten
+  geçiriyor; `Append`, `Write` ve `Upsert` (birleştirmeden önce, yoksa aynı
+  gövde maskeli/maskesiz farkıyla iki kez eklenirdi) bunu kullanıyor. Böylece
+  MCP `propose` da kapandı: o da `Append`'e maskesiz yazıyordu, taslakta
+  yoktu.
+- `hook.go`: `storedCommand` hem oturum durumuna yazarken hem başarılı
+  komutu karşılaştırırken kullanılıyor; iki taraf aynı fonksiyondan geçtiği
+  için eşleşme bozulmuyor.
+- Maskeleme iki kez uygulanınca metin değişmiyor (`maskPattern` zaten
+  maskelenmiş değeri atlıyor).
+
+Bilinen sınır: eski sürümün yazdığı oturum durumunda sırlı bir komut, yeni
+sürümün maskeli komutuyla eşleşmez; o oturumda bir aday kaçar. Eski aday
+dosyası taşınmıyor, bir sonraki `Write`'ta maskelenir.
+
+Testler: `./scripts/test.sh` yeşil; `./scripts/gitleaks.sh` temiz.
+Bir koşuda `TestHookRecordsLatency` düştü: hook 1 ms'nin altında bitince
+`hook_ms` 0 (`omitempty`) ve rapor gecikme satırını göstermiyor
+(`internal/measure/report.go:332`). Temel ağaçta 4/4, değişiklikle 2/3
+geçti; zamanlamaya bağlı, bu değişiklikten bağımsız. Düzeltilmedi, durum'da
+açık.
