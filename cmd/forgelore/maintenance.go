@@ -128,6 +128,7 @@ func cmdDoctor(e env, args []string) error {
 	if path, err := exec.LookPath("gitleaks"); err == nil {
 		gitleaks = path
 	}
+	hookErrors := readHookErrors(s.Root())
 
 	if *asJSON {
 		type setting struct {
@@ -153,8 +154,10 @@ func cmdDoctor(e env, args []string) error {
 			Work           []string      `json:"work"`
 			Agents         []agentStatus `json:"agents"`
 			Config         []setting     `json:"config"`
+			HookErrors     []string      `json:"hook_errors,omitempty"`
 		}{binary, stale, s.Root(), len(records), indexed, skipped,
-			problemStrings(problems), configProblemStrings(configProblems), gitleaks, work, agents, rows})
+			problemStrings(problems), configProblemStrings(configProblems), gitleaks, work, agents, rows,
+			hookErrors})
 	}
 
 	fmt.Fprintf(e.stdout, "binary   %s\n", binary)
@@ -184,6 +187,20 @@ func cmdDoctor(e env, args []string) error {
 		fmt.Fprintf(e.stdout, "  %-30s %-10s  %s\n", s.Key, s.Value, from)
 	}
 
+	// ADR-0007: a hook says nothing to the agent when it fails, so this
+	// is the one place a person can see that it did.
+	if len(hookErrors) > 0 {
+		fmt.Fprintf(e.stdout, "\nhook errors (%d logged, newest last)\n", len(hookErrors))
+		shown := hookErrors
+		if len(shown) > 3 {
+			shown = shown[len(shown)-3:]
+		}
+		for _, line := range shown {
+			fmt.Fprintf(e.stdout, "  %s\n", line)
+		}
+		fmt.Fprintf(e.stdout, "  all of them: %s\n", relativeTo(e.wd, filepath.Join(s.Root(), hookLogFile)))
+	}
+
 	if len(stale) > 0 {
 		fmt.Fprintln(e.stdout, "\nthis binary may be out of date")
 		for _, line := range stale {
@@ -193,7 +210,7 @@ func cmdDoctor(e env, args []string) error {
 	}
 
 	if len(problems) == 0 && len(configProblems) == 0 {
-		if len(stale) == 0 {
+		if len(stale) == 0 && len(hookErrors) == 0 {
 			fmt.Fprintln(e.stdout, "\nnothing to report")
 		}
 		return nil

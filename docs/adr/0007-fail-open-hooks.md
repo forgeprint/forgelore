@@ -28,6 +28,12 @@ moving on. Errors are written to a local log, never to the agent's channel.
   command exists to surface what the hooks swallowed, and the phase 4 acceptance
   criteria include deliberately breaking the index, the directory and the
   timeout to confirm the agent is unaffected.
+- The local log is `.forgelore/local/hook-errors.log`, one redacted line per
+  error, held under 32 KiB by dropping its older half; `doctor` shows the
+  newest three. Until 2026-12-11 the code wrote only to stderr, which Claude
+  Code shows on a failing exit and a hook never fails, so nobody saw it and
+  `doctor` had nothing to read. A hook outside any project still has only
+  stderr: there is no project to write the log into.
 - Hook latency is measured (p50 and p95) and reported, because a timeout that is
   never reached is only useful if the normal path is far below it.
 - This rule cannot be relaxed for a feature that would be nicer if it could

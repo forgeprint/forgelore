@@ -543,3 +543,33 @@ func assertNoFileContains(t *testing.T, root, secret string) {
 		return nil
 	})
 }
+
+// TestErrorInjectionRespectsItsBudget: every record kept against one error
+// used to add a line, with no ceiling. The error path now has one, as the
+// session-start index and the prompt path already did.
+func TestErrorInjectionRespectsItsBudget(t *testing.T) {
+	dir := newProject(t)
+	for i := 0; i < 12; i++ {
+		mustCLI(t, dir, "./main.go:5:14: undefined: greet\n",
+			"record", "--type", "fix", "--command", "go build ./...", "--error-file", "-",
+			"--title", fmt.Sprintf("Fix number %d for the undefined greet error, with a long title", i))
+	}
+	teamConfig(t, dir, "inject.error_budget_tokens: 60\n")
+
+	got := hookContext(t, dir, hookPayload("PostToolUseFailure", "s1", "go build ./...", "./main.go:5:14: undefined: greet"))
+	if got == "" {
+		t.Fatal("nothing was injected")
+	}
+	lines := strings.Count(got, "\n- ")
+	if lines < 1 || lines > 3 {
+		t.Errorf("%d lines injected against a budget of 60 tokens:\n%s", lines, got)
+	}
+
+	l := readLedger(t, dir)
+	if len(l.Entries) != 1 {
+		t.Fatalf("got %d ledger entries", len(l.Entries))
+	}
+	if body := strings.TrimPrefix(got, "forgelore has seen this error before:\n"); l.Entries[0].Bytes != len(strings.ReplaceAll(body, "\n", "")) {
+		t.Errorf("the ledger counts %d bytes, the agent got %d", l.Entries[0].Bytes, len(strings.ReplaceAll(body, "\n", "")))
+	}
+}

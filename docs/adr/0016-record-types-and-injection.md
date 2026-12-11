@@ -44,6 +44,12 @@ choosing that, and the session-start cost is the one cost this project cannot
 let drift. 200 tokens is four to six titles — enough for the last few sessions,
 which is as far back as "what was I doing" reaches.
 
+The event-triggered path had no ceiling at first: every record kept against a
+matching fingerprint added a line. Since 2026-12-11 it has its own,
+`inject.error_budget_tokens`, 200 by default, covering the whole reply to one
+failed command. A line that does not fit is neither handed over nor counted
+in the ledger.
+
 Two link fields:
 
 - `related: [id, ...]` — stored one way, treated as undirected by the index.

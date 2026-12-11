@@ -16,7 +16,7 @@ same split, plus the usual ability to override a value for one command.
 ## Decision
 
 Configuration uses the restricted dialect of ADR-0017, with dotted keys for
-grouping: `inject.budget_tokens`, `hook.timeout_ms`. No nested maps.
+grouping: `inject.budget_tokens`, `hook.deadline_ms`. No nested maps.
 
 Two files: `.forgelore/config.yaml` for the team, committed; and
 `.forgelore/local/config.yaml` for the individual, gitignored.

@@ -5008,3 +5008,33 @@ Bir koşuda `TestHookRecordsLatency` düştü: hook 1 ms'nin altında bitince
 (`internal/measure/report.go:332`). Temel ağaçta 4/4, değişiklikle 2/3
 geçti; zamanlamaya bağlı, bu değişiklikten bağımsız. Düzeltilmedi, durum'da
 açık.
+
+## 2026-12-11 — Faz 16 / adım 5–7 ve kararsız gecikme testi
+
+Kullanıcı kararları: hata yoluna yeni bir anahtar; ADR-0007'de kod ADR'ye
+uydurulsun; `hook_ms` yukarı yuvarlansın. Her biri önce testle (kırmızı
+görüldü), sonra kodla.
+
+- **Gecikme.** `measure.ElapsedMS`: milisaniyeye yukarı yuvarlar, en az 1.
+  Sıfır defterde "ölçülmedi" demek (`omitempty`) ve `hookLatency` sıfırları
+  atıyordu; 1 ms altı hook'lar örnekten düşüyor, p50 olduğundan yavaş
+  görünüyordu. `TestHookRecordsLatency`'nin kararsızlığı buydu; düzeltmeden
+  sonra 6/6 geçti. Damıtmanın süresi (`distill.go`) değişmedi.
+- **Hata bütçesi (adım 5).** `inject.error_budget_tokens`, varsayılan 200,
+  bir başarısız komutun bütün cevabı için. Sığmayan satır verilmez ve
+  defterde bayt olarak sayılmaz; defter satırı yine `inject`. ADR-0016'ya
+  paragraf. Test: aynı hataya 12 kayıt, bütçe 60 → 1–3 satır, defterin
+  baytı ajanın aldığıyla aynı.
+- **Hook hata log'u (adım 7).** `cmd/forgelore/hooklog.go`: hata stderr'e
+  ek olarak `.forgelore/local/hook-errors.log`'a (gitignore'da), maskeli,
+  tek satır; 32 KiB'yi geçince eski yarısı atılır. Projeyi hook kendisi
+  arar, çünkü hata deponun açılamaması olabilir; proje yoksa yalnız stderr.
+  `doctor` sayıyı ve son üç satırı gösterir, varken "nothing to report"
+  demez; `--json`'da `hook_errors`. ADR-0007'ye sonuç maddesi.
+- **ADR-0018 (adım 6).** Örnek anahtar `hook.deadline_ms` oldu.
+
+Yolda bulunan, düzeltilmeyen: damıtma defter satırına modelin süresini
+`hook_ms` olarak yazıyor ve `hookLatency` olay türüne bakmıyor; damıtma
+açıksa rapordaki hook gecikmesi saniyelere çıkar. Durum'da açık.
+
+`./scripts/test.sh` yeşil.

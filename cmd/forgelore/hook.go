@@ -45,6 +45,9 @@ func cmdHook(e env, args []string) error {
 		// The reason goes to stderr, where Claude Code shows it only if the
 		// exit code says something went wrong. It does not.
 		fmt.Fprintln(e.stderr, "forgelore hook:", err)
+		// ADR-0007: and to a local log, which `doctor` reads. Stderr alone
+		// reached nobody, since the agent shows it only on a failing exit.
+		logHookError(e, *dir, *adapter, err)
 		return nil
 	}
 	if response == "" {
@@ -226,6 +229,12 @@ func onCommandFailed(s *store.Store, cfg *config.Config, e agent.Event, deadline
 	}
 	defer idx.Close()
 
+	// The ceiling covers the whole reply, every error in the output
+	// together. A line that does not fit is not handed over and not counted
+	// in the ledger; the entry still says something was known.
+	budget := int(cfg.Int("inject.error_budget_tokens"))
+	used := 0
+
 	var lines []string
 	for i, ev := range events {
 		// The budget limits how many lookups are made, not whether any
@@ -278,12 +287,17 @@ func onCommandFailed(s *store.Store, cfg *config.Config, e agent.Event, deadline
 				break
 			}
 			line := "- " + h.Type + ": " + h.Title + " (" + h.ID + ")"
+			cost := measure.EstimateTokens(line)
+			if used+cost > budget {
+				break
+			}
+			used += cost
 			lines = append(lines, line)
 			entry.RecordID = h.ID
 			entry.Bytes += len(line)
 		}
 		entry.EstTokens = measure.EstimateTokensFromBytes(entry.Bytes)
-		entry.HookMS = int(time.Since(startedAt) / time.Millisecond)
+		entry.HookMS = measure.ElapsedMS(time.Since(startedAt))
 		if cfg.Bool("measure.ledger") {
 			_ = measure.AppendEntry(s.Root(), entry)
 		}
@@ -375,7 +389,7 @@ func onPromptSubmitted(s *store.Store, cfg *config.Config, e agent.Event,
 		lines = nil
 	}
 	entry.EstTokens = measure.EstimateTokensFromBytes(entry.Bytes)
-	entry.HookMS = int(time.Since(startedAt) / time.Millisecond)
+	entry.HookMS = measure.ElapsedMS(time.Since(startedAt))
 	if cfg.Bool("measure.ledger") {
 		_ = measure.AppendEntry(s.Root(), entry)
 	}

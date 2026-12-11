@@ -74,8 +74,9 @@ type Entry struct {
 	Bytes       int       `json:"bytes"`
 	EstTokens   int       `json:"est_tokens"`
 
-	// HookMS is how long the hook that wrote this line took, end to end.
-	// Zero for a line written by the CLI, where nobody is waiting.
+	// HookMS is how long the hook that wrote this line took, end to end,
+	// rounded up by ElapsedMS. Zero for a line written by the CLI, where
+	// nobody is waiting.
 	HookMS int `json:"hook_ms,omitempty"`
 
 	// Discovery and Calls describe a finished session, and are set only on
@@ -232,4 +233,16 @@ func scanLines(path string, fn func([]byte)) error {
 		}
 	}
 	return s.Err()
+}
+
+// ElapsedMS is a hook's duration as HookMS records it: whole milliseconds,
+// rounded up, never zero. Zero means "not measured", and a hook that finished
+// in under a millisecond written as zero left the latency sample, which made
+// the median look slower than the hooks were.
+func ElapsedMS(d time.Duration) int {
+	ms := int((d + time.Millisecond - 1) / time.Millisecond)
+	if ms < 1 {
+		return 1
+	}
+	return ms
 }

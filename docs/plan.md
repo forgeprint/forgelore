@@ -555,11 +555,14 @@ Adımlar:
    (2026-12-11):** `candidate` paketinin her yazımı ve oturum durumu
    maskeliyor; MCP `propose` da bu yoldan geçtiği için kapandı.
 5. `[CLAUDE]` Hata yolundaki enjeksiyonun token bütçesi yok: eşleşen her
-   kayıt bir satır ekliyor. Bütçeye bağlansın mı, karar.
+   kayıt bir satır ekliyor. Bütçeye bağlansın mı, karar. **Bitti
+   (2026-12-11):** `inject.error_budget_tokens`, varsayılan 200 (ADR-0016).
 6. `[CLAUDE]` ADR-0018 örnek anahtar olarak `hook.timeout_ms` diyor, kod
-   `hook.deadline_ms`. Belge koda uydurulur.
+   `hook.deadline_ms`. Belge koda uydurulur. **Bitti (2026-12-11).**
 7. `[CLAUDE]` ADR-0007 hataların "yerel bir log"a yazıldığını söylüyor; kodun
-   nereye yazdığı doğrulanacak, belge ya da kod düzeltilir.
+   nereye yazdığı doğrulanacak, belge ya da kod düzeltilir. **Bitti
+   (2026-12-11):** kod ADR'ye uyduruldu, `local/hook-errors.log` ve
+   `doctor`.
 
 Tartışmaya açık, önerilmiyor — her biri kilitli bir kararla çatışır:
 - isteğe bağlı anlamsal arama (K3: yeni bağımlılık),

@@ -385,3 +385,23 @@ func TestUnattributedLinesDoNotInventLoops(t *testing.T) {
 		t.Errorf("a cost arm was built from an unattributed session: %+v", r.Cost)
 	}
 }
+
+// TestElapsedMSRoundsUp: a hook that ran took some time, and zero is what
+// the ledger uses for "not measured". A sub-millisecond hook written as zero
+// dropped out of the latency sample and pushed the median up.
+func TestElapsedMSRoundsUp(t *testing.T) {
+	for _, c := range []struct {
+		d    time.Duration
+		want int
+	}{
+		{0, 1},
+		{200 * time.Microsecond, 1},
+		{time.Millisecond, 1},
+		{1200 * time.Microsecond, 2},
+		{40 * time.Millisecond, 40},
+	} {
+		if got := ElapsedMS(c.d); got != c.want {
+			t.Errorf("ElapsedMS(%v) = %d, want %d", c.d, got, c.want)
+		}
+	}
+}

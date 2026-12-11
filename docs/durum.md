@@ -42,7 +42,7 @@ gerekçe `ilerleme.md`'nin aynı tarihli bölümünde):
 | 13 | Codex CLI'ı doğrula | **bitti**: 0.174.0, ipucu modele ulaşıyor (`--probe`) |
 | 14 | Kapsam: sıkıştırma özeti, Gemini dökümü, MCP istemcileri, yeni ajanlar | **sıkıştırma özeti kodlandı**, gerçek `/compact` bekliyor; **MCP sondası yazıldı**; Codex bağlandı, Copilot ve Cursor bekliyor |
 | 15 | Dağıtım: Homebrew, winget, MCP registry, plugin pazarı, çok sistemli CI | kullanıcı seçer |
-| 16 | Bayat kayıt, npm parmak izi belirsizliği, ekip denemesi; komut metnini maskeleme ve üç belge/kod tutarsızlığı (adım 4–7, 2026-12-11) | her biri ADR ister; adım 4 bir güvenlik düzeltmesi |
+| 16 | Bayat kayıt, npm parmak izi belirsizliği, ekip denemesi; komut metnini maskeleme ve üç belge/kod tutarsızlığı | **adım 4–7 bitti** (2026-12-11); 1–3 kaldı, her biri ADR ister |
 | 17 | Gölge ölçüm: araç çıktısının boyutu deftere | ilk adım payload yakalamak |
 | 18 | Büyük Bash çıktısını kısaltma (yalnız Claude Code) | Faz 17 "değer" demeden başlamaz |
 | 19 | Sıkıştırmadan sonra açık hataları geri verme | gerçek `/compact` yakalamasına dayanır |
@@ -52,14 +52,15 @@ kaynakları `ilerleme.md`'nin aynı tarihli bölümünde, doğrulanmamış.
 
 ## Açık işler
 
-- **Maskeleme düzeltmesi yayında değil.** Faz 16 adım 4 `main`'de
-  (2026-12-11), push ve sürüm bekliyor. Mevcut kurulumlarda eski
+- **Faz 16 adım 4–7 yayında değil.** Maskeleme `main`'de ve push'lu; adım
+  5–7 (hata bütçesi, hook hata log'u, ADR metinleri) ve `hook_ms`'nin yukarı
+  yuvarlanması yerelde commit'li. Hepsi bir sürüm bekliyor. Mevcut kurulumlarda eski
   `local/candidates.jsonl` ve oturum durumu maskesiz kalabilir; dosya bir
   sonraki `review` yazımında maskelenir, taşıma yok.
-- **`TestHookRecordsLatency` kararsız.** Hook 1 ms'nin altında biterse
-  `hook_ms` 0 yazılıyor (`omitempty`), rapor gecikme satırını atlıyor ve
-  test düşüyor. Dört koşudan birinde görüldü; değişiklikten bağımsız
-  (temel ağaçta da aynı mantık). Düzeltilmedi.
+- **Rapordaki hook gecikmesine damıtma da karışıyor.** `distill` defter
+  satırına modelin süresini `hook_ms` olarak yazıyor (`distill.go:121`) ve
+  `hookLatency` olaya bakmıyor; damıtma açıkken p95 ve en kötü değer
+  saniyelere çıkar. 2026-12-11'de görüldü, düzeltilmedi; karar bekliyor.
 
 - `[SEN]` **Taslaklar, sırası ve tehlikesiyle.** `release` olayı etiketin
   commit'indeki `npm.yml`'i koşar, yani bugünkü düzeltme bu iki taslağa
@@ -101,5 +102,5 @@ Faz 11 (kod), 12 (Gemini hariç) ve 13 bitti; Faz 14'ün sıkıştırma özeti
 kodlandı, gerçek `/compact` `[SEN]`. MCP sondası yazıldı, Codex'le
 geçti; Copilot ve Cursor `[SEN]`. Qwen Code'un
 yakalama profili hazır, yakalama `[SEN]`; sonra eşleme. Ardından 15, 16
-ya da 17; kullanıcı seçer. Faz 16 adım 4 (maskeleme) bitti. `[SEN]` taslak
+ya da 17; kullanıcı seçer. Faz 16 adım 4–7 bitti. `[SEN]` taslak
 release'ler hâlâ bekliyor.

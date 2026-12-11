@@ -106,6 +106,12 @@ var known = []spec{
 		doc:  "ceiling on the work-memory half of the session-start index",
 	},
 	{
+		key:  "inject.error_budget_tokens",
+		kind: record.KindInt,
+		def:  record.Value{Kind: record.KindInt, Int: 200},
+		doc:  "ceiling on what one failed command may inject",
+	},
+	{
 		key:  "hook.deadline_ms",
 		kind: record.KindInt,
 		def:  record.Value{Kind: record.KindInt, Int: 500},
