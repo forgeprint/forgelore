@@ -18,7 +18,7 @@ yazma.
 | Ajanlar, doğrulanan → yayımlanan | Claude Code 2.1.337 **güncel** · Copilot CLI 1.0.121 **güncel** · Gemini CLI 0.62.0 → 0.72.0 · Cursor (Grok Build) 2026.12.04 **güncel** · Codex CLI 0.174.0 **güncel** (`./scripts/drift-versions.sh`) |
 | Hata korpusu | 33 aile, sekiz araç (`testdata/errors/*/`) |
 | Ajan payload'ları | 54 payload ve 7 döküm (`testdata/agents/*/*/`) |
-| Bu deponun kendi hafızası | 16 kayıt: 7 fix, 9 decision (`forgelore stats`); kuyruk boş (`forgelore review`) |
+| Bu deponun kendi hafızası | 17 kayıt: 7 fix, 10 decision; biri supersede edilmiş (`forgelore stats`, 2026-12-11) |
 | İş hafızası hasadı | açık, bu makinede 1 döküm okundu (`forgelore doctor`) |
 | A/B | kapalı: `control_percent: 0` (`.forgelore/config.yaml`) |
 | Açık issue | "Agent drift: a mapping is behind a released version", 2026-11-30 (`gh issue list`) |
@@ -42,7 +42,7 @@ gerekçe `ilerleme.md`'nin aynı tarihli bölümünde):
 | 13 | Codex CLI'ı doğrula | **bitti**: 0.174.0, ipucu modele ulaşıyor (`--probe`) |
 | 14 | Kapsam: sıkıştırma özeti, Gemini dökümü, MCP istemcileri, yeni ajanlar | **sıkıştırma özeti kodlandı**, gerçek `/compact` bekliyor; **MCP sondası yazıldı**; Codex bağlandı, Copilot ve Cursor bekliyor |
 | 15 | Dağıtım: Homebrew, winget, MCP registry, plugin pazarı, çok sistemli CI | kullanıcı seçer |
-| 16 | Bayat kayıt, npm parmak izi belirsizliği, ekip denemesi; komut metnini maskeleme ve üç belge/kod tutarsızlığı | **adım 4–7 bitti** (2026-12-11); 1–3 kaldı, her biri ADR ister |
+| 16 | Bayat kayıt, npm parmak izi belirsizliği, ekip denemesi; komut metnini maskeleme ve üç belge/kod tutarsızlığı | **adım 1, 2, 4–7 bitti** (2026-12-11; ADR-0030, 0031); kalan `[SEN]` ekip denemesi |
 | 17 | Gölge ölçüm: araç çıktısının boyutu deftere | ilk adım payload yakalamak |
 | 18 | Büyük Bash çıktısını kısaltma (yalnız Claude Code) | Faz 17 "değer" demeden başlamaz |
 | 19 | Sıkıştırmadan sonra açık hataları geri verme | gerçek `/compact` yakalamasına dayanır |
@@ -52,15 +52,13 @@ kaynakları `ilerleme.md`'nin aynı tarihli bölümünde, doğrulanmamış.
 
 ## Açık işler
 
-- **Faz 16 adım 4–7 yayında değil.** Maskeleme `main`'de ve push'lu; adım
-  5–7 (hata bütçesi, hook hata log'u, ADR metinleri) ve `hook_ms`'nin yukarı
-  yuvarlanması yerelde commit'li. Hepsi bir sürüm bekliyor. Mevcut kurulumlarda eski
+- **`main`'de olup sürümde olmayanlar çoğaldı.** v0.2.0'dan beri:
+  PostCompact, Codex discover düzeltmesi, maskeleme, hata bütçesi, hook
+  hata log'u, ADR-0030 (npm gerekçesi), ADR-0031 (eksik dosyalı kayıtlar),
+  `npm.yml`'in eski hat koruması. Hepsi bir sürüm bekliyor; `npm.yml`
+  koruması gerçek bir yayımda sınanmadı. Mevcut kurulumlarda eski
   `local/candidates.jsonl` ve oturum durumu maskesiz kalabilir; dosya bir
   sonraki `review` yazımında maskelenir, taşıma yok.
-- **Rapordaki hook gecikmesine damıtma da karışıyor.** `distill` defter
-  satırına modelin süresini `hook_ms` olarak yazıyor (`distill.go:121`) ve
-  `hookLatency` olaya bakmıyor; damıtma açıkken p95 ve en kötü değer
-  saniyelere çıkar. 2026-12-11'de görüldü, düzeltilmedi; karar bekliyor.
 
 - `[SEN]` **Taslaklar, sırası ve tehlikesiyle.** `release` olayı etiketin
   commit'indeki `npm.yml`'i koşar, yani bugünkü düzeltme bu iki taslağa
@@ -71,8 +69,6 @@ kaynakları `ilerleme.md`'nin aynı tarihli bölümünde, doğrulanmamış.
     iş akışı onu yayımlar ve npm `latest`'i 0.2.0'dan 0.1.11'e geri gider.
     Taslağı sil, ya da yayımlanacaksa "pre-release" işaretle (`npm.yml`
     ön sürümü atlar).
-- **`npm.yml` eski bir hattan çıkan sürümde `latest`'i geri taşır.** Bir
-  sonraki etiketten önce yazılmalı; karar bekliyor (`--tag` adı).
 - `[SEN]` **Gerçek bir sıkıştırma.** Eklenti kuruluyken bir Claude Code
   oturumunda `/compact`, sonra `forgelore review`: özet o oturumun iş
   adayında görünmeli. Sözleşme testinde `claude-code/PostCompact` örneksiz
@@ -91,8 +87,6 @@ kaynakları `ilerleme.md`'nin aynı tarihli bölümünde, doğrulanmamış.
   Profil hazır; eşleme gerçek payload'lardan yazılacak.
 - **Gemini CLI 0.62.0'da kaldı** (kullanıcı kararı, ücretli API anahtarı
   yok). Drift issue'su bu ve Codex yüzünden açık kalır.
-- **`capture-agent-events.sh` güncellenmemiş bir ajanla commit'li korpusu
-  ezer.** Öneri: izlenen dizine yazmayı reddetsin. Karar bekliyor.
 - **Gemini CLI döküm ayrıştırıcısı yazılmadı**: modele ulaşan bir yakalama
   gerekiyor (kayıt `01M47KN8K9…`).
 
@@ -102,5 +96,5 @@ Faz 11 (kod), 12 (Gemini hariç) ve 13 bitti; Faz 14'ün sıkıştırma özeti
 kodlandı, gerçek `/compact` `[SEN]`. MCP sondası yazıldı, Codex'le
 geçti; Copilot ve Cursor `[SEN]`. Qwen Code'un
 yakalama profili hazır, yakalama `[SEN]`; sonra eşleme. Ardından 15, 16
-ya da 17; kullanıcı seçer. Faz 16 adım 4–7 bitti. `[SEN]` taslak
+ya da 17. Faz 16'nın kod adımları bitti; Faz 17 sürüyor. `[SEN]` taslak
 release'ler hâlâ bekliyor.

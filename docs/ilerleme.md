@@ -5038,3 +5038,46 @@ Yolda bulunan, düzeltilmeyen: damıtma defter satırına modelin süresini
 açıksa rapordaki hook gecikmesi saniyelere çıkar. Durum'da açık.
 
 `./scripts/test.sh` yeşil.
+
+## 2026-12-11 — Kullanıcı sormadan devam etmemi istedi: beş iş
+
+Kullanıcı: "Push et ve devam et, senin önerilerine göre devam edeceğiz,
+sormadan hepsini bitirebilirsin." Sıra benim önerim; her biri önce test.
+
+1. **Damıtma hook gecikmesinden çıktı.** `hookLatency` artık
+   `EventDistill`'i saymıyor; test: 4 ms ve 6 ms hook'un yanında 41 s
+   damıtma, rapor iki örnek ve en kötü 6 ms diyor.
+2. **`npm.yml` eski hattı `latest` yapmıyor.** Sürüm npm'in `latest`'inden
+   eskiyse (`sort -V`) bütün paketler `--tag release-MAJOR.MINOR` ile
+   yayımlanıyor. İş akışı koşturulamadığı için mantık yerelde altı örnekle
+   denendi (0.1.11 < 0.2.0 → `release-0.1`; 0.10.0 > 0.2.0 → `latest`; npm'de
+   hiç yokken → `latest`). YAML `ruby -ryaml` ile ayrıştı. Gerçek bir yayımda
+   sınanmadı.
+3. **Yakalama betiği commit'li korpusu ezmiyor.** Aynı ajan sürümü için
+   `testdata/agents/<ajan>/<sürüm>` git'te varsa model oturumundan *önce*
+   duruyor; `FORGELORE_CAPTURE_REPLACE=1` geçersiz kılar,
+   `FORGELORE_CAPTURE_OUT` (drift-payloads.sh) etkilenmez. Sahte bir
+   `claude` ile denendi: reddetti, oturum koşmadı.
+4. **Faz 16 adım 2, ADR-0030.** npm hatası artık kod + npm'in gerekçesiyle
+   anahtarlanıyor (`code E403: You cannot publish over the previously
+   published versions: <version>`); URL, paket ve sürüm yer tutucuya
+   çevriliyor. Yalnız-kod parmak izi `Event.Fallback` olarak kalıyor; hook,
+   `recall` ve MCP `recall` önce özgülü, o boşsa yedeği arıyor
+   (`Index.ByFingerprintOr`). Eski kayıtlar yeniden anahtarlanamaz (kayıtta
+   çıktı yok), yedek sayesinde eşleşmeye devam ediyor. Bu depoda denendi:
+   `npm publish` 404'ü eski `d2090785…` kaydını yedekten buldu. Kayıt
+   `01M4Q81J…` yeni karar kaydı `01M9KCVC…` ile supersede edildi.
+   `registry-404` korpus ailesi değişmeden geçiyor.
+5. **Faz 16 adım 1, ADR-0031.** `doctor` (ve `--json`'da
+   `missing_files`) başlığında ya da gövdesinde projede olmayan bir dosya
+   yolu geçen kayıtları listeliyor; enjeksiyon değişmedi. Yol sayılması
+   için içinde dizin olmalı ve backtick'li ya da bilinen uzantılı olmalı.
+   Bu depoda ilk denemede dizinsiz adlar (`release.sh`) yanlış alarm verdi,
+   kural daraltıldı; kalan tek alarm başka bir depodaki yoldu
+   (`01M95Q6F…`), kaydın cümlesi anlamı değişmeden yeniden yazıldı. Sözün
+   ölçümü: hiçbir kod kaydı düşürmüyor; defter satırı başına tek
+   `record_id` tutuyor, oturum başı dizini kayıt başına satır yazmıyor; bu
+   depoda 17 kaydın 4'ü hata yolundan hiç enjekte edildi (6 enjeksiyon, 22
+   ıska). Fayda sinyali yok, bu yüzden söz uygulanmadı.
+
+Her biri `./scripts/test.sh` yeşilken commit'lendi.
