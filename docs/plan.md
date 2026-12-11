@@ -542,7 +542,9 @@ sınanması. Her madde kendi kararını ve ADR'sini ister.
 Adımlar:
 1. `[CLAUDE]` Bayat kayıt: kaydın andığı dosya ya da sembol artık yoksa
    işaretle; "faydasız kayıtlar zamanla dizinden düşer" sözünün bugünkü
-   halini ölç.
+   halini ölç. **Bitti (2026-12-11):** ADR-0031; `doctor` eksik dosya
+   adı geçen kayıtları listeliyor, hiçbir kayıt düşürülmüyor. Söz bugün
+   uygulanmamış: hiçbir kod kaydı düşürmüyor, fayda sinyali yok.
 2. `[CLAUDE]` npm hata kodu belirsizliği: aynı kodu taşıyan farklı hatalar
    aynı parmak izini alıyor (kayıt `01M4Q81J…`). ADR-0025 değişir. **Bitti
    (2026-12-11):** ADR-0030; gerekçe parmak izine girdi, kod yalnız yedek.

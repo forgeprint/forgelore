@@ -129,6 +129,7 @@ func cmdDoctor(e env, args []string) error {
 		gitleaks = path
 	}
 	hookErrors := readHookErrors(s.Root())
+	gone := missingReferences(s.Root(), records)
 
 	if *asJSON {
 		type setting struct {
@@ -142,22 +143,23 @@ func cmdDoctor(e env, args []string) error {
 			rows = append(rows, setting{s.Key, s.Value, s.Source, s.From})
 		}
 		return writeJSON(e.stdout, struct {
-			Binary         string        `json:"binary"`
-			Stale          []string      `json:"stale,omitempty"`
-			Root           string        `json:"root"`
-			Records        int           `json:"records"`
-			Indexed        int           `json:"indexed"`
-			Skipped        int           `json:"skipped"`
-			Problems       []string      `json:"problems,omitempty"`
-			ConfigProblems []string      `json:"config_problems,omitempty"`
-			Gitleaks       string        `json:"gitleaks"`
-			Work           []string      `json:"work"`
-			Agents         []agentStatus `json:"agents"`
-			Config         []setting     `json:"config"`
-			HookErrors     []string      `json:"hook_errors,omitempty"`
+			Binary         string             `json:"binary"`
+			Stale          []string           `json:"stale,omitempty"`
+			Root           string             `json:"root"`
+			Records        int                `json:"records"`
+			Indexed        int                `json:"indexed"`
+			Skipped        int                `json:"skipped"`
+			Problems       []string           `json:"problems,omitempty"`
+			ConfigProblems []string           `json:"config_problems,omitempty"`
+			Gitleaks       string             `json:"gitleaks"`
+			Work           []string           `json:"work"`
+			Agents         []agentStatus      `json:"agents"`
+			Config         []setting          `json:"config"`
+			HookErrors     []string           `json:"hook_errors,omitempty"`
+			MissingFiles   []missingReference `json:"missing_files,omitempty"`
 		}{binary, stale, s.Root(), len(records), indexed, skipped,
 			problemStrings(problems), configProblemStrings(configProblems), gitleaks, work, agents, rows,
-			hookErrors})
+			hookErrors, gone})
 	}
 
 	fmt.Fprintf(e.stdout, "binary   %s\n", binary)
@@ -187,6 +189,19 @@ func cmdDoctor(e env, args []string) error {
 		fmt.Fprintf(e.stdout, "  %-30s %-10s  %s\n", s.Key, s.Value, from)
 	}
 
+	// ADR-0031: a record naming a file the project no longer has may be
+	// out of date. Shown for a person to judge, never dropped for it.
+	if len(gone) > 0 {
+		fmt.Fprintf(e.stdout, "\nrecords naming files that are not here (%d)\n", len(gone))
+		for i, g := range gone {
+			if i == 10 {
+				fmt.Fprintf(e.stdout, "  and %d more; all of them: forgelore doctor --json\n", len(gone)-10)
+				break
+			}
+			fmt.Fprintf(e.stdout, "  %s  %s\n      missing: %s\n", g.ID, g.Title, strings.Join(g.Missing, ", "))
+		}
+	}
+
 	// ADR-0007: a hook says nothing to the agent when it fails, so this
 	// is the one place a person can see that it did.
 	if len(hookErrors) > 0 {
@@ -210,7 +225,7 @@ func cmdDoctor(e env, args []string) error {
 	}
 
 	if len(problems) == 0 && len(configProblems) == 0 {
-		if len(stale) == 0 && len(hookErrors) == 0 {
+		if len(stale) == 0 && len(hookErrors) == 0 && len(gone) == 0 {
 			fmt.Fprintln(e.stdout, "\nnothing to report")
 		}
 		return nil
