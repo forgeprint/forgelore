@@ -21,19 +21,22 @@ listed as not measured, and does not count towards a tier.
 | Agent | Tier | Verified against | Hooks | MCP | Usage reader | Work memory |
 |---|---|---|---|---|---|---|
 | Claude Code | **A** | 2.1.337 | ✅ five corpora, 2.1.289 to 2.1.337 | ✅ both protocol eras measured | ✅ status line | ✅ transcript parsed, three captured |
-| Copilot CLI | **B**, hooks verified | 1.0.121 | ✅ 7 captured payloads, 1.0.91 and 1.0.121 | never connected | none known | no transcript sent |
-| Codex CLI | **B**, hooks verified | 0.174.0 | ✅ 8 captured payloads, 0.160.0 and 0.174.0; reply seen reaching the model | ✅ 0.174.0 speaks 2026-07-28; `search` result reached the reply; no `session` passed. **Needs Forgelore v0.3.0 or newer** | none known | transcript kept, not parsed |
+| Copilot CLI | **A** | 1.0.121 | ✅ 7 captured payloads, 1.0.91 and 1.0.121; reply seen reaching the model | ✅ 1.0.121 speaks 2026-07-28; `search` result reached the reply; `session` passed | none known | no transcript sent |
+| Codex CLI | **A** | 0.174.0 | ✅ 8 captured payloads, 0.160.0 and 0.174.0; reply seen reaching the model | ✅ 0.174.0 speaks 2026-07-28; `search` result reached the reply; no `session` passed. **Needs Forgelore v0.3.0 or newer** | none known | transcript kept, not parsed |
 | Gemini CLI | **B**, hooks verified | 0.62.0 | ✅ 4 captured payloads | never connected | none known | path sent, format unparsed |
-| Cursor (Grok Build) | **B**, hooks verified | 2026.12.04 | ✅ 12 captured payloads, 2026.10.01 and 2026.12.04 | never connected | none known | ✅ transcript parsed, commands and closing words only |
+| Cursor (Grok Build) | **A** | 2026.12.04 | ✅ 12 captured payloads, 2026.10.01 and 2026.12.04; reply seen reaching the model | ✅ 2026.12.04 speaks 2025-11-25; `search` result reached the reply; `session` passed. **Needs Forgelore v0.3.1 or newer** | none known | ✅ transcript parsed, commands and closing words only |
 
-Gemini CLI and Cursor are B for the same reason as Copilot CLI: their
-hooks are verified, but nobody has pointed their MCP clients at
-`forgelore mcp`.
+Gemini CLI is B on a technicality worth keeping: its hooks are verified
+against captured payloads, but nobody has pointed its MCP client at
+`forgelore mcp`, so the A in "hooks, MCP and the CLI" is not earned.
+Claiming it would be the same mistake this table exists to prevent.
 
-Copilot CLI is listed as B rather than A on a technicality worth keeping:
-its hooks are verified against captured payloads, but nobody has pointed its
-MCP client at `forgelore mcp`, so the A in "hooks, MCP and the CLI" is not
-earned. Claiming it would be the same mistake this table exists to prevent.
+Copilot CLI and Cursor became A on 2026-12-12, each on two checks against a
+running agent: `scripts/capture-agent-events.sh <agent> --probe` (a hook's
+context reached the model) and `scripts/probe-mcp.sh <agent>` (a search
+result reached the reply). The MCP configuration each was measured with is
+the one that script writes for it — a `--additional-mcp-config` file for
+Copilot, a project `.cursor/mcp.json` for Cursor.
 
 Work memory reads the transcript an agent writes about its own session. No
 agent documents that file's format, so which parser reads it is a mapping entry
@@ -73,11 +76,11 @@ anything: `forgelore init` prints the line to add to `AGENTS.md`.
 ## The MCP server is not agent-specific
 
 "Never connected" in the table above is a statement about that agent's
-client, not about Forgelore. `forgelore mcp` serves two protocol revisions
-and is exercised by two real clients — Claude Code and the official MCP
-inspector — so a client that speaks either revision should work. What has
-not been established for Copilot CLI, Gemini CLI or Cursor is whether
-theirs does, and nobody should assume it from this table.
+client, not about Forgelore. `forgelore mcp` serves two protocol revisions,
+and four agents' clients have been measured against it with
+`scripts/probe-mcp.sh`: Claude Code, Codex CLI and Copilot CLI on
+2026-07-28, Cursor on 2025-11-25. Gemini CLI's has not, and nobody should
+assume it from this table.
 
 "Should work" was wrong once. Codex CLI 0.174.0 opens with
 `server/discover` on revision 2026-07-28, and that result is a
@@ -92,10 +95,18 @@ answered but not counted.
 
 **v0.2.0 and every earlier release have the bug**; v0.3.0 (2026-12-12)
 fixes it. A Codex user on an older binary who wires up `forgelore mcp`
-gets the silent drop. The
-same check found the other results this server returns — `tools/list`,
-`tools/call`, `ping` — carrying every field the 2026-07-28 schema
-requires; that is a reading of the schema, not a stricter client.
+gets the silent drop.
+
+"Should work" was wrong a second time. Reading the schema after the Codex
+fix, this page said `tools/call` carried every field it requires. It did,
+but `search` and `recall_error` put an **array** in `structuredContent`,
+which the schema types as an object. Claude Code, Codex and Copilot took
+it. Cursor 2026.12.04 rejected it on the client side, so the server ran
+every call correctly and the model saw only failures — "`structuredContent`
+expected a record, got an array" — and said so. Since 2026-12-12 the two
+tools return `{"results": [...]}` and `{"errors": [...]}`, and all four
+clients were probed again on that build and repeated the token. **Every
+release up to and including v0.3.0 has this bug**; it is fixed in v0.3.1.
 
 One thing is worth knowing before wiring any agent through MCP:
 `recall_error` only counts towards `forgelore report` when the caller passes

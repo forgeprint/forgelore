@@ -204,9 +204,9 @@ two people for a week.
 
 [`docs/compatibility.md`](docs/compatibility.md) lists what is supported and,
 more usefully, what has actually been checked against a running agent rather
-than read in its documentation. Claude Code is verified; mappings for Codex
-CLI and Copilot CLI are written but unverified. Everything else works through
-the CLI today.
+than read in its documentation. Claude Code, Codex CLI, Copilot CLI and
+Cursor are verified for hooks and MCP both; Gemini CLI for hooks only.
+Everything else works through the CLI today.
 
 ## Measuring whether it helps
 
