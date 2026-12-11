@@ -5,6 +5,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 )
@@ -250,8 +251,9 @@ func TestInitCanInstallAPreCommitHook(t *testing.T) {
 	if !strings.Contains(out, "pre-commit") {
 		t.Errorf("init did not say it wrote a hook:\n%s", out)
 	}
+	// Windows has no executable bit; git runs the hook there regardless.
 	info, err := os.Stat(hook)
-	if err != nil || info.Mode()&0o111 == 0 {
+	if err != nil || (runtime.GOOS != "windows" && info.Mode()&0o111 == 0) {
 		t.Errorf("the hook is not executable: %v", info.Mode())
 	}
 }

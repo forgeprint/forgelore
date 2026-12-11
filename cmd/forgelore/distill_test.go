@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -14,6 +15,9 @@ import (
 // whole path can be exercised without a model, an account or a network.
 func stubAgent(t *testing.T, reply string) (mappingPath string) {
 	t.Helper()
+	if runtime.GOOS == "windows" {
+		t.Skip("the stub agent is a shell script, and Windows cannot run one as a program")
+	}
 	dir := t.TempDir()
 	script := filepath.Join(dir, "fake-agent")
 	// It reads the material on stdin the way the real one does, so a test

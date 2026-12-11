@@ -244,7 +244,7 @@ func TestStatePathIsNotChosenByTheAgent(t *testing.T) {
 	if strings.Contains(path, "..") {
 		t.Errorf("a traversal survived into %q", path)
 	}
-	if filepath.Dir(path) != "/tmp/scratch" {
+	if filepath.Dir(path) != filepath.Clean("/tmp/scratch") {
 		t.Errorf("the file escaped the scratch directory: %q", path)
 	}
 }

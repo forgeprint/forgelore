@@ -306,7 +306,7 @@ func TestTheScratchpadCameAndWent(t *testing.T) {
 				continue
 			}
 			dir := filepath.Dir(StatePath(e, "/cache"))
-			if tc.want && dir != e.Scratchpad {
+			if tc.want && dir != filepath.Clean(e.Scratchpad) {
 				t.Errorf("%s/%s: the state file left the scratchpad", tc.version, name)
 			}
 			if !tc.want && dir != filepath.Join("/cache", "sessions") {
