@@ -70,8 +70,23 @@ jobs:
       # that with E403, and 0.2.0 went out by hand before its release was
       # published. Skipping is safe because a published version can never
       # change, so there is nothing this run could have corrected.
+      #
+      # A release from an older line must not take `latest`: npm moves it to
+      # whatever is published without --tag, so a 0.1.x patch after 0.2.0
+      # would send every new install back to 0.1.x. Such a release gets a
+      # tag of its own line, release-MAJOR.MINOR, on every package.
       - name: Publish, platform packages first
+        env:
+          TAG: ${{ github.event.release.tag_name }}
         run: |
+          version="${TAG#v}"
+          latest=$(npm view forgelore dist-tags.latest 2>/dev/null || true)
+          dist_tag=latest
+          if [ -n "$latest" ] && [ "$latest" != "$version" ] &&
+             [ "$(printf '%s\n%s\n' "$latest" "$version" | sort -V | tail -n 1)" = "$latest" ]; then
+            dist_tag="release-$(echo "$version" | cut -d. -f1,2)"
+            echo "::notice::$version is older than latest $latest; publishing under $dist_tag"
+          fi
           while read -r tarball; do
             spec=$(tar -xOzf "$tarball" package/package.json | node -p 'const p = JSON.parse(require("fs").readFileSync(0)); p.name + "@" + p.version')
             # Output, not exit status: some npm versions exit 0 and print
@@ -81,5 +96,5 @@ jobs:
               continue
             fi
             echo "==> $tarball"
-            npm publish --access public "$tarball"
+            npm publish --access public --tag "$dist_tag" "$tarball"
           done < dist/npm/PUBLISH_ORDER
