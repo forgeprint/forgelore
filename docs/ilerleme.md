@@ -5142,3 +5142,25 @@ Kullanıcı: "v0.3.0 etiketini atıp taslak release'i hazırla … yayınla."
   bu `[SEN]`. Yayımlanınca `npm.yml` etiketin commit'indeki yeni sürümüyle
   koşar; npm `latest` 0.2.0, 0.3.0 daha yeni, yani `latest` etiketiyle
   yayımlanır.
+
+## 2026-12-12 — v0.3.0 yayımlandı
+
+Kullanıcı: "yayımlamayı ve sonrasında npm'i doğrulamayı sen yap." Bu kez
+`gh release edit v0.3.0 --draft=false --latest` geçti; GitHub'da "Latest".
+
+- `npm.yml` koşusu 48882776806 yeşil. Yeni eski-hat koruması
+  `dist_tag=latest` seçti (0.2.0 < 0.3.0); yedi paket sırayla, wrapper en
+  son, `with tag latest` yayımlandı.
+- Kayıt defteri yetişmeyi geciktirdi: yayımdan hemen sonra `npm view` ve
+  `curl` 0.2.0 dedi (kayıt `01M4Q81W…`'deki önbellek davranışı; bu kez
+  doğrudan `curl` da eskiyi gördü). Wrapper ~90 s'de, iki Windows paketi
+  birkaç dakika sonra 0.3.0 oldu.
+- Temiz dizinde `npm install --prefer-online forgelore@0.3.0` →
+  `forgelore v0.3.0 darwin/arm64 go1.26.12`. npm provenance:
+  `https://slsa.dev/provenance/v1`.
+- Bu makine `scripts/install.sh` ile v0.3.0'a geçti; `doctor` "nothing to
+  report", `measure.output_sizes` açık. Faz 17 adım 4 (`[SEN]`, bir–iki
+  hafta kullanım) şimdi başlayabilir.
+- `compatibility.md`: Codex MCP satırı "v0.3.0 or newer".
+
+Taslak kalan: v0.2.0 ve v0.1.11, `durum.md`'deki uyarılarla.

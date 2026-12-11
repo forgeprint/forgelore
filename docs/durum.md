@@ -11,8 +11,8 @@ yazma.
 
 | | |
 |---|---|
-| Son sürüm | **v0.3.0 taslak** (12 Aralık, yayımlanmadı); önceki: **v0.2.0**: npm `latest` 0.2.0 (5 Aralık, `npm view forgelore dist-tags`). GitHub release'i **taslak**; "Latest" hâlâ v0.1.10 (6 Aralık, `gh release list`) |
-| Kurulu ikili | `forgelore v0.2.0 darwin/arm64 go1.26.9` (`forgelore --version`) |
+| Son sürüm | **v0.3.0**: GitHub "Latest" ve npm `latest`, yedi paketin hepsi (12 Aralık; `gh release list`, kayıt defterine doğrudan `curl`). Taslak kalan: v0.2.0, v0.1.11 |
+| Kurulu ikili | `forgelore v0.3.0 darwin/arm64 go1.26.12` (`forgelore --version`, `scripts/install.sh` ile 12 Aralık) |
 | Kayıt şeması | 1 (`docs/record-format.md`) |
 | Eşleme formatı | 2: `claude-code` ve `codex-cli`; diğer üçü 1 (`internal/agent/mappings/*.json`) |
 | Ajanlar, doğrulanan → yayımlanan | Claude Code 2.1.337 **güncel** · Copilot CLI 1.0.121 **güncel** · Gemini CLI 0.62.0 → 0.72.0 · Cursor (Grok Build) 2026.12.04 **güncel** · Codex CLI 0.174.0 **güncel** (`./scripts/drift-versions.sh`) |
@@ -52,15 +52,9 @@ kaynakları `ilerleme.md`'nin aynı tarihli bölümünde, doğrulanmamış.
 
 ## Açık işler
 
-- **v0.2.0'dan beri biriken her şey v0.3.0'da** (taslak, yayımlanmadı).
-  Mevcut kurulumlarda eski `local/candidates.jsonl` ve oturum durumu
+- **v0.3.0 yayında.** Mevcut kurulumlarda eski `local/candidates.jsonl` ve oturum durumu
   maskesiz kalabilir; bir sonraki `review` yazımında maskelenir, taşıma
   yok.
-- `[SEN]` **v0.3.0 taslağını yayımla**, "Set as the latest release"
-  işaretli. Yapıtlar doğrulandı, notlar ekli (`ilerleme.md`, 2026-12-12).
-  `npm.yml` paketleri `latest` ile yayımlar. Sonra `npm view forgelore
-  dist-tags` 0.3.0 demeli ve bu makinede kurulu ikili yenilenmeli (gölge
-  ölçüm ancak o zaman veri toplar).
 - `[SEN]` **Eski taslaklar.** `release` olayı etiketin commit'indeki
   `npm.yml`'i koşar, yani yeni korumalar bu iki taslağa yetişmez.
   - **v0.2.0'ı "latest" yapmadan yayımla ya da sil.** v0.3.0'dan sonra
@@ -78,10 +72,8 @@ kaynakları `ilerleme.md`'nin aynı tarihli bölümünde, doğrulanmamış.
 - `[SEN]` **MCP sondası, kalan iki ajan.** `./scripts/probe-mcp.sh
   copilot-cli` ve `cursor`; her biri bir model oturumu harcar. Codex
   0.174.0 bağlandı (discover düzeltmesinden sonra), `session` geçmiyor.
-- **Codex'in MCP'si v0.3.0'ın yayımını bekliyor.** v0.2.0'la Codex
-  sunucuyu sessizce bırakır.
-- **Codex'in katmanı.** Hook, MCP ve CLI üçü de doğrulandı; tablo hâlâ B
-  diyor. A'ya çıkması karar bekliyor.
+- **Codex'in katmanı.** Hook, MCP ve CLI üçü de doğrulandı ve MCP
+  düzeltmesi v0.3.0'da; tablo hâlâ B diyor. A'ya çıkması karar bekliyor.
 - `[SEN]` **Qwen Code yakalaması.** `npm install -g @qwen-code/qwen-code`,
   `qwen` ile giriş, sonra `./scripts/capture-agent-events.sh qwen-code`.
   Profil hazır; eşleme gerçek payload'lardan yazılacak.
