@@ -263,8 +263,9 @@ out="${FORGELORE_CAPTURE_OUT:-$out_root/$agent/$version}"
 # has not been updated since would replace it with a second session of the
 # same thing, differing only in what the model chose to do. Refused before
 # the session starts, so the refusal costs nothing. drift-payloads.sh is the
-# way to compare; FORGELORE_CAPTURE_REPLACE=1 is the way to mean it.
-if [ -z "${FORGELORE_CAPTURE_OUT:-}" ] && [ "${FORGELORE_CAPTURE_REPLACE:-}" != 1 ] &&
+# way to compare; FORGELORE_CAPTURE_REPLACE=1 is the way to mean it. A
+# --probe writes nothing to the corpus, so it is never refused.
+if [ -z "$probe" ] && [ -z "${FORGELORE_CAPTURE_OUT:-}" ] && [ "${FORGELORE_CAPTURE_REPLACE:-}" != 1 ] &&
 	[ -n "$(git ls-files -- "$out" 2>/dev/null | head -n 1)" ]; then
 	echo "testdata/agents/$agent/$version is already committed." >&2
 	echo "  compare instead:  ./scripts/drift-payloads.sh $agent" >&2

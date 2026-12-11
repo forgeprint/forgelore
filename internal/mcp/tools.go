@@ -130,6 +130,8 @@ func (s *Server) callTool(raw json.RawMessage) (map[string]any, *rpcError) {
 	return toolResult(text, structured, false), nil
 }
 
+// toolResult builds a CallToolResult. structured must be a JSON object: the
+// schema types structuredContent as one, and Cursor rejects anything else.
 func toolResult(text string, structured any, isError bool) map[string]any {
 	result := map[string]any{
 		"content": []map[string]any{{"type": "text", "text": text}},
@@ -174,7 +176,7 @@ func (s *Server) toolSearch(raw json.RawMessage) (string, any, error) {
 	}
 	hits := toHits(found)
 	if len(hits) == 0 {
-		return fmt.Sprintf("Nothing in this project's memory matches %q.", args.Query), hits, nil
+		return fmt.Sprintf("Nothing in this project's memory matches %q.", args.Query), map[string]any{"results": hits}, nil
 	}
 
 	var b strings.Builder
@@ -182,7 +184,7 @@ func (s *Server) toolSearch(raw json.RawMessage) (string, any, error) {
 	for _, h := range hits {
 		fmt.Fprintf(&b, "%s  %s  %s\n", h.ID, h.Type, h.Title)
 	}
-	return b.String(), hits, nil
+	return b.String(), map[string]any{"results": hits}, nil
 }
 
 func (s *Server) toolGet(raw json.RawMessage) (string, any, error) {
@@ -228,7 +230,7 @@ func (s *Server) toolRecallError(raw json.RawMessage) (string, any, error) {
 
 	events := fingerprint.Scan(args.Command, args.Output)
 	if len(events) == 0 {
-		return "No error recognised in that output.", []recalled{}, nil
+		return "No error recognised in that output.", map[string]any{"errors": []recalled{}}, nil
 	}
 
 	idx, err := s.index()
@@ -298,7 +300,7 @@ func (s *Server) toolRecallError(raw json.RawMessage) (string, any, error) {
 			fmt.Fprintf(&b, "  %s: %s (%s)\n", m.Type, m.Title, m.ID)
 		}
 	}
-	return b.String(), out, nil
+	return b.String(), map[string]any{"errors": out}, nil
 }
 
 func (s *Server) toolPropose(raw json.RawMessage) (string, any, error) {

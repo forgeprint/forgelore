@@ -537,3 +537,31 @@ func TestMCPRespectsTheLedgerSwitch(t *testing.T) {
 		t.Errorf("the ledger was written while switched off: %+v", l.Entries)
 	}
 }
+
+// TestStructuredContentIsAnObject: the schema types CallToolResult's
+// structuredContent as an object, and Cursor 2026.12.04 rejects anything
+// else on the client side, so its model saw every answer as a failure
+// (scripts/probe-mcp.sh cursor, 2026-12-12). Claude Code, Codex and Copilot
+// had accepted the arrays search and recall_error used to return.
+func TestStructuredContentIsAnObject(t *testing.T) {
+	s, r := newServer(t)
+	calls := map[string]string{
+		"search":             `"name":"search","arguments":{"query":"greet"}`,
+		"search, no match":   `"name":"search","arguments":{"query":"nothingmatchesthis"}`,
+		"recall_error":       `"name":"recall_error","arguments":{"command":"go build ./...","output":"./main.go:5:14: undefined: greet"}`,
+		"recall_error, none": `"name":"recall_error","arguments":{"output":"all good"}`,
+		"get":                `"name":"get","arguments":{"id":"` + r.ID + `"}`,
+		"propose":            `"name":"propose","arguments":{"title":"A proposal"}`,
+	}
+	for name, call := range calls {
+		replies := session(t, s, `{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{`+modernMeta+`,`+call+`}}`)
+		res := result(t, replies[0])
+		sc, present := res["structuredContent"]
+		if !present {
+			continue
+		}
+		if _, ok := sc.(map[string]any); !ok {
+			t.Errorf("%s: structuredContent is %T, want an object", name, sc)
+		}
+	}
+}
