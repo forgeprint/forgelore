@@ -254,6 +254,24 @@ version="$("$bin" "${version_cmd[@]}" | tr -d '\r' | grep -oE '[0-9]+\.[0-9]+\.[
 [ -n "$version" ] || { echo "could not read $bin's version" >&2; exit 1; }
 echo "==> $agent $version"
 
+# FORGELORE_CAPTURE_OUT redirects the capture somewhere other than the
+# corpus, which is how drift-payloads.sh compares a fresh capture against the
+# committed one without overwriting it first.
+out="${FORGELORE_CAPTURE_OUT:-$out_root/$agent/$version}"
+
+# A committed capture of this same version is evidence, and an agent that
+# has not been updated since would replace it with a second session of the
+# same thing, differing only in what the model chose to do. Refused before
+# the session starts, so the refusal costs nothing. drift-payloads.sh is the
+# way to compare; FORGELORE_CAPTURE_REPLACE=1 is the way to mean it.
+if [ -z "${FORGELORE_CAPTURE_OUT:-}" ] && [ "${FORGELORE_CAPTURE_REPLACE:-}" != 1 ] &&
+	[ -n "$(git ls-files -- "$out" 2>/dev/null | head -n 1)" ]; then
+	echo "testdata/agents/$agent/$version is already committed." >&2
+	echo "  compare instead:  ./scripts/drift-payloads.sh $agent" >&2
+	echo "  replace it:       FORGELORE_CAPTURE_REPLACE=1 $0 $*" >&2
+	exit 1
+fi
+
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 mkdir -p "$work/$(dirname "$config_path")" "$work/captured"
@@ -333,11 +351,6 @@ for event in ${needs_model[@]+"${needs_model[@]}"}; do
 		exit 1
 	fi
 done
-
-# FORGELORE_CAPTURE_OUT redirects the capture somewhere other than the
-# corpus, which is how drift-payloads.sh compares a fresh capture against the
-# committed one without overwriting it first.
-out="${FORGELORE_CAPTURE_OUT:-$out_root/$agent/$version}"
 
 # Emptied first. Payloads are numbered per event, so a capture whose model
 # happened to call fewer tools than the last one leaves the extra files
