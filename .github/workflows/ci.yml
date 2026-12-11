@@ -44,3 +44,26 @@ jobs:
 
       - name: Run checks
         run: ./scripts/ci.sh
+
+  # The project is developed on macOS and Windows, and until 2026-12-11 CI
+  # ran only on Linux (plan, Faz 15 step 4). These run scripts/test.sh —
+  # format, vet, tests — and not the rest of ci.sh: cross-compiling and the
+  # secret scan give the same answer on any host. Git Bash runs the script on
+  # Windows. fail-fast is off so one system's failure does not hide the other.
+  other-systems:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-26, windows-2025]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: go.mod
+          check-latest: true
+
+      - name: Run tests
+        shell: bash
+        run: ./scripts/test.sh

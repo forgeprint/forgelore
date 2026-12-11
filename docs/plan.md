@@ -523,7 +523,8 @@ Adımlar:
 2. `[CLAUDE]` MCP registry için `server.json`. `[SEN]` yayımlamak.
 3. `[SEN]` Claude Code resmî plugin pazarına başvuru.
 4. `[CLAUDE]` CI testleri Windows ve macOS'ta da koşsun; proje iki sistemde
-   geliştiriliyor, CI yalnız Ubuntu'da.
+   geliştiriliyor, CI yalnız Ubuntu'da. **Yazıldı (2026-12-11):** `other-systems` işi,
+   `macos-26` ve `windows-2025`'te `scripts/test.sh`.
 5. `[CLAUDE]` README: ajanın yerleşik hafızasıyla (auto memory, Copilot
    Memory, Codex memories) birlikte nasıl yaşadığı.
 

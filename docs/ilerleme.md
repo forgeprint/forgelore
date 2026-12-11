@@ -5081,3 +5081,38 @@ sormadan hepsini bitirebilirsin." Sıra benim önerim; her biri önce test.
    ıska). Fayda sinyali yok, bu yüzden söz uygulanmadı.
 
 Her biri `./scripts/test.sh` yeşilken commit'lendi.
+
+## 2026-12-11 — Faz 17 adım 2–3 ve Faz 15 adım 4
+
+**Faz 17, belge yarısı (adım 1).** Bir alt-ajan Claude Code belgesini okudu
+(code.claude.com/docs/en/hooks, tools-reference, env-vars; 2026-12-11).
+Belgede yazanlar:
+- `PostToolUse`/Bash `tool_response` `stdout`, `stderr`, `interrupted`,
+  `isImage`; hook'a kesilmiş mi geldiği yazmıyor.
+- `PostToolUseFailure`'da `tool_response` yok; `error`, `is_interrupt`,
+  `tool_use_id`, `duration_ms`. `error` "`... [N characters truncated]
+  ...` işaretiyle ortadan kırpılır".
+- `BASH_MAX_OUTPUT_LENGTH` varsayılan 30000, en çok 150000; üstü dosyaya,
+  2.000 karakter önizleme. Başarısız komut yaklaşık 10.000'e baş-son
+  kırpılır, dosya yok. Yeni ayar `bashOutputMaxChars` (2.1.261+).
+- `updatedToolOutput` `PostToolUse`'da yerleşik araçlarda var, Bash biçimi
+  yukarıdaki dört alan; yanlış biçimde ne olduğu ve `PostToolUseFailure`'da
+  çalışıp çalışmadığı yazmıyor.
+- Hook stdin sınırı yazmıyor; varsayılan süre 600 s, SessionEnd 1,5 s;
+  hook çıktısı 10.000 karakterle sınırlı.
+Bunu ben satır satır okumadım; alt-ajanın alıntılarına dayanıyor.
+
+**Faz 17 adım 2–3, ADR-0032.** Yeni defter olayı `output`: araç,
+karakter, bayt, ajanın kestiği karakter (işaretten okunur, karaktere
+eklenir), başarısız mı. Metin yazılmaz (testi: işaret dizesi defterde yok).
+`measure.output_sizes` varsayılan kapalı; yalnız Bash, var olan hook'lar
+üzerinden. `report` başarılı/başarısız ayrı dört bant (4.000, 10.000,
+30.000). Sorular benim önerimle cevaplandı: kapalı, yalnız Bash. Bu depoda
+takım config'inde açıldı. **Ama kurulu ikili v0.2.0**: hook'lar onu koşuyor,
+yani `main`'den bir derleme kurulana kadar bu depoda da veri birikmez.
+Kalan: 100.000 karakterlik gerçek yakalama `[SEN]`.
+
+**Faz 15 adım 4.** `ci.yml`'e `other-systems`: `macos-26` ve
+`windows-2025`'te (`actions/runner-images` README'sinden, 2026-12-11)
+`scripts/test.sh`, Windows'ta Git Bash. Push'tan sonraki koşu bu bölümün
+altında.

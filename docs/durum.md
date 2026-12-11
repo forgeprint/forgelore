@@ -41,9 +41,9 @@ gerekçe `ilerleme.md`'nin aynı tarihli bölümünde):
 | 12 | Doğrulanmış dört ajanın kayması | **bitti**, Gemini hariç (kullanıcı kararı) |
 | 13 | Codex CLI'ı doğrula | **bitti**: 0.174.0, ipucu modele ulaşıyor (`--probe`) |
 | 14 | Kapsam: sıkıştırma özeti, Gemini dökümü, MCP istemcileri, yeni ajanlar | **sıkıştırma özeti kodlandı**, gerçek `/compact` bekliyor; **MCP sondası yazıldı**; Codex bağlandı, Copilot ve Cursor bekliyor |
-| 15 | Dağıtım: Homebrew, winget, MCP registry, plugin pazarı, çok sistemli CI | kullanıcı seçer |
+| 15 | Dağıtım: Homebrew, winget, MCP registry, plugin pazarı, çok sistemli CI | **çok sistemli CI yazıldı** (2026-12-11); kalanı depo kararı ister |
 | 16 | Bayat kayıt, npm parmak izi belirsizliği, ekip denemesi; komut metnini maskeleme ve üç belge/kod tutarsızlığı | **adım 1, 2, 4–7 bitti** (2026-12-11; ADR-0030, 0031); kalan `[SEN]` ekip denemesi |
-| 17 | Gölge ölçüm: araç çıktısının boyutu deftere | ilk adım payload yakalamak |
+| 17 | Gölge ölçüm: araç çıktısının boyutu deftere | **adım 2–3 bitti** (ADR-0032), bu depoda açık; kalan `[SEN]` 100.000 karakterlik yakalama ve 1–2 hafta kullanım |
 | 18 | Büyük Bash çıktısını kısaltma (yalnız Claude Code) | Faz 17 "değer" demeden başlamaz |
 | 19 | Sıkıştırmadan sonra açık hataları geri verme | gerçek `/compact` yakalamasına dayanır |
 
@@ -60,6 +60,10 @@ kaynakları `ilerleme.md`'nin aynı tarihli bölümünde, doğrulanmamış.
   `local/candidates.jsonl` ve oturum durumu maskesiz kalabilir; dosya bir
   sonraki `review` yazımında maskelenir, taşıma yok.
 
+- **Gölge ölçüm veri toplamıyor, kurulu ikili eski.** Bu depoda
+  `measure.output_sizes: true`, ama hook'lar v0.2.0'ı koşuyor. Yeni bir
+  sürüm ya da `main`'den kurulum gerekiyor; Faz 17 adım 4 ondan sonra
+  başlar.
 - `[SEN]` **Taslaklar, sırası ve tehlikesiyle.** `release` olayı etiketin
   commit'indeki `npm.yml`'i koşar, yani bugünkü düzeltme bu iki taslağa
   yetişmez (`ilerleme.md`, 2026-12-06 Faz 11).
