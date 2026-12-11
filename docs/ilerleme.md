@@ -5116,3 +5116,11 @@ Kalan: 100.000 karakterlik gerçek yakalama `[SEN]`.
 `windows-2025`'te (`actions/runner-images` README'sinden, 2026-12-11)
 `scripts/test.sh`, Windows'ta Git Bash. Push'tan sonraki koşu bu bölümün
 altında.
+
+**CI, iki koşu.** İlki (48871209319): Linux ve macOS yeşil, Windows'ta beş
+test kırmızı, hiçbiri ürün hatası değil: iki test temizlenmiş yolu `/`'lı
+bir sabitle karşılaştırıyordu (`StatePath`, sözleşme testi), biri
+Windows'ta olmayan çalıştırma bitine bakıyordu (pre-commit hook), ikisi
+kabuk betiği olan sahte ajanı çalıştırıyordu (damıtma). Yollar temizlenmiş
+halleriyle karşılaştırılıyor, bit kontrolü ve sahte ajan testleri
+Windows'ta atlanıyor. İkinci koşu (48872544439): dört iş de yeşil.

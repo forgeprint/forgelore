@@ -4,7 +4,7 @@ Bu dosya **her adımın sonunda üzerine yazılır**: işler şu an nerede, sır
 var. Biten işin anlatısı burada durmaz; o `ilerleme.md`'de (kronolojik, yalnız
 eklenir) ve ilgili `adr/` kaydındadır. Bir madde kapandığında buradan silinir.
 
-Son güncelleme: **2026-12-11**, yalnız Plan, Açık işler ve Sırada ne var.
+Son güncelleme: **2026-12-11**, Plan, Açık işler, Sırada ne var ve kayıt sayısı.
 Tablo 2026-12-06'da kaynağından ölçüldü (kaynak parantez içinde) ve o günden
 beri yeniden koşulmadı. Bir satırı güncellerken kaynağı yeniden koş, ezberden
 yazma.
@@ -41,7 +41,7 @@ gerekçe `ilerleme.md`'nin aynı tarihli bölümünde):
 | 12 | Doğrulanmış dört ajanın kayması | **bitti**, Gemini hariç (kullanıcı kararı) |
 | 13 | Codex CLI'ı doğrula | **bitti**: 0.174.0, ipucu modele ulaşıyor (`--probe`) |
 | 14 | Kapsam: sıkıştırma özeti, Gemini dökümü, MCP istemcileri, yeni ajanlar | **sıkıştırma özeti kodlandı**, gerçek `/compact` bekliyor; **MCP sondası yazıldı**; Codex bağlandı, Copilot ve Cursor bekliyor |
-| 15 | Dağıtım: Homebrew, winget, MCP registry, plugin pazarı, çok sistemli CI | **çok sistemli CI yazıldı** (2026-12-11); kalanı depo kararı ister |
+| 15 | Dağıtım: Homebrew, winget, MCP registry, plugin pazarı, çok sistemli CI | **CI Linux, macOS ve Windows'ta yeşil** (2026-12-11); kalanı depo kararı ister |
 | 16 | Bayat kayıt, npm parmak izi belirsizliği, ekip denemesi; komut metnini maskeleme ve üç belge/kod tutarsızlığı | **adım 1, 2, 4–7 bitti** (2026-12-11; ADR-0030, 0031); kalan `[SEN]` ekip denemesi |
 | 17 | Gölge ölçüm: araç çıktısının boyutu deftere | **adım 2–3 bitti** (ADR-0032), bu depoda açık; kalan `[SEN]` 100.000 karakterlik yakalama ve 1–2 hafta kullanım |
 | 18 | Büyük Bash çıktısını kısaltma (yalnız Claude Code) | Faz 17 "değer" demeden başlamaz |
