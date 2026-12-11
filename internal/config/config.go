@@ -106,6 +106,12 @@ var known = []spec{
 		doc:  "ceiling on the work-memory half of the session-start index",
 	},
 	{
+		key:  "measure.output_sizes",
+		kind: record.KindBool,
+		def:  record.Value{Kind: record.KindBool, Bool: false},
+		doc:  "write the size of each command's output to the ledger, never the output; off by default",
+	},
+	{
 		key:  "inject.error_budget_tokens",
 		kind: record.KindInt,
 		def:  record.Value{Kind: record.KindInt, Int: 200},

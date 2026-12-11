@@ -55,7 +55,45 @@ type Report struct {
 	// records nothing here, because nobody is waiting on it.
 	Hook *Latency
 
+	// Outputs is the shadow measurement of command output size (ADR-0032).
+	// Nil when no output line was written, which is the default.
+	Outputs *OutputSizes
+
 	Unreadable int
+}
+
+// OutputBounds are the upper edges, in characters, of the size bands an
+// output falls into; the last band is everything above. 30,000 is where
+// Claude Code stops inlining a successful command's output and 10,000 where
+// it cuts a failed one, so the bands say what such a change could reach
+// below the agent's own limits.
+var OutputBounds = [...]int{4000, 10000, 30000}
+
+// OutputBand counts the commands in one size band and the characters they
+// produced.
+type OutputBand struct {
+	Calls int
+	Chars int
+}
+
+// OutputSizes splits output by whether the agent reported the command as
+// failed, because the two reach the model through different paths and limits.
+type OutputSizes struct {
+	Succeeded [len(OutputBounds) + 1]OutputBand
+	Failed    [len(OutputBounds) + 1]OutputBand
+
+	// TruncatedChars is what the agent cut before the hook saw it, counted
+	// inside the bands too.
+	TruncatedChars int
+}
+
+func outputBand(chars int) int {
+	for i, edge := range OutputBounds {
+		if chars < edge {
+			return i
+		}
+	}
+	return len(OutputBounds)
 }
 
 // Latency is what a hook cost the user in wall time.
@@ -110,6 +148,18 @@ func Build(l *Ledger, since, until time.Time) *Report {
 		case EventDistill:
 			r.Distillations++
 			r.DistilledTokens += e.EstTokens
+		case EventOutput:
+			if r.Outputs == nil {
+				r.Outputs = &OutputSizes{}
+			}
+			bands := &r.Outputs.Succeeded
+			if e.Failed {
+				bands = &r.Outputs.Failed
+			}
+			b := outputBand(e.OutputChars)
+			bands[b].Calls++
+			bands[b].Chars += e.OutputChars
+			r.Outputs.TruncatedChars += e.TruncatedChars
 		}
 	}
 

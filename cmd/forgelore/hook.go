@@ -5,9 +5,12 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"regexp"
 	"sort"
+	"strconv"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/forgeprint/forgelore/internal/agent"
 	"github.com/forgeprint/forgelore/internal/candidate"
@@ -94,6 +97,11 @@ func runHook(e env, adapter, mappingFile, callerEvent, dir string, started *time
 	cfg, _ := loadConfig(e, s, nil)
 
 	deadline := started.Add(time.Duration(cfg.Int("hook.deadline_ms")) * time.Millisecond)
+
+	if (event.Kind == agent.CommandFailed || event.Kind == agent.CommandSucceeded) &&
+		cfg.Bool("measure.ledger") && cfg.Bool("measure.output_sizes") {
+		recordOutputSize(s, cfg, event)
+	}
 
 	var text string
 	switch event.Kind {
@@ -441,6 +449,34 @@ func onCommandSucceeded(s *store.Store, e agent.Event) error {
 		delete(state.Failed, sum)
 	}
 	return agent.SaveState(path, state)
+}
+
+// agentTruncation is the marker Claude Code leaves where it middle-truncated
+// a long string before handing it to a hook (code.claude.com/docs/en/hooks,
+// read 2026-12-11). It is documented for a failure's `error` field.
+var agentTruncation = regexp.MustCompile(`\.\.\. \[(\d+) characters truncated\] \.\.\.`)
+
+// recordOutputSize writes how large a command's output was, never the output
+// (Faz 17, ADR-0032). A failure the agent reported counts as failed; one the
+// mapping inferred from a successful exit does not, since the agent showed it
+// to the model as a success.
+func recordOutputSize(s *store.Store, cfg *config.Config, e agent.Event) {
+	entry := measure.Entry{
+		Time: e.Time, Session: e.Session, Event: measure.EventOutput,
+		Group: measure.Assign(cfg.String("measure.ab.salt"), e.Session,
+			int(cfg.Int("measure.ab.control_percent"))),
+		Tool:        e.Tool,
+		OutputChars: utf8.RuneCountInString(e.Output),
+		OutputBytes: len(e.Output),
+		Failed:      e.Kind == agent.CommandFailed && !e.Inferred,
+	}
+	for _, m := range agentTruncation.FindAllStringSubmatch(e.Output, -1) {
+		if n, err := strconv.Atoi(m[1]); err == nil {
+			entry.TruncatedChars += n
+		}
+	}
+	entry.OutputChars += entry.TruncatedChars
+	_ = measure.AppendEntry(s.Root(), entry)
 }
 
 // storedCommand is a command line as it may be written to disk: redacted.

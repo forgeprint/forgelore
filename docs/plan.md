@@ -611,6 +611,13 @@ Adımlar:
 4. `[SEN]` Bir–iki hafta kendi işinde kullan.
 5. `[CLAUDE]` Sonucu `ilerleme.md`'ye yaz ve Faz 18 için karar iste.
 
+Durum (2026-12-11): adım 2 ve 3 bitti (ADR-0032), bu depoda açık. Adım 1'in
+belge yarısı okundu: başarısız komutta `tool_response` yok, yalnız
+`error`, işaretle ortadan kırpılmış; başarılıda kırpılıp kırpılmadığı ve
+`updatedToolOutput`'un başarısızda çalışıp çalışmadığı belgede yok. Kalan:
+100.000 karakterlik gerçek yakalama `[SEN]` (model oturumu harcar). Sorular
+cevaplandı: varsayılan kapalı, yalnız Bash.
+
 Sorulacaklar:
 - Gölge ölçüm varsayılan açık mı? Bugün başarılı komut deftere satır
   yazmıyor; açılırsa her Bash çağrısı bir satır yazar.

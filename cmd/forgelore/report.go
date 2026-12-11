@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"io"
 	"time"
 
 	"github.com/forgeprint/forgelore/internal/measure"
@@ -57,6 +58,10 @@ func printReport(e env, r *measure.Report, days int) error {
 		fmt.Fprintf(out, "  distillation        %d call(s), about %d token(s) sent to the agent's own CLI\n",
 			r.Distillations, r.DistilledTokens)
 		fmt.Fprintln(out, "                      billed to your agent account, in sessions of its own, so it is not in the cost figures below")
+	}
+
+	if r.Outputs != nil {
+		printOutputSizes(out, r.Outputs)
 	}
 
 	if r.Hook != nil {
@@ -118,4 +123,38 @@ func abs(v float64) float64 {
 		return -v
 	}
 	return v
+}
+
+// printOutputSizes shows the shadow measurement (ADR-0032): what share of the
+// output the agent received fell into each size band. Nothing was changed to
+// produce it; it is what a decision about shortening output rests on.
+func printOutputSizes(out io.Writer, o *measure.OutputSizes) {
+	labels := []string{"under 4,000", "4,000 to 10,000", "10,000 to 30,000", "over 30,000"}
+	total := func(bands []measure.OutputBand) (calls, chars int) {
+		for _, b := range bands {
+			calls += b.Calls
+			chars += b.Chars
+		}
+		return
+	}
+	okCalls, okChars := total(o.Succeeded[:])
+	badCalls, badChars := total(o.Failed[:])
+	share := func(part, whole int) int {
+		if whole == 0 {
+			return 0
+		}
+		return part * 100 / whole
+	}
+
+	fmt.Fprintf(out, "\n  command output      %d succeeded, %d failed; measured only, nothing was changed\n", okCalls, badCalls)
+	fmt.Fprintf(out, "  %-18s  %-26s  %s\n", "characters", "succeeded", "failed")
+	for i, label := range labels {
+		ok, bad := o.Succeeded[i], o.Failed[i]
+		fmt.Fprintf(out, "  %-18s  %-26s  %s\n", label,
+			fmt.Sprintf("%d, %d%% of characters", ok.Calls, share(ok.Chars, okChars)),
+			fmt.Sprintf("%d, %d%% of characters", bad.Calls, share(bad.Chars, badChars)))
+	}
+	if o.TruncatedChars > 0 {
+		fmt.Fprintf(out, "  %d character(s) of failed output were cut by the agent before the hook saw them\n", o.TruncatedChars)
+	}
 }

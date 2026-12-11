@@ -55,6 +55,12 @@ const (
 	// the one spend that is not answering a failure, and a report that
 	// mixed them could not say which half paid for itself.
 	EventPrompt = "prompt"
+	// EventOutput: how large one command's output was, in characters and
+	// bytes, and whether it failed (Faz 17, ADR-0032). The output itself is
+	// never written. Off unless `measure.output_sizes` is set, and it
+	// spends nothing: it is how a decision about shortening output gets
+	// made from data rather than from somebody else's benchmark.
+	EventOutput = "output"
 )
 
 // The two arms of the trial.
@@ -78,6 +84,17 @@ type Entry struct {
 	// rounded up by ElapsedMS. Zero for a line written by the CLI, where
 	// nobody is waiting.
 	HookMS int `json:"hook_ms,omitempty"`
+
+	// Tool, OutputChars, OutputBytes, TruncatedChars and Failed are set on
+	// an EventOutput line only. TruncatedChars is what the agent had already
+	// cut before the hook saw it, read from the agent's own marker; it is
+	// included in OutputChars, and not in OutputBytes, which counts only
+	// what arrived.
+	Tool           string `json:"tool,omitempty"`
+	OutputChars    int    `json:"output_chars,omitempty"`
+	OutputBytes    int    `json:"output_bytes,omitempty"`
+	TruncatedChars int    `json:"truncated_chars,omitempty"`
+	Failed         bool   `json:"failed,omitempty"`
 
 	// Discovery and Calls describe a finished session, and are set only on
 	// an EventSession line. Older ledgers have neither, which reads as a

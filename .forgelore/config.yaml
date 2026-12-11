@@ -8,3 +8,9 @@
 # arms mean the same thing if it is.
 measure.ab.control_percent: 0
 measure.ab.salt: "trial-1"
+
+# Faz 17's shadow measurement (ADR-0032): the size of each Bash output goes to
+# the ledger, never the output. On here because this project is the one
+# deciding whether shortening output is worth anything; off by default
+# everywhere else. `forgelore report` shows the bands.
+measure.output_sizes: true
