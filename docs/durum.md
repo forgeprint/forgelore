@@ -11,7 +11,7 @@ yazma.
 
 | | |
 |---|---|
-| Son sürüm | **v0.2.0**: npm `latest` 0.2.0 (5 Aralık, `npm view forgelore dist-tags`). GitHub release'i **taslak**; "Latest" hâlâ v0.1.10 (6 Aralık, `gh release list`) |
+| Son sürüm | **v0.3.0 taslak** (12 Aralık, yayımlanmadı); önceki: **v0.2.0**: npm `latest` 0.2.0 (5 Aralık, `npm view forgelore dist-tags`). GitHub release'i **taslak**; "Latest" hâlâ v0.1.10 (6 Aralık, `gh release list`) |
 | Kurulu ikili | `forgelore v0.2.0 darwin/arm64 go1.26.9` (`forgelore --version`) |
 | Kayıt şeması | 1 (`docs/record-format.md`) |
 | Eşleme formatı | 2: `claude-code` ve `codex-cli`; diğer üçü 1 (`internal/agent/mappings/*.json`) |
@@ -52,23 +52,20 @@ kaynakları `ilerleme.md`'nin aynı tarihli bölümünde, doğrulanmamış.
 
 ## Açık işler
 
-- **`main`'de olup sürümde olmayanlar çoğaldı.** v0.2.0'dan beri:
-  PostCompact, Codex discover düzeltmesi, maskeleme, hata bütçesi, hook
-  hata log'u, ADR-0030 (npm gerekçesi), ADR-0031 (eksik dosyalı kayıtlar),
-  `npm.yml`'in eski hat koruması. Hepsi bir sürüm bekliyor; `npm.yml`
-  koruması gerçek bir yayımda sınanmadı. Mevcut kurulumlarda eski
-  `local/candidates.jsonl` ve oturum durumu maskesiz kalabilir; dosya bir
-  sonraki `review` yazımında maskelenir, taşıma yok.
-
-- **Gölge ölçüm veri toplamıyor, kurulu ikili eski.** Bu depoda
-  `measure.output_sizes: true`, ama hook'lar v0.2.0'ı koşuyor. Yeni bir
-  sürüm ya da `main`'den kurulum gerekiyor; Faz 17 adım 4 ondan sonra
-  başlar.
-- `[SEN]` **Taslaklar, sırası ve tehlikesiyle.** `release` olayı etiketin
-  commit'indeki `npm.yml`'i koşar, yani bugünkü düzeltme bu iki taslağa
-  yetişmez (`ilerleme.md`, 2026-12-06 Faz 11).
-  - **v0.2.0'ı yayımla**, "Set as the latest release" işaretli. `npm.yml`
-    ilk pakette `E403` ile kırmızı biter; npm'de hiçbir şey değişmez.
+- **v0.2.0'dan beri biriken her şey v0.3.0'da** (taslak, yayımlanmadı).
+  Mevcut kurulumlarda eski `local/candidates.jsonl` ve oturum durumu
+  maskesiz kalabilir; bir sonraki `review` yazımında maskelenir, taşıma
+  yok.
+- `[SEN]` **v0.3.0 taslağını yayımla**, "Set as the latest release"
+  işaretli. Yapıtlar doğrulandı, notlar ekli (`ilerleme.md`, 2026-12-12).
+  `npm.yml` paketleri `latest` ile yayımlar. Sonra `npm view forgelore
+  dist-tags` 0.3.0 demeli ve bu makinede kurulu ikili yenilenmeli (gölge
+  ölçüm ancak o zaman veri toplar).
+- `[SEN]` **Eski taslaklar.** `release` olayı etiketin commit'indeki
+  `npm.yml`'i koşar, yani yeni korumalar bu iki taslağa yetişmez.
+  - **v0.2.0'ı "latest" yapmadan yayımla ya da sil.** v0.3.0'dan sonra
+    latest yapılırsa GitHub'ın "Latest"i geriye gider. `npm.yml` ilk
+    pakette `E403` ile kırmızı biter; npm'de hiçbir şey değişmez.
   - **v0.1.11'i normal sürüm olarak yayımlama.** 0.1.11 npm'de yok; eski
     iş akışı onu yayımlar ve npm `latest`'i 0.2.0'dan 0.1.11'e geri gider.
     Taslağı sil, ya da yayımlanacaksa "pre-release" işaretle (`npm.yml`
@@ -81,9 +78,8 @@ kaynakları `ilerleme.md`'nin aynı tarihli bölümünde, doğrulanmamış.
 - `[SEN]` **MCP sondası, kalan iki ajan.** `./scripts/probe-mcp.sh
   copilot-cli` ve `cursor`; her biri bir model oturumu harcar. Codex
   0.174.0 bağlandı (discover düzeltmesinden sonra), `session` geçmiyor.
-- **Codex'in MCP'si bir sürüm bekliyor.** Düzeltme (`0c163c4`) yalnız
-  `main`'de; v0.2.0'la Codex sunucuyu sessizce bırakır. PostCompact da
-  yalnız `main`'de. Taslak release kararıyla birlikte düşünülmeli.
+- **Codex'in MCP'si v0.3.0'ın yayımını bekliyor.** v0.2.0'la Codex
+  sunucuyu sessizce bırakır.
 - **Codex'in katmanı.** Hook, MCP ve CLI üçü de doğrulandı; tablo hâlâ B
   diyor. A'ya çıkması karar bekliyor.
 - `[SEN]` **Qwen Code yakalaması.** `npm install -g @qwen-code/qwen-code`,

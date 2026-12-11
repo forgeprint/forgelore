@@ -5124,3 +5124,21 @@ Windows'ta olmayan çalıştırma bitine bakıyordu (pre-commit hook), ikisi
 kabuk betiği olan sahte ajanı çalıştırıyordu (damıtma). Yollar temizlenmiş
 halleriyle karşılaştırılıyor, bit kontrolü ve sahte ajan testleri
 Windows'ta atlanıyor. İkinci koşu (48872544439): dört iş de yeşil.
+
+## 2026-12-12 — v0.3.0 taslağı
+
+Kullanıcı: "v0.3.0 etiketini atıp taslak release'i hazırla … yayınla."
+
+- Eklenti `0.1.0` → `0.2.0` (`hooks.json`'a PostCompact girdi; 0.2.0
+  sürümünde de artırılmamıştı). `./scripts/ci.sh` yerelde yeşil.
+- `v0.3.0` etiketi (`f644c14`) push edildi; `release.yml` koşusu
+  48874515725 yeşil, taslak yedi yapıtla çıktı.
+- Doğrulama: altı ikilinin `SHA256SUMS`'ı tutuyor; `forgelore_darwin_arm64
+  --version` → `forgelore v0.3.0 darwin/arm64 go1.26.12`; `gh attestation
+  verify` çıkış 0 (çıktı yazmadı).
+- Sürüm notları elle yazıldı ve taslağa eklendi.
+- **Yayımlama yapılmadı:** `gh release edit --draft=false --latest`
+  Claude Code'un otomatik izin denetimince reddedildi. Proje kuralında da
+  bu `[SEN]`. Yayımlanınca `npm.yml` etiketin commit'indeki yeni sürümüyle
+  koşar; npm `latest` 0.2.0, 0.3.0 daha yeni, yani `latest` etiketiyle
+  yayımlanır.
