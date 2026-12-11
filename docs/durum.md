@@ -4,8 +4,9 @@ Bu dosya **her adımın sonunda üzerine yazılır**: işler şu an nerede, sır
 var. Biten işin anlatısı burada durmaz; o `ilerleme.md`'de (kronolojik, yalnız
 eklenir) ve ilgili `adr/` kaydındadır. Bir madde kapandığında buradan silinir.
 
-Son güncelleme: **2026-12-06**. Aşağıdaki her satır kaynağından ölçüldü;
-kaynak parantez içinde. Bir satırı güncellerken kaynağı yeniden koş, ezberden
+Son güncelleme: **2026-12-11**, yalnız Plan, Açık işler ve Sırada ne var.
+Tablo 2026-12-06'da kaynağından ölçüldü (kaynak parantez içinde) ve o günden
+beri yeniden koşulmadı. Bir satırı güncellerken kaynağı yeniden koş, ezberden
 yazma.
 
 | | |
@@ -41,9 +42,20 @@ gerekçe `ilerleme.md`'nin aynı tarihli bölümünde):
 | 13 | Codex CLI'ı doğrula | **bitti**: 0.174.0, ipucu modele ulaşıyor (`--probe`) |
 | 14 | Kapsam: sıkıştırma özeti, Gemini dökümü, MCP istemcileri, yeni ajanlar | **sıkıştırma özeti kodlandı**, gerçek `/compact` bekliyor; **MCP sondası yazıldı**; Codex bağlandı, Copilot ve Cursor bekliyor |
 | 15 | Dağıtım: Homebrew, winget, MCP registry, plugin pazarı, çok sistemli CI | kullanıcı seçer |
-| 16 | Bayat kayıt, npm parmak izi belirsizliği, ekip denemesi | her biri ADR ister |
+| 16 | Bayat kayıt, npm parmak izi belirsizliği, ekip denemesi; komut metnini maskeleme ve üç belge/kod tutarsızlığı (adım 4–7, 2026-12-11) | her biri ADR ister; adım 4 bir güvenlik düzeltmesi |
+| 17 | Gölge ölçüm: araç çıktısının boyutu deftere | ilk adım payload yakalamak |
+| 18 | Büyük Bash çıktısını kısaltma (yalnız Claude Code) | Faz 17 "değer" demeden başlamaz |
+| 19 | Sıkıştırmadan sonra açık hataları geri verme | gerçek `/compact` yakalamasına dayanır |
+
+Faz 17–19 2026-12-11'de context-mode incelemesinden eklendi; rakamlar ve
+kaynakları `ilerleme.md`'nin aynı tarihli bölümünde, doğrulanmamış.
 
 ## Açık işler
+
+- **Komut metni yerelde maskesiz yazılıyor** (Faz 16 adım 4). `hook.go`
+  başarısız komutu oturum durumuna ve aday kuyruğuna `redact`'siz yazıyor;
+  kayıt yolu maskeli. SECURITY.md kapsamında. Plan metni herkese açık
+  depoda bunu açıklıyor; push'tan önce düzeltilip düzeltilmeyeceği karar.
 
 - `[SEN]` **Taslaklar, sırası ve tehlikesiyle.** `release` olayı etiketin
   commit'indeki `npm.yml`'i koşar, yani bugünkü düzeltme bu iki taslağa
@@ -84,5 +96,6 @@ gerekçe `ilerleme.md`'nin aynı tarihli bölümünde):
 Faz 11 (kod), 12 (Gemini hariç) ve 13 bitti; Faz 14'ün sıkıştırma özeti
 kodlandı, gerçek `/compact` `[SEN]`. MCP sondası yazıldı, Codex'le
 geçti; Copilot ve Cursor `[SEN]`. Qwen Code'un
-yakalama profili hazır, yakalama `[SEN]`; sonra eşleme. Ardından 15 ya da 16; kullanıcı seçer. `[SEN]` taslak
-release'ler hâlâ bekliyor.
+yakalama profili hazır, yakalama `[SEN]`; sonra eşleme. Ardından 15, 16
+ya da 17; kullanıcı seçer. Öneri: önce Faz 16 adım 4 (maskeleme), sonra
+Faz 17. `[SEN]` taslak release'ler hâlâ bekliyor.

@@ -4920,3 +4920,53 @@ yazılınca devreye girer). Sahte bir `qwen` ile yakalama (5 payload,
 korpusa değil scratchpad'e) ve `--probe` denendi.
 
 Açık: `[SEN]` kur, giriş yap, yakala. Sonra eşleme gerçek payload'lardan.
+
+## 2026-12-11 — context-mode'dan fikirler: Faz 17–19 plana girdi
+
+Kullanıcı bir taslak getirdi (context-mode incelemesi, kendi oturumunda
+yazılmış). Kod yok; yalnız `plan.md`.
+
+Taslağın araştırması, kaynağıyla: `mksglu/context-mode`, main `3fd9683e`;
+`bench/RESULTS.md`, `docs/architecture/adr/0008`, `0009`, `0027`. Rakamlar
+bir alt-ajanın özetinden; **satır satır doğrulanmadı**:
+- "%99 tasarruf" model çalıştırmayan betikli bir ölçümden; ajanın sonradan
+  yaptığı ek çağrıları saymıyor.
+- Canlı A/B: iki büyük görevde token %29 ve %74 arttı; Opus'ta eklentili
+  oturum %15,5 pahalı, 20 çiftin 7'sinde ucuz.
+- Kısaltılan tam dosya okumalarının %44'ünü ajan baştan okudu; Bash'te
+  %0,03.
+- Dokuz araç şeması her oturuma 1.200–2.000 token sabit yük.
+- Depo bir kullanıcıda 22 günde 1,2 GB (issue #1424); saklanan çıktıda sır
+  maskeleme yok (issue #1469).
+- Claude Code: Bash çıktısı 30.000 karakteri geçince dosyalanıyor, modele
+  2.000 karakter önizleme (`BASH_MAX_OUTPUT_LENGTH`); hook
+  `hookSpecificOutput.updatedToolOutput` ile yerleşik aracın çıktısını
+  değiştirebiliyor, belge yalnız Bash biçimini veriyor
+  (code.claude.com/docs/en/hooks, tools-reference, env-vars; taslakta
+  2026-12-11). Bunları da ben okumadım; Faz 17/18'in ilk adımları okur.
+
+Kararlar (kullanıcı):
+- Faz 17 (gölge ölçüm), 18 (Bash çıktısını kısaltma, 17 "değer" demeden
+  başlamaz), 19 (sıkıştırmadan sonra açık hatalar) taslaktaki gibi.
+- Rakamlar burada; `plan.md`'de yalnız tek paragraf dayanak.
+- Taslağın yan bulguları Faz 16'ya adım 4–7 olarak.
+
+Yan bulguları kendim kontrol ettim:
+- `cmd/forgelore/hook.go`'da `redact` yok; `state.Failed[ev.Sum] =
+  e.Command` (263) ve `candidate.Append` (416) komutu olduğu gibi yazıyor.
+  Kayda giden yol maskeli (`internal/store/store.go:97`, `Put` başlık ve
+  gövdeyi `redact.Text`'ten geçiriyor). Sızıntı yerel: oturum durumu ve
+  aday kuyruğu. SECURITY.md (63) "diske maskesiz sır yazan her şey"i
+  kapsamda sayıyor. Depo herkese açık; plana yazmak bunu açıklamak demek,
+  push kararı kullanıcıya bırakıldı.
+- Hata enjeksiyonu (`hook.go` ~275–283) eşleşen her kayda bir satır ekliyor,
+  bütçe yok.
+- ADR-0018 (19) örnek anahtar `hook.timeout_ms`; kod `hook.deadline_ms`
+  (`internal/config/config.go:109`).
+- ADR-0007 (20) "errors are written to a local log"; kodun nereye yazdığına
+  bakmadım.
+
+Ayrıca: Faz 14 adım 1 hâlâ "PreCompact" diyordu; PostCompact ve bugünkü
+durumla düzeltildi.
+
+Açık: Faz 16 adım 4 (redact) önce mi, Faz 17 mi; kullanıcı seçer.

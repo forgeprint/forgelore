@@ -494,8 +494,9 @@ Kabul kriterleri: Gerçek bir Codex oturumunda bilinen bir hata ipucu alıyor;
 **Amaç:** Hook'u olan ama bugün yarım ya da hiç desteklenmeyen yerler.
 
 Adımlar (birbirinden bağımsız):
-1. Faz 10.1 (PreCompact): olay artık Claude Code, Codex CLI ve Copilot CLI'da
-   belgeli. Faz 10.1'in adımları aynen geçerli.
+1. Faz 10.1: PostCompact'a çevrildi (ADR-0029) ve Claude Code için
+   kodlandı; gerçek bir `/compact` `[SEN]`. Codex CLI ve Copilot CLI'daki
+   sıkıştırma olayları ayrıca doğrulanır.
 2. Gemini döküm ayrıştırıcısı: Faz 12'nin yakalaması modele ulaşırsa.
 3. MCP istemci doğrulaması: Copilot CLI, Gemini CLI ve Cursor
    `compatibility.md`'de "never connected". Bağlanıp `search` çalışırsa B
@@ -546,6 +547,17 @@ Adımlar:
    aynı parmak izini alıyor (kayıt `01M4Q81J…`). ADR-0025 değişir.
 3. `[SEN]` İkinci kişiyle ekip denemesi; Faz 6 adım 6 hiç sınanmadı. Kullanım
    kablolaması gün sıfırda (`team-trial.md`).
+4. `[CLAUDE]` Komut metni maskelenmeden diske yazılıyor: `hook.go` başarısız
+   komutu oturum durumuna (`state.Failed`) ve aday kuyruğuna
+   (`candidate.Append`) `redact.Text`'ten geçirmeden yazıyor. Kayda giden
+   yol (`store.Put`) maskeliyor; sızıntı yerel. SECURITY.md bunu kapsamda
+   sayıyor. Önce test (komut satırında sır), sonra düzeltme.
+5. `[CLAUDE]` Hata yolundaki enjeksiyonun token bütçesi yok: eşleşen her
+   kayıt bir satır ekliyor. Bütçeye bağlansın mı, karar.
+6. `[CLAUDE]` ADR-0018 örnek anahtar olarak `hook.timeout_ms` diyor, kod
+   `hook.deadline_ms`. Belge koda uydurulur.
+7. `[CLAUDE]` ADR-0007 hataların "yerel bir log"a yazıldığını söylüyor; kodun
+   nereye yazdığı doğrulanacak, belge ya da kod düzeltilir.
 
 Tartışmaya açık, önerilmiyor — her biri kilitli bir kararla çatışır:
 - isteğe bağlı anlamsal arama (K3: yeni bağımlılık),
@@ -553,7 +565,132 @@ Tartışmaya açık, önerilmiyor — her biri kilitli bir kararla çatışır:
 - kayıtlardan SKILL.md önerisi (K8: model çağrısı; damıtmanın genişlemesi).
 
 Kabul kriterleri: Adım 1 ve 2 için ADR yazılı ve testli; adım 3'ün raporu
-`ilerleme.md`'de.
+`ilerleme.md`'de; adım 4'ün testi sırrın diske maskeli düştüğünü gösteriyor.
+
+---
+
+**Faz 17–19'un dayanağı.** 2026-12-11'de context-mode (`mksglu/context-mode`,
+Elastic License 2.0) incelendi: araç çıktısını kısaltıp yerelde tutan bir
+eklenti. Kendi canlı A/B ölçümü kazancın kesin olmadığını, ajanın kısaltılan
+çıktıyı sık sık yeniden okuduğunu söylüyor; rakamlar ve kaynakları
+`ilerleme.md`'nin aynı tarihli bölümünde, doğrulanmamış olarak. Bu yüzden
+kısaltma bir kazanç değil, ölçülecek bir bahis: önce ölçüm, ölçüm "değmez"
+derse orada biter. Oradan kod, eşik ya da metin alınmaz; yalnız fikir.
+
+Önerilmeyenler ve nedeni: Read çıktısını kısaltmak (yeniden okuma yüksek,
+çıktı biçimi belgesiz), WebFetch'i dizine almak (K13), ajanın betiğini
+sandbox'ta koşturmak (kapsam dışı), prompt'a göre geçmişten getirmek
+(ADR-0028), aramaya trigram ya da yazım düzeltmesi (16 kayıtta ölçülecek fark
+yok).
+
+### Faz 17 — Gölge ölçüm: araç çıktısı ne kadar yer tutuyor
+
+**Amaç:** Hiçbir davranışı değiştirmeden kısaltmanın kazandırabileceği üst
+sınırı görmek. Çıktının kendisi saklanmaz, yalnızca boyutu.
+
+Adımlar:
+1. `[CLAUDE]` Resmî belgeden doğrula ve gerçek payload yakala: `PostToolUse`
+   girdisindeki `tool_response` hook'a kesilmiş mi geliyor, tam mı? 100.000
+   karakter basan bir komutla dene; sonucu `testdata/agents/` altına koy.
+   Claude Code büyük Bash çıktısını zaten dosyalıyor
+   (`BASH_MAX_OUTPUT_LENGTH`); sınır ve davranış belgeden yeniden okunur.
+2. `[CLAUDE]` Deftere yeni bir olay: araç adı, karakter sayısı, bayt sayısı,
+   `hook_ms`. Çıktı metni yazılmaz. ADR: yeni defter olayı (K12 ile uyumlu).
+3. `[CLAUDE]` `forgelore report`'a dağılım: 4.000 altı, 4.000–10.000,
+   10.000–30.000, 30.000 üstü karakter; her dilimin toplam içindeki payı.
+   Başarılı ve başarısız komutlar ayrı sayılır (`PostToolUseFailure` ayrı
+   olay; en uzun çıktılar çoğunlukla orada).
+4. `[SEN]` Bir–iki hafta kendi işinde kullan.
+5. `[CLAUDE]` Sonucu `ilerleme.md`'ye yaz ve Faz 18 için karar iste.
+
+Sorulacaklar:
+- Gölge ölçüm varsayılan açık mı? Bugün başarılı komut deftere satır
+  yazmıyor; açılırsa her Bash çağrısı bir satır yazar.
+- Yalnız Bash mi, yoksa Read / WebFetch / MCP araçları da mı? İkincisi
+  `hooks.json`'daki eşleştiriciyi genişletir (her araç çağrısında bir süreç);
+  bu araçların `tool_response` biçimi belgede yok.
+
+Kabul kriterleri: Rapor dağılımı gösteriyor; defterde çıktı metni yok (testi
+var); hook süresi bütçenin içinde; kontrol kolu dahil hiçbir oturumun gördüğü
+değişmedi.
+
+---
+
+### Faz 18 — Büyük Bash çıktısını yerinde kısaltma (yalnız Claude Code)
+
+**Amaç:** Eşiği geçen Bash çıktısının tamamını yerelde tutup modele kısa bir
+özet ve bir kimlik vermek. Varsayılan kapalı. **Faz 17 "değer" demeden
+başlanmaz.**
+
+Adımlar:
+1. `[CLAUDE]` Belgeden doğrula ve gerçek sürümde dene:
+   `hookSpecificOutput.updatedToolOutput` Bash'te çalışıyor mu, hangi
+   sürümden beri, biçim yanlışsa ne oluyor? Başarısız komutta
+   (`PostToolUseFailure`) çıktı değiştirilebiliyor mu? Değiştirilemiyorsa
+   karar Faz 17'nin "başarılı" dilimine göre verilir.
+2. `[CLAUDE]` ADR'ler (aşağıdaki soruların cevabıyla). Sonra eşleme
+   formatına "çıktıyı değiştir" yanıt yolu (K5: veri olarak, eşleme sürümü 3).
+3. `[CLAUDE]` Önce CLI (K6): `forgelore output show <kimlik>`, satır aralığı
+   ve desenle. Forgelore'un kendi komutlarının çıktısı kısaltılmaz.
+4. `[CLAUDE]` Özet modelsiz ve belirlenimci: `fingerprint.Scan`'in bulduğu
+   tanı satırları, artı baş ve son. Prompt metni kullanılmaz.
+5. `[CLAUDE]` Yazmadan önce `redact.Text`; boyut sınırı ve süre sonu (TTL).
+6. `[CLAUDE]` Hata ya da süre aşımında çıktı olduğu gibi geçer (K7).
+7. `[CLAUDE]` A/B: kontrol kolunda kısaltma yok. Deftere kısaltılan bayt,
+   aynı komutun oturumda yeniden koşulması ve `output show` çağrıları.
+8. `[SEN]` A/B açıkken gerçek kullanım; sonra `forgelore report`.
+
+Sorulacaklar (her biri bir ADR; cevaplanmadan kod yazılmaz):
+- **K9:** Ham çıktı markdown'dan türemiyor, "türetilmiş dizin" değil. Nerede
+  durur, ne sayılır? (`.forgelore/local/` altında oturum önbelleği gibi.)
+- **K13 ve SECURITY.md:** Saklanan kopya maskelenir; modele giden özet de
+  maskelensin mi?
+- **Eşik:** Faz 17'nin verisinden seçilir.
+- **Saklama:** Ne kadar süre, en çok kaç MB?
+- **MCP aracı:** Beşinci araç mı, yalnız CLI mi? Her şema her oturuma sabit
+  token ekler.
+- **README sözü:** "Ajanın yerleşik özelliklerini tekrarlamaz." Bu faz yalnız
+  Claude Code'un dosyalama eşiğinin altını alır; sözle uyumlu mu?
+- **Süre:** `hook.deadline_ms` 500 ve stdin sınırsız okunuyor. Büyük çıktıda
+  bütçe yetmezse çıktı dokunulmadan mı geçsin?
+
+Kabul kriterleri: Ölçüt **oturum başına dolar** (ADR-0019) ve yeniden
+çalıştırma sayısıdır, "kurtarılan bayt" değil; fark anlamlı değilse rapor öyle
+der. Sır içeren çıktı diske maskeli yazılıyor; depo boyut sınırını ve süre
+sonunu aşmıyor; hata halinde çıktı değişmiyor (her birinin testi var).
+Özellik kapalıyken davranış bugünküyle aynı.
+
+---
+
+### Faz 19 — Sıkıştırmadan sonra açık hatalar
+
+**Amaç:** Bağlam sıkıştırıldıktan sonra, bu oturumda başarısız olup henüz
+düzelmemiş komutları ve bilinen ipuçlarını küçük bir blokla geri vermek.
+Bugün `PostCompact`'ta ajana hiçbir şey dönmüyor (ADR-0029). Bağımsız; Faz
+10.1'in gerçek `/compact` yakalamasına dayanır.
+
+Adımlar:
+1. `[CLAUDE]` Belgeden doğrula ve gerçek bir `/compact` ile yakala:
+   sıkıştırmadan sonra bağlama metin ekleyebilen olay `SessionStart`
+   (`source: "compact"`) mı, alan sınırı ne? Oturum kimliği aynı kalıyor mu?
+   Claude Code eşlemesinde `SessionStart` için kaynak ayrımı yok; başlık
+   dizini bugün de yeniden enjekte ediliyor olabilir, bu da ölçülür.
+2. `[CLAUDE]` ADR-0029'un değişikliği: sıkıştırma sonrası enjeksiyon.
+3. `[CLAUDE]` Blok: açık hatalar (son başarısızlığı son başarısından yeni
+   olan komutlar; `state.Failed` aynı komut başarılı olunca siliniyor), her
+   biri tek satır; bilinen kayıt varsa kimliği. Bütçe:
+   `inject.work_budget_tokens`. Çıkarımla bulunan hatalar (ADR-0022) alınmaz.
+4. `[CLAUDE]` Deftere yazılır; kontrol kolunda enjekte edilmez.
+5. `[SEN]` Gerçek bir sıkıştırmada dene.
+
+Sorulacaklar:
+- Claude'un kendi sıkıştırma özeti bu hataları zaten içeriyorsa tekrar olur.
+  Önce birkaç gerçek özete bakılsın mı?
+- Açık hata yoksa hiçbir şey enjekte edilmesin mi? (Öneri: edilmesin.)
+
+Kabul kriterleri: Gerçek bir sıkıştırmadan sonra blok görünüyor ve bütçeyi
+aşmıyor; açık hata yokken hiçbir şey enjekte edilmiyor; olay gelmezse bugünkü
+davranış aynı.
 
 ---
 
@@ -575,6 +712,9 @@ Kabul kriterleri: Adım 1 ve 2 için ADR yazılı ve testli; adım 3'ün raporu
 | 14 | Her yeni ajanı kurup yakalama koşmak |
 | 15 | MCP registry yayımı, plugin pazarı başvurusu |
 | 16 | İkinci kişiyle ekip denemesi |
+| 17 | Gölge ölçümle bir–iki hafta çalışmak |
+| 18 | A/B açıkken gerçek kullanım (Faz 17 "değer" derse) |
+| 19 | Gerçek bir sıkıştırmada denemek |
 
 ---
 
