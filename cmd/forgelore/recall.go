@@ -14,6 +14,7 @@ import (
 // known is the answer to the question.
 type recallMatch struct {
 	Fingerprint string    `json:"fingerprint"`
+	Fallback    string    `json:"fallback,omitempty"`
 	Command     string    `json:"command"`
 	Code        string    `json:"code,omitempty"`
 	Message     string    `json:"message"`
@@ -47,6 +48,7 @@ func cmdRecall(e env, args []string) error {
 	for _, ev := range events {
 		results = append(results, recallMatch{
 			Fingerprint: ev.Sum,
+			Fallback:    ev.Fallback,
 			Command:     ev.Command,
 			Code:        ev.Code,
 			Message:     ev.Message,
@@ -68,7 +70,7 @@ func cmdRecall(e env, args []string) error {
 		if idx, err := openIndex(s); err == nil {
 			defer idx.Close()
 			for i := range results {
-				hits, err := idx.ByFingerprint(results[i].Fingerprint)
+				hits, err := idx.ByFingerprintOr(results[i].Fingerprint, results[i].Fallback)
 				if err != nil {
 					continue
 				}

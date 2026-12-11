@@ -34,6 +34,12 @@ type Event struct {
 	// Sum is the fingerprint: sixteen lowercase hex characters, the form
 	// docs/record-format.md gives for the `fingerprint` field.
 	Sum string
+
+	// Fallback is a less specific fingerprint for the same error, to look
+	// up when Sum matches nothing. It exists for npm, whose code alone was
+	// the whole fingerprint before ADR-0030; every record written then is
+	// keyed on it. Empty for every other error.
+	Fallback string
 }
 
 // Scan extracts the diagnostics from a command's combined output. The events
@@ -53,6 +59,9 @@ func Scan(command, output string) []Event {
 	for _, d := range extract(output) {
 		e := Event{Command: normalised, Code: d.code, Message: d.message}
 		e.Sum = sum(e.Command, e.Code, e.Message)
+		if d.fallback != "" {
+			e.Fallback = sum(e.Command, e.Code, d.fallback)
+		}
 		if seen[e.Sum] {
 			continue
 		}

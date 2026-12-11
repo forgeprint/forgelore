@@ -8,6 +8,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/forgeprint/forgelore/internal/fingerprint"
 )
 
 func hookPayload(event, session, command, output string) string {
@@ -571,5 +573,42 @@ func TestErrorInjectionRespectsItsBudget(t *testing.T) {
 	}
 	if body := strings.TrimPrefix(got, "forgelore has seen this error before:\n"); l.Entries[0].Bytes != len(strings.ReplaceAll(body, "\n", "")) {
 		t.Errorf("the ledger counts %d bytes, the agent got %d", l.Entries[0].Bytes, len(strings.ReplaceAll(body, "\n", "")))
+	}
+}
+
+// TestNpmFallsBackToTheCodeOnly: records written before ADR-0030 are keyed
+// on npm's code alone. They keep matching, but only while nothing keyed on
+// the specific reason does.
+func TestNpmFallsBackToTheCodeOnly(t *testing.T) {
+	const command = "npm publish"
+	publishOver := "npm error code E403\n" +
+		"npm error 403 403 Forbidden - PUT https://registry.npmjs.org/forgelore - You cannot publish over the previously published versions: 0.2.0.\n"
+	events := fingerprint.Scan(command, publishOver)
+	if len(events) != 1 || events[0].Fallback == "" {
+		t.Fatalf("no fallback to test with: %+v", events)
+	}
+
+	dir := newProject(t)
+	mustCLI(t, dir, "", "record", "--type", "fix", "--fingerprint", events[0].Fallback,
+		"--title", "An old record about some 403")
+	got := hookContext(t, dir, hookPayload("PostToolUseFailure", "s1", command, publishOver))
+	if !strings.Contains(got, "An old record about some 403") {
+		t.Errorf("a record keyed on the code alone stopped matching:\n%s", got)
+	}
+
+	mustCLI(t, dir, publishOver, "record", "--type", "fix", "--command", command, "--error-file", "-",
+		"--title", "Bump the version; a published one never changes")
+	got = hookContext(t, dir, hookPayload("PostToolUseFailure", "s2", command, publishOver))
+	if !strings.Contains(got, "Bump the version") || strings.Contains(got, "An old record") {
+		t.Errorf("want only the specific record:\n%s", got)
+	}
+
+	out := mustCLI(t, dir, publishOver, "recall", "--command", command, "--error-file", "-")
+	if !strings.Contains(out, "Bump the version") {
+		t.Errorf("recall does not find the specific record:\n%s", out)
+	}
+	spam := "npm error code E403\nnpm error 403 403 Forbidden - PUT https://registry.npmjs.org/x - Package name triggered spam detection\n"
+	if out := mustCLI(t, dir, spam, "recall", "--command", command, "--error-file", "-"); !strings.Contains(out, "An old record") || strings.Contains(out, "Bump the version") {
+		t.Errorf("recall for another 403 should fall back to the old record only:\n%s", out)
 	}
 }

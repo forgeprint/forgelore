@@ -3,6 +3,7 @@ package fingerprint
 import (
 	"regexp"
 	"strings"
+	"unicode"
 )
 
 // diag is one diagnostic as it was found in the output, before the command is
@@ -10,6 +11,10 @@ import (
 type diag struct {
 	code    string
 	message string
+
+	// fallback is a less specific message for the same error, looked up
+	// when the specific one matches nothing. Empty for almost everything.
+	fallback string
 }
 
 // The matchers below recognise the shapes a diagnostic takes. Everything a
@@ -93,7 +98,15 @@ var (
 	// timestamp in it, which would hash differently on every run — this
 	// matcher is narrow on purpose, and the cost is that an npm failure
 	// with no code line is not recognised at all.
-	toolErrorCode = regexp.MustCompile(`^\s*[a-z][a-z0-9_.-]* (?:error|ERR!) code ([A-Za-z][A-Za-z0-9_]+)\s*$`)
+	toolErrorCode = regexp.MustCompile(`^\s*([a-z][a-z0-9_.-]*) (error|ERR!) code ([A-Za-z][A-Za-z0-9_]+)\s*$`)
+
+	// What the reason after a tool's error code is cleaned of (ADR-0030):
+	// the address it talked to, the package it was about and the version.
+	// None of them says which failure this was, and each changes per run.
+	reasonURL     = regexp.MustCompile(`https?://\S+`)
+	reasonPackage = regexp.MustCompile(`\S+@\S+`)
+	reasonVersion = regexp.MustCompile(`\bv?\d+(?:\.\d+)+(?:[-+][0-9A-Za-z.-]+)?`)
+	reasonStatus  = regexp.MustCompile(`^\d+$`)
 
 	// The shape git, cargo, rustc and clang use. The bracketed code is
 	// rustc's: "error[E0433]: failed to resolve".
@@ -174,7 +187,12 @@ func extract(output string) []diag {
 		}
 
 		if m := toolErrorCode.FindStringSubmatch(line); m != nil {
-			out = append(out, diag{message: "code " + m[1]})
+			code := "code " + m[3]
+			d := diag{message: code}
+			if reason := toolErrorReason(lines[i+1:], m[1]+" "+m[2]+" "); reason != "" {
+				d = diag{message: code + ": " + reason, fallback: code}
+			}
+			out = append(out, d)
 			continue
 		}
 
@@ -227,6 +245,45 @@ func pythonTraceback(lines []string, i int) (next int, d diag, ok bool) {
 
 // normaliseMessage collapses runs of whitespace, so that a message reflowed or
 // re-indented by a wrapping tool still hashes the same.
+// toolErrorReason finds the sentence a tool gives after its error code, in
+// the next few lines carrying the same prefix (ADR-0030). npm spends few
+// codes: E403 is both "you cannot publish over a published version" and
+// "this name triggered spam detection", and the code alone made those one
+// error. npm's request line ends in the reason after the last " - "; other
+// lines lead with a status number or npm's own lowercase tag ("notarget"),
+// which say nothing the code did not.
+func toolErrorReason(next []string, prefix string) string {
+	for n, line := range next {
+		if n == 6 {
+			break
+		}
+		rest, ok := strings.CutPrefix(strings.TrimSpace(line), prefix)
+		if !ok {
+			continue
+		}
+		if i := strings.LastIndex(rest, " - "); i >= 0 {
+			rest = rest[i+3:]
+		}
+		words := strings.Fields(rest)
+		for len(words) > 0 && reasonStatus.MatchString(words[0]) {
+			words = words[1:]
+		}
+		if len(words) > 1 && words[0] == strings.ToLower(words[0]) &&
+			unicode.IsUpper([]rune(words[1])[0]) {
+			words = words[1:]
+		}
+		rest = strings.Join(words, " ")
+		if rest == "" || strings.HasPrefix(rest, "code ") || strings.HasPrefix(rest, "A complete log of this run") {
+			continue
+		}
+		rest = reasonURL.ReplaceAllString(rest, "<url>")
+		rest = reasonPackage.ReplaceAllString(rest, "<package>")
+		rest = reasonVersion.ReplaceAllString(rest, "<version>")
+		return strings.TrimRight(normaliseMessage(rest), ".")
+	}
+	return ""
+}
+
 func normaliseMessage(s string) string {
 	return strings.TrimSpace(spaceRun.ReplaceAllString(s, " "))
 }

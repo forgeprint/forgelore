@@ -544,7 +544,8 @@ Adımlar:
    işaretle; "faydasız kayıtlar zamanla dizinden düşer" sözünün bugünkü
    halini ölç.
 2. `[CLAUDE]` npm hata kodu belirsizliği: aynı kodu taşıyan farklı hatalar
-   aynı parmak izini alıyor (kayıt `01M4Q81J…`). ADR-0025 değişir.
+   aynı parmak izini alıyor (kayıt `01M4Q81J…`). ADR-0025 değişir. **Bitti
+   (2026-12-11):** ADR-0030; gerekçe parmak izine girdi, kod yalnız yedek.
 3. `[SEN]` İkinci kişiyle ekip denemesi; Faz 6 adım 6 hiç sınanmadı. Kullanım
    kablolaması gün sıfırda (`team-trial.md`).
 4. `[CLAUDE]` Komut metni maskelenmeden diske yazılıyor: `hook.go` başarısız

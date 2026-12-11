@@ -370,6 +370,18 @@ func (i *Index) Search(query string, limit int) ([]Hit, error) {
 	return scanHits(rows)
 }
 
+// ByFingerprintOr returns the records for fingerprint or, when there are
+// none, those for fallback (ADR-0030). The fallback is a less specific key for
+// the same error, and records written before the specific one existed are
+// keyed on it; once something is keyed specifically, it wins.
+func (i *Index) ByFingerprintOr(fingerprint, fallback string) ([]Hit, error) {
+	hits, err := i.ByFingerprint(fingerprint)
+	if err != nil || len(hits) > 0 || fallback == "" || fallback == fingerprint {
+		return hits, err
+	}
+	return i.ByFingerprint(fallback)
+}
+
 // ByFingerprint returns the records recorded against an error fingerprint,
 // newest first. Superseded records are left out: they are never injected, and
 // this is the injection path.

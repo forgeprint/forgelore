@@ -249,7 +249,7 @@ func (s *Server) toolRecallError(raw json.RawMessage) (string, any, error) {
 	out := make([]recalled, 0, len(events))
 	known := 0
 	for _, ev := range events {
-		found, err := idx.ByFingerprint(ev.Sum)
+		found, err := idx.ByFingerprintOr(ev.Sum, ev.Fallback)
 		if err != nil {
 			continue
 		}

@@ -252,7 +252,7 @@ func onCommandFailed(s *store.Store, cfg *config.Config, e agent.Event, deadline
 			break
 		}
 
-		hits, err := idx.ByFingerprint(ev.Sum)
+		hits, err := idx.ByFingerprintOr(ev.Sum, ev.Fallback)
 		if err != nil {
 			continue
 		}

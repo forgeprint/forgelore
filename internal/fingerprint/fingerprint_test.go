@@ -195,12 +195,12 @@ func TestCLIErrorsAreRecognised(t *testing.T) {
 			"npm error code E403\n" +
 				"npm error 403 403 Forbidden - PUT https://registry.npmjs.org/x - spam detection\n" +
 				"npm error A complete log of this run can be found in: /x/_logs/2026-10-06T03_23_50_645Z-debug-0.log\n",
-			"code E403",
+			"code E403: spam detection",
 		},
 		{
 			"a one-time password demand",
 			"npm error code EOTP\nnpm error This operation requires a one-time password.\n",
-			"code EOTP",
+			"code EOTP: This operation requires a one-time password",
 		},
 		{
 			"git, which says fatal rather than error",
@@ -377,5 +377,58 @@ func TestDifferentToolsStaySeparate(t *testing.T) {
 	}
 	if python[0].Sum == node[0].Sum {
 		t.Errorf("python and node share the fingerprint %s", python[0].Sum)
+	}
+}
+
+// TestNpmErrorsSeparateByReason: npm spends few codes, so a code alone put
+// "you cannot publish over a published version" and "this name triggered spam
+// detection" under one fingerprint, and the record for one was injected for
+// the other (record 01M4Q81J68GYX4527TPS3DWD8N). The reason npm gives after
+// the code separates them; the code alone stays on as the fallback, which is
+// what every record written before ADR-0030 is keyed on.
+func TestNpmErrorsSeparateByReason(t *testing.T) {
+	publish := func(version string) string {
+		return "npm error code E403\n" +
+			"npm error 403 403 Forbidden - PUT https://registry.npmjs.org/forgelore - You cannot publish over the previously published versions: " + version + ".\n" +
+			"npm error A complete log of this run can be found in: /x/_logs/2026-10-06T03_23_50_645Z-debug-0.log\n"
+	}
+	spam := "npm error code E403\n" +
+		"npm error 403 403 Forbidden - PUT https://registry.npmjs.org/forgelore-windows-x64 - Package name triggered spam detection; if you believe this is in error, please contact support at https://npmjs.com/support\n"
+	notarget := func(spec string) string {
+		return "npm error code ETARGET\n" +
+			"npm error notarget No matching version found for " + spec + ".\n" +
+			"npm error notarget In most cases you or one of your dependencies are requesting\n"
+	}
+
+	one := func(output string) Event {
+		t.Helper()
+		got := Scan("npm publish", output)
+		if len(got) != 1 {
+			t.Fatalf("got %d events, want 1: %+v", len(got), got)
+		}
+		return got[0]
+	}
+
+	a, b, c := one(publish("0.2.0")), one(publish("0.3.1")), one(spam)
+	if a.Sum != b.Sum {
+		t.Errorf("the version in the reason changed the fingerprint:\n  %q\n  %q", a.Message, b.Message)
+	}
+	if a.Sum == c.Sum {
+		t.Errorf("two different 403s share a fingerprint: %q", a.Message)
+	}
+	legacy := sum("npm", "", "code E403")
+	if a.Fallback != legacy || c.Fallback != legacy {
+		t.Errorf("fallback = %q and %q, want the code-only fingerprint %q", a.Fallback, c.Fallback, legacy)
+	}
+	if a.Message != "code E403: You cannot publish over the previously published versions: <version>" {
+		t.Errorf("message = %q", a.Message)
+	}
+
+	if x, y := one(notarget("forgelore@0.2.0")), one(notarget("left-pad@^1.3.0")); x.Sum != y.Sum {
+		t.Errorf("the package named in the reason changed the fingerprint:\n  %q\n  %q", x.Message, y.Message)
+	}
+
+	if got := Scan("go build", "./main.go:5:14: undefined: greet\n"); len(got) != 1 || got[0].Fallback != "" {
+		t.Errorf("an error with nothing to fall back to has a fallback: %+v", got)
 	}
 }

@@ -1,6 +1,6 @@
 # ADR-0025: The extractor learns what a CLI error looks like
 
-- Status: Accepted
+- Status: Accepted, amended by ADR-0030
 - Date: 2026-10-06
 - Phase: post-release
 
