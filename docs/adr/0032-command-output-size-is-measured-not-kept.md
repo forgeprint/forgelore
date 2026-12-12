@@ -54,9 +54,17 @@ whose decision this is.
 - Off by default: a user who did not ask this question does not get a ledger
   line for every shell command.
 - What is measured is what the mapping reads: `stdout` for a success (not
-  `stderr`), `error` for a failure. If Claude Code cuts `tool_response`
-  before the hook, a large success reads small; a real capture of a command
-  printing 100,000 characters is still needed to know (Faz 17 step 1).
+  `stderr`), `error` for a failure.
+- **Amended 2026-12-12, from a capture.** Claude Code 2.1.337 does cut a
+  large success before the hook: a command printing 99,991 characters
+  arrived as the first 30,000 in `tool_response.stdout`, with two fields
+  the documentation does not name — `persistedOutputPath` and
+  `persistedOutputSize` (99,991). The mapping reads the second through a
+  new optional key, `output_size`, so the over-30,000 band is real. The
+  failure of the same command arrived as `error`, about 10,000 characters
+  with `[20012 characters truncated]`: cut to 30,000 first and then in the
+  middle, so a failure over 30,000 still reads as roughly 30,000. The
+  capture is `testdata/agents/claude-code/2.1.337/large-output/`.
 - A failure's size is reconstructed from Claude Code's marker. If that
   marker changes wording, the failure band undercounts silently, and the
   bands for failures should be read with that in mind.

@@ -46,6 +46,9 @@
         "tool_response.stdout",
         "tool_response"
       ],
+      "output_size": [
+        "tool_response.persistedOutputSize"
+      ],
       "skip_when": "tool_response.interrupted",
       "failure": {
         "output_has_diagnostic": true

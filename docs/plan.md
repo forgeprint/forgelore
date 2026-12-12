@@ -615,9 +615,16 @@ Adımlar:
 Durum (2026-12-11): adım 2 ve 3 bitti (ADR-0032), bu depoda açık. Adım 1'in
 belge yarısı okundu: başarısız komutta `tool_response` yok, yalnız
 `error`, işaretle ortadan kırpılmış; başarılıda kırpılıp kırpılmadığı ve
-`updatedToolOutput`'un başarısızda çalışıp çalışmadığı belgede yok. Kalan:
-100.000 karakterlik gerçek yakalama `[SEN]` (model oturumu harcar). Sorular
-cevaplandı: varsayılan kapalı, yalnız Bash.
+`updatedToolOutput`'un başarısızda çalışıp çalışmadığı belgede yok.
+Sorular cevaplandı: varsayılan kapalı, yalnız Bash.
+
+Durum (2026-12-12): **adım 1 bitti.** 99.991 karakterlik yakalama
+(`testdata/agents/claude-code/2.1.337/large-output/`): başarılıda
+`stdout` ilk 30.000 karakter, tam boyut belgede olmayan
+`persistedOutputSize`'da; eşleme bunu yeni isteğe bağlı `output_size`
+anahtarıyla okuyor (ADR-0032 ek). Başarısızda `error` ~10.000 karakter,
+önce 30.000'e sonra ortadan kesilmiş; 30.000 üstü bir hata ~30.000 görünür.
+Sıradaki: adım 4 `[SEN]`.
 
 Sorulacaklar:
 - Gölge ölçüm varsayılan açık mı? Bugün başarılı komut deftere satır

@@ -476,6 +476,10 @@ func recordOutputSize(s *store.Store, cfg *config.Config, e agent.Event) {
 		}
 	}
 	entry.OutputChars += entry.TruncatedChars
+	if e.OutputSize > entry.OutputChars {
+		entry.TruncatedChars += e.OutputSize - entry.OutputChars
+		entry.OutputChars = e.OutputSize
+	}
 	_ = measure.AppendEntry(s.Root(), entry)
 }
 

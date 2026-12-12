@@ -134,6 +134,13 @@ type Match struct {
 	Command Path `json:"command,omitempty"`
 	Output  Path `json:"output,omitempty"`
 
+	// OutputSize is where an agent that kept a large output somewhere else
+	// says how big the whole of it was. Claude Code sends the first 30,000
+	// characters and the full size in tool_response.persistedOutputSize. An
+	// older binary ignores the key and measures what it was sent, which is
+	// less but not wrong, so this needs no new mapping_version.
+	OutputSize Path `json:"output_size,omitempty"`
+
 	// Failure decides whether a finished command failed. An agent that has
 	// a dedicated failure event sets Always; one that reports the outcome
 	// inside the payload needs a test.
@@ -296,6 +303,9 @@ func (m *Mapping) Translate(payload []byte, callerEvent string, now time.Time) (
 		e.Prompt, _ = lookup(raw, match.Prompt)
 		e.Summary, _ = lookup(raw, match.Summary)
 		e.Output, _ = lookup(raw, match.Output)
+		if size, ok := lookup(raw, match.OutputSize); ok {
+			e.OutputSize, _ = strconv.Atoi(size)
+		}
 
 		// A match that maps to one outcome says so; one that has to read
 		// the payload decides here.

@@ -70,6 +70,14 @@ and the mapping keeps working across the change.
 "output": ["error", "tool_response.stderr", "tool_response"]
 ```
 
+**`output_size` is optional**, for an agent that sends only part of a large
+output and says elsewhere how big the whole was. Only the shadow
+measurement reads it (ADR-0032); nothing is fingerprinted from it.
+
+```json
+"output_size": ["tool_response.persistedOutputSize"]
+```
+
 **`common.event_name` may be empty**, meaning the payload does not say which
 event it is and the caller will. The hook then carries it:
 `forgelore hook --adapter copilot-cli --event postToolUse`.

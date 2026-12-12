@@ -78,3 +78,29 @@ func jsonString(s string) string {
 	b, _ := json.Marshal(s)
 	return string(b)
 }
+
+// TestOutputSizeCountsWhatTheAgentKeptElsewhere replays a real Claude Code
+// 2.1.337 payload for a command that printed 99,991 characters. The hook got
+// the first 30,000 in tool_response.stdout; the size of the whole is in
+// tool_response.persistedOutputSize. Counting only stdout would put every
+// large output at exactly 30,000 and hide the band Faz 17 exists to measure.
+func TestOutputSizeCountsWhatTheAgentKeptElsewhere(t *testing.T) {
+	dir := newProject(t)
+	teamConfig(t, dir, "measure.output_sizes: true\n")
+
+	payload, err := os.ReadFile(filepath.Join("..", "..", "testdata", "agents", "claude-code", "2.1.337", "large-output", "PostToolUse-1.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	mustCLI(t, dir, string(payload), "hook")
+
+	for _, e := range readLedger(t, dir).Entries {
+		if e.Event == measure.EventOutput {
+			if e.OutputChars != 99991 {
+				t.Errorf("output_chars = %d, want 99991 (the size the agent kept, not the 30,000 it sent)", e.OutputChars)
+			}
+			return
+		}
+	}
+	t.Fatal("no output line was written")
+}

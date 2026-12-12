@@ -76,6 +76,10 @@ type Event struct {
 	Command string
 	Output  string
 
+	// OutputSize is the whole output's size when the agent sent only part
+	// of it, and zero when it sent everything it had.
+	OutputSize int
+
 	// Inferred marks a CommandFailed the agent did not report as one: the
 	// mapping decided it from the shape of the output, because the agent
 	// sends no exit status and its success event is all a masked failure
