@@ -146,6 +146,7 @@ cat > "$out/forgelore/package.json" <<EOF
   "homepage": "https://github.com/forgeprint/forgelore#readme",
   "repository": { "type": "git", "url": "git+https://github.com/forgeprint/forgelore.git" },
   "license": "Apache-2.0",
+  "mcpName": "io.github.forgeprint/forgelore",
   "bin": { "forgelore": "forgelore.js" },
   "optionalDependencies": {
 $optional

@@ -522,8 +522,17 @@ doğrulanmış bir sürümle güncelliyor.
 
 Adımlar:
 1. `[CLAUDE]` Homebrew tap formülü; winget ve scoop manifestleri. Hepsi
-   release'in `SHA256SUMS`'ından üretilir.
+   release'in `SHA256SUMS`'ından üretilir. **Yazıldı (2026-12-12):**
+   `scripts/manifests.sh vX.Y.Z` → `dist/packaging/` (formül, scoop,
+   winget çok dosyalı 1.12.0); biçimler resmî belgelerden okundu, kaynaklar
+   betiğin başında. Temiz makinede `brew`/`winget install` denenmedi; tap
+   ve bucket depoları açılmadı `[SEN]`.
 2. `[CLAUDE]` MCP registry için `server.json`. `[SEN]` yayımlamak.
+   **Yazıldı (2026-12-12):** kökte `server.json` (şema 2025-12-11), npm
+   wrapper'ında `mcpName`. Registry sahipliği npm'deki `package.json`'dan
+   doğrular; 0.3.1 alansız yayımlandı, yani registry yayını en erken 0.3.2
+   ile. `io.github.forgeprint/*` org sahibi (Owner) ister; cihaz akışı
+   yalnız kişisel ad alanı veriyor — Actions OIDC ya da `read:org`'lu PAT.
 3. `[SEN]` Claude Code resmî plugin pazarına başvuru.
 4. `[CLAUDE]` CI testleri Windows ve macOS'ta da koşsun; proje iki sistemde
    geliştiriliyor, CI yalnız Ubuntu'da. **Yazıldı (2026-12-11):** `other-systems` işi,
