@@ -65,9 +65,6 @@ kaynakları `ilerleme.md`'nin aynı tarihli bölümünde, doğrulanmamış.
   `read:org` PAT), Claude Code plugin pazarı başvurusu.
 - **Faz 19 bekliyor:** önce gerçek işten birkaç sıkıştırma özetine bakılmalı
   (PostCompact artık onları aday olarak topluyor).
-- ~~MCP sondası~~ yapıldı (2026-12-12); Copilot ve Cursor A. **Eski not:** `./scripts/probe-mcp.sh
-  copilot-cli` ve `cursor`; her biri bir model oturumu harcar. Codex
-  0.174.0 bağlandı (discover düzeltmesinden sonra), `session` geçmiyor.
 - `[SEN]` **Qwen Code yakalaması.** `npm install -g @qwen-code/qwen-code`,
   `qwen` ile giriş, sonra `./scripts/capture-agent-events.sh qwen-code`.
   Profil hazır; eşleme gerçek payload'lardan yazılacak.
