@@ -130,9 +130,14 @@ Since 2026-12-06 the plugin also registers `PostCompact`, whose
 `compact_summary` is the agent's own summary of the session so far; it goes
 into the session's work proposal and nothing is said back (ADR-0029). The
 field is documented in the hooks reference
-(code.claude.com/docs/en/hooks) and **not yet captured**: no corpus holds a
-real compaction, and the contract test lists the event as without a sample
-until one does. `PreCompact` is not used, because what a hook prints there
+(code.claude.com/docs/en/hooks) and was captured on 2026-12-12 from a real
+`/compact` — which works in print mode, by resuming a session with
+`claude -p --resume <id> '/compact'`. The payload is in
+`testdata/agents/claude-code/2.1.337/compact/`, and fed to the hook it put
+the summary in `forgelore review` as that session's work proposal. The same
+run showed `SessionStart` firing again with `source: "compact"` and the
+same `session_id`, so the session-start index is injected again after a
+compaction. `PreCompact` is not used, because what a hook prints there
 becomes instructions for the summary.
 
 Measured end to end on 2026-10-05: the plugin was installed from the

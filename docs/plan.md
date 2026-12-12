@@ -395,7 +395,10 @@ Adımlar:
    kimliğiyle bekleyen iş adayına `Upsert` edilir; sonraki oturum başındaki
    hasat aynı adaya kendi olgularını ekler. Hiçbir şey enjekte edilmez.
 4. `[SEN]` Gerçek bir sıkıştırma: Forgelore eklentisi kuruluyken bir oturumda
-   `/compact`, ardından `forgelore review`.
+   `/compact`, ardından `forgelore review`. **Bitti 2026-12-12** (Claude yaptı,
+   başsız `--resume` ile): gerçek `PostCompact` yükü hook'a verildi, özet
+   `review`'da oturumun adayı olarak göründü. Yük korpusta, sözleşme testi
+   artık onu sınıyor.
 
 Kabul kriterleri: Gerçek bir sıkıştırmada özet adayın gövdesinde görünüyor;
 özetteki bir sır yazılmıyor (testi var); olay hiç gelmezse Faz 10 eskisi gibi
@@ -691,6 +694,15 @@ sonunu aşmıyor; hata halinde çıktı değişmiyor (her birinin testi var).
 düzelmemiş komutları ve bilinen ipuçlarını küçük bir blokla geri vermek.
 Bugün `PostCompact`'ta ajana hiçbir şey dönmüyor (ADR-0029). Bağımsız; Faz
 10.1'in gerçek `/compact` yakalamasına dayanır.
+
+Durum (2026-12-12): adım 1'in yakalama yarısı bitti. `claude -p --resume
+<id> '/compact'` başsız çalışıyor; `PostCompact` `trigger: "manual"` ve
+`compact_summary` ile geldi, ardından `SessionStart` `source: "compact"`
+ve **aynı** `session_id` ile — yani başlık dizini bugün de yeniden enjekte
+ediliyor. `SessionStart` bağlamının boyut sınırı belgeden okunmadı
+(doğrulanmadı). Adım 2–4 bekliyor: önerilen yol, önce gerçek işten
+birkaç özete bakmak (PostCompact artık onları aday olarak topluyor);
+özetler açık hataları zaten taşıyorsa Faz 19 gereksiz.
 
 Adımlar:
 1. `[CLAUDE]` Belgeden doğrula ve gerçek bir `/compact` ile yakala:

@@ -29,9 +29,6 @@ var withoutSamples = map[string]string{
 	// postToolUse with "exit code 1" in the result text. Provoking a real
 	// tool failure needs something other than a broken build.
 	"copilot-cli/postToolUseFailure": "a failing command is not a failing tool; needs a tool error to provoke",
-	// Compaction happens when a session's context fills or somebody types
-	// /compact; neither fits a scripted capture run (ADR-0029).
-	"claude-code/PostCompact": "needs a real compaction; documented, not yet captured",
 }
 
 // deliberatelyUnmapped is the other direction: an event the corpus holds
@@ -136,6 +133,13 @@ func replayAgent(t *testing.T, mapping *Mapping, dir string, seen map[string]boo
 
 	total := 0
 	for _, f := range files {
+		// A directory inside a version is a second session of the same
+		// version, captured for one question: a large output, a compaction.
+		// Its payloads are replayed like the rest and counted on their own.
+		if f.IsDir() {
+			replayAgent(t, mapping, filepath.Join(dir, f.Name()), seen)
+			continue
+		}
 		if filepath.Ext(f.Name()) != ".json" {
 			continue
 		}
@@ -191,6 +195,10 @@ func replayAgent(t *testing.T, mapping *Mapping, dir string, seen map[string]boo
 		case "SessionStart", "sessionStart":
 			if e.Kind != SessionStarted {
 				t.Errorf("%s/%s: kind = %q, want %q", dir, f.Name(), e.Kind, SessionStarted)
+			}
+		case "PostCompact":
+			if e.Kind != SessionCompacted || e.Summary == "" {
+				t.Errorf("%s/%s: kind = %q with a %d-byte summary, want %q with one", dir, f.Name(), e.Kind, len(e.Summary), SessionCompacted)
 			}
 		case "SessionEnd", "sessionEnd":
 			if e.Kind != SessionEnded {
