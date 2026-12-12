@@ -11,7 +11,7 @@ yazma.
 
 | | |
 |---|---|
-| Son sürüm | **v0.3.1**: GitHub "Latest" ve npm `latest`, yedi paket (12 Aralık; `gh release list`, kayıt defterine `curl`). Taslak kalan yalnız v0.1.11 |
+| Son sürüm | **v0.3.1**: GitHub "Latest" ve npm `latest`, yedi paket (12 Aralık; `gh release list`, kayıt defterine `curl`). Taslak yok (v0.1.11 taslağı silindi, etiketi duruyor) |
 | Kurulu ikili | `forgelore v0.3.1 darwin/arm64 go1.26.12` (`forgelore --version`, 12 Aralık) |
 | Kayıt şeması | 1 (`docs/record-format.md`) |
 | Eşleme formatı | 2: `claude-code` ve `codex-cli`; diğer üçü 1 (`internal/agent/mappings/*.json`) |
@@ -37,7 +37,7 @@ gerekçe `ilerleme.md`'nin aynı tarihli bölümünde):
 
 | Faz | Konu | İlk adım |
 |---|---|---|
-| 11 | Yayın zincirini kapat | **bitti**; v0.3.0, v0.3.1, v0.2.0 yayında; kalan v0.1.11 taslağı `[SEN]` |
+| 11 | Yayın zincirini kapat | **bitti**; v0.3.0, v0.3.1, v0.2.0 yayında; v0.1.11 taslağı silindi |
 | 12 | Doğrulanmış dört ajanın kayması | **bitti**, Gemini hariç (kullanıcı kararı) |
 | 13 | Codex CLI'ı doğrula | **bitti**: 0.174.0, ipucu modele ulaşıyor (`--probe`) |
 | 14 | Kapsam: sıkıştırma özeti, Gemini dökümü, MCP istemcileri, yeni ajanlar | **sıkıştırma gerçek yakalamayla doğrulandı; dört ajanın MCP'si bağlandı** (2026-12-12); kalan Gemini dökümü, Qwen |
@@ -56,9 +56,6 @@ kaynakları `ilerleme.md`'nin aynı tarihli bölümünde, doğrulanmamış.
 - **v0.3.0 yayında.** Mevcut kurulumlarda eski `local/candidates.jsonl` ve oturum durumu
   maskesiz kalabilir; bir sonraki `review` yazımında maskelenir, taşıma
   yok.
-- `[SEN]` **v0.1.11 taslağı.** Sil (kalıcı) ya da olduğu gibi bırak; normal
-  sürüm olarak yayımlama: eski `npm.yml` onu `latest` yapar ve npm
-  0.3.1'den 0.1.11'e geri gider. v0.2.0 yayımlandı (latest değil).
 - `[SEN]` **Faz 15 yayımları.** Tap/bucket depoları açmak ve
   `dist/packaging/`'i koymak (`./scripts/manifests.sh v0.3.1`), winget-pkgs
   PR'ı, MCP registry yayını (0.3.2'den sonra; org Owner, OIDC ya da

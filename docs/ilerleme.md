@@ -5221,3 +5221,9 @@ Kullanıcı: "devam" (önceki yetki: sormadan, önerilerle, sona kadar).
   README "Alongside an agent's own memory" (Faz 15 adım 5).
 - Oturum maliyeti: Claude Code ×3 (`-p` büyük çıktı, `go version`,
   `/compact`), önceki turda yazılanlara ek.
+
+## 2026-12-12 — v0.1.11 taslağı silindi
+
+Kullanıcı: "Sil". Yedi yapıtlı taslak `gh release delete v0.1.11` ile
+silindi; `v0.1.11` etiketi uzakta duruyor (`294ba1d`). Artık taslak release
+yok; npm `latest` 0.3.1.
