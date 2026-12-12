@@ -538,7 +538,9 @@ Adımlar:
    geliştiriliyor, CI yalnız Ubuntu'da. **Yazıldı (2026-12-11):** `other-systems` işi,
    `macos-26` ve `windows-2025`'te `scripts/test.sh`.
 5. `[CLAUDE]` README: ajanın yerleşik hafızasıyla (auto memory, Copilot
-   Memory, Codex memories) birlikte nasıl yaşadığı.
+   Memory, Codex memories) birlikte nasıl yaşadığı. **Yazıldı (2026-12-12):** README "Alongside an
+   agent's own memory"; olgular resmî belgelerden, Cursor için forum
+   (Memories 2.1'de kaldırıldı; belge sayfası doğrulanmadı).
 
 Sorulacaklar: Tap ve manifest depoları nerede açılsın?
 

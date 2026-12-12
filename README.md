@@ -208,6 +208,35 @@ than read in its documentation. Claude Code, Codex CLI, Copilot CLI and
 Cursor are verified for hooks and MCP both; Gemini CLI for hooks only.
 Everything else works through the CLI today.
 
+## Alongside an agent's own memory
+
+Most agents now keep a memory of their own. Forgelore does not replace one,
+and the two do different jobs. What each vendor documents, read on
+2026-12-12:
+
+| | Where it lives | Who sees it | Reviewed | When it reaches the model |
+|---|---|---|---|---|
+| Claude Code auto memory | `~/.claude/projects/<project>/memory/` | you, this machine | no | `MEMORY.md` at session start, first 200 lines or 25 KB |
+| Copilot Memory | GitHub, outside the repository | collaborators with access | no; Copilot checks citations and votes | a selected subset |
+| Codex memories (off by default) | `~/.codex` | you, this machine | no | injected; when is not documented |
+| Forgelore | `.forgelore/records/`, committed | whoever clones the repo | yes, `forgelore review` | a fix when its error comes back; decision titles at session start |
+
+- **Little overlap by design.** Claude Code's documentation says auto memory
+  skips debugging fixes; those are what Forgelore records. Conventions and
+  preferences belong in the agent's memory or in `CLAUDE.md` / `AGENTS.md`.
+- **The difference that matters is git.** A record is a file a teammate
+  reads in a pull request and a later clone gets. The other three are
+  per-machine or held by a vendor.
+- **They can disagree.** Nothing reconciles a stale memory with a newer
+  record, and Claude Code's documentation says it may pick either of two
+  contradicting instructions. When a fix changes, supersede the record
+  (`superseded_by`) and delete the agent's memory of the old one.
+
+Sources: code.claude.com/docs/en/memory,
+docs.github.com/en/copilot/concepts/agents/copilot-memory,
+developers.openai.com/codex/memories. Cursor removed its Memories feature in
+2.1 and points to rules instead.
+
 ## Measuring whether it helps
 
 Every lookup is written to a local ledger, and `forgelore report` shows what
