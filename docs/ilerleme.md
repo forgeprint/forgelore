@@ -5185,3 +5185,39 @@ Kullanıcı: "Sırayla yap bana sorma … hepsi bitsin."
   `/compact` yakalaması, Faz 15 manifestleri, eski taslaklar. Danışman
   önerisi: sürümü bir kez, yakalamalardan sonra çıkar; v0.1.11'i hiçbir
   biçimde yayımlama; v0.2.0'ı `--latest=false` ile.
+
+## 2026-12-12 — v0.3.1, iki yakalama, Faz 15 dosyaları
+
+Kullanıcı: "devam" (önceki yetki: sormadan, önerilerle, sona kadar).
+
+- **Faz 17 adım 1 bitti.** `claude -p` ile 99.991 karakter basan iki
+  komut. Başarılı: `tool_response.stdout` ilk 30.000 karakter; belgede
+  olmayan `persistedOutputPath` ve `persistedOutputSize` (99.991).
+  Başarısız: `error` ~10.040 karakter, `[20012 characters truncated]` —
+  önce 30.000, sonra ortadan. Önce test (gerçek yükle), sonra düzeltme:
+  eşlemeye isteğe bağlı `output_size` anahtarı (`mapping_version` 2'de
+  kalır; eski ikili yok sayar, daha az ama yanlış ölçmez). ADR-0032 ek.
+  Korpus: `claude-code/2.1.337/large-output/`. `5c8820a`.
+- **Gerçek `/compact` yakalandı.** `claude -p --resume <id> '/compact'`
+  başsız çalışıyor. PostCompact `compact_summary` belgeyle aynı; hook'a
+  verilince özet `review`'da oturumun adayı. Sonra `SessionStart`
+  `source: "compact"`, aynı `session_id`. Sözleşme testi sürüm dizinindeki
+  alt dizinleri de oynatıyor; PostCompact örneksiz listeden çıktı.
+  Faz 10.1 adım 4 bitti; Faz 19 adım 1'in yakalama yarısı bitti, adım 2–4
+  gerçek özetlere bakılana dek bekliyor. `1e798ac`.
+- **v0.3.1 yayında.** CI üç sistemde yeşil (48961824113), release
+  48961969294, altı sağlama toplamı OK, `--version` doğru,
+  `gh attestation verify --format json` 1 SLSA v1 kanıtı. GitHub Latest;
+  npm koşusu 48962106154 yedi paket `latest`, ~150 s'de hepsi görünür.
+  Temiz `npm install` ve `install.sh` → v0.3.1.
+- **v0.2.0 taslağı** `--latest=false` ile yayımlandı; Latest v0.3.1 kaldı.
+  Eski `npm.yml` beklendiği gibi kırmızı (48962479503); npm `latest`
+  0.3.1. **v0.1.11 taslağı dokunulmadı:** silmek kalıcı, onay gerekir.
+- **Faz 15:** `scripts/manifests.sh vX.Y.Z` (formül, scoop, winget 1.12.0
+  çok dosyalı) ve kökte `server.json` (şema 2025-12-11); npm wrapper'a
+  `mcpName`. Biçimler alt ajanla resmî kaynaklardan okundu. v0.3.1 için
+  üretildi: Ruby sözdizimi ve JSON geçerli; temiz makinede kurulum
+  denenmedi. Registry yayını en erken 0.3.2 (0.3.1'de `mcpName` yok).
+  README "Alongside an agent's own memory" (Faz 15 adım 5).
+- Oturum maliyeti: Claude Code ×3 (`-p` büyük çıktı, `go version`,
+  `/compact`), önceki turda yazılanlara ek.

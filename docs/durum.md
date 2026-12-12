@@ -11,8 +11,8 @@ yazma.
 
 | | |
 |---|---|
-| Son sürüm | **v0.3.0**: GitHub "Latest" ve npm `latest`, yedi paketin hepsi (12 Aralık; `gh release list`, kayıt defterine doğrudan `curl`). Taslak kalan: v0.2.0, v0.1.11 |
-| Kurulu ikili | `forgelore v0.3.0 darwin/arm64 go1.26.12` (`forgelore --version`, `scripts/install.sh` ile 12 Aralık) |
+| Son sürüm | **v0.3.1**: GitHub "Latest" ve npm `latest`, yedi paket (12 Aralık; `gh release list`, kayıt defterine `curl`). Taslak kalan yalnız v0.1.11 |
+| Kurulu ikili | `forgelore v0.3.1 darwin/arm64 go1.26.12` (`forgelore --version`, 12 Aralık) |
 | Kayıt şeması | 1 (`docs/record-format.md`) |
 | Eşleme formatı | 2: `claude-code` ve `codex-cli`; diğer üçü 1 (`internal/agent/mappings/*.json`) |
 | Ajanlar, doğrulanan → yayımlanan | Claude Code 2.1.337 **güncel** · Copilot CLI 1.0.121 **güncel** · Gemini CLI 0.62.0 → 0.72.0 · Cursor (Grok Build) 2026.12.04 **güncel** · Codex CLI 0.174.0 **güncel** (`./scripts/drift-versions.sh`) |
@@ -37,43 +37,34 @@ gerekçe `ilerleme.md`'nin aynı tarihli bölümünde):
 
 | Faz | Konu | İlk adım |
 |---|---|---|
-| 11 | Yayın zincirini kapat | **kod tarafı bitti**; kalan `[SEN]` taslak işi, aşağıda |
+| 11 | Yayın zincirini kapat | **bitti**; v0.3.0, v0.3.1, v0.2.0 yayında; kalan v0.1.11 taslağı `[SEN]` |
 | 12 | Doğrulanmış dört ajanın kayması | **bitti**, Gemini hariç (kullanıcı kararı) |
 | 13 | Codex CLI'ı doğrula | **bitti**: 0.174.0, ipucu modele ulaşıyor (`--probe`) |
-| 14 | Kapsam: sıkıştırma özeti, Gemini dökümü, MCP istemcileri, yeni ajanlar | **sıkıştırma özeti kodlandı**, gerçek `/compact` bekliyor; **MCP sondası yazıldı**; Codex bağlandı, Copilot ve Cursor bekliyor |
-| 15 | Dağıtım: Homebrew, winget, MCP registry, plugin pazarı, çok sistemli CI | **CI Linux, macOS ve Windows'ta yeşil** (2026-12-11); kalanı depo kararı ister |
+| 14 | Kapsam: sıkıştırma özeti, Gemini dökümü, MCP istemcileri, yeni ajanlar | **sıkıştırma gerçek yakalamayla doğrulandı; dört ajanın MCP'si bağlandı** (2026-12-12); kalan Gemini dökümü, Qwen |
+| 15 | Dağıtım: Homebrew, winget, MCP registry, plugin pazarı, çok sistemli CI | **depo içi işler bitti** (`manifests.sh`, `server.json`, README); kalan yayımlar `[SEN]` |
 | 16 | Bayat kayıt, npm parmak izi belirsizliği, ekip denemesi; komut metnini maskeleme ve üç belge/kod tutarsızlığı | **adım 1, 2, 4–7 bitti** (2026-12-11; ADR-0030, 0031); kalan `[SEN]` ekip denemesi |
-| 17 | Gölge ölçüm: araç çıktısının boyutu deftere | **adım 2–3 bitti** (ADR-0032), bu depoda açık; kalan `[SEN]` 100.000 karakterlik yakalama ve 1–2 hafta kullanım |
+| 17 | Gölge ölçüm: araç çıktısının boyutu deftere | **adım 1–3 bitti** (ADR-0032 ek); kalan `[SEN]` 1–2 hafta kullanım, bu makinede v0.3.1 açık |
 | 18 | Büyük Bash çıktısını kısaltma (yalnız Claude Code) | Faz 17 "değer" demeden başlamaz |
-| 19 | Sıkıştırmadan sonra açık hataları geri verme | gerçek `/compact` yakalamasına dayanır |
+| 19 | Sıkıştırmadan sonra açık hataları geri verme | adım 1'in yakalaması bitti; adım 2–4 gerçek özetlere bakılmasını bekliyor |
 
 Faz 17–19 2026-12-11'de context-mode incelemesinden eklendi; rakamlar ve
 kaynakları `ilerleme.md`'nin aynı tarihli bölümünde, doğrulanmamış.
 
 ## Açık işler
 
-- **v0.3.1 bekliyor.** `main`'de Cursor MCP düzeltmesi (`e07f1fb`) var,
-  sürümde yok; tablo Cursor için "v0.3.1 or newer" diyor. Sonraki adım:
-  uzak CI yeşilse etiket → taslak → doğrula → yayımla → npm doğrula.
-  Sürüm notu `structuredContent` biçim değişikliğini açıkça söylemeli.
 - **Kayıt sayısı 18** (`ls .forgelore/records | wc -l`).
 - **v0.3.0 yayında.** Mevcut kurulumlarda eski `local/candidates.jsonl` ve oturum durumu
   maskesiz kalabilir; bir sonraki `review` yazımında maskelenir, taşıma
   yok.
-- `[SEN]` **Eski taslaklar.** `release` olayı etiketin commit'indeki
-  `npm.yml`'i koşar, yani yeni korumalar bu iki taslağa yetişmez.
-  - **v0.2.0'ı "latest" yapmadan yayımla ya da sil.** v0.3.0'dan sonra
-    latest yapılırsa GitHub'ın "Latest"i geriye gider. `npm.yml` ilk
-    pakette `E403` ile kırmızı biter; npm'de hiçbir şey değişmez.
-  - **v0.1.11'i normal sürüm olarak yayımlama.** 0.1.11 npm'de yok; eski
-    iş akışı onu yayımlar ve npm `latest`'i 0.2.0'dan 0.1.11'e geri gider.
-    Taslağı sil, ya da yayımlanacaksa "pre-release" işaretle (`npm.yml`
-    ön sürümü atlar).
-- `[SEN]` **Gerçek bir sıkıştırma.** Eklenti kuruluyken bir Claude Code
-  oturumunda `/compact`, sonra `forgelore review`: özet o oturumun iş
-  adayında görünmeli. Sözleşme testinde `claude-code/PostCompact` örneksiz
-  listede; yakalama betiği sıkıştırma tetikleyemiyor, korpusa alma yolu
-  karar bekliyor.
+- `[SEN]` **v0.1.11 taslağı.** Sil (kalıcı) ya da olduğu gibi bırak; normal
+  sürüm olarak yayımlama: eski `npm.yml` onu `latest` yapar ve npm
+  0.3.1'den 0.1.11'e geri gider. v0.2.0 yayımlandı (latest değil).
+- `[SEN]` **Faz 15 yayımları.** Tap/bucket depoları açmak ve
+  `dist/packaging/`'i koymak (`./scripts/manifests.sh v0.3.1`), winget-pkgs
+  PR'ı, MCP registry yayını (0.3.2'den sonra; org Owner, OIDC ya da
+  `read:org` PAT), Claude Code plugin pazarı başvurusu.
+- **Faz 19 bekliyor:** önce gerçek işten birkaç sıkıştırma özetine bakılmalı
+  (PostCompact artık onları aday olarak topluyor).
 - ~~MCP sondası~~ yapıldı (2026-12-12); Copilot ve Cursor A. **Eski not:** `./scripts/probe-mcp.sh
   copilot-cli` ve `cursor`; her biri bir model oturumu harcar. Codex
   0.174.0 bağlandı (discover düzeltmesinden sonra), `session` geçmiyor.
@@ -87,9 +78,8 @@ kaynakları `ilerleme.md`'nin aynı tarihli bölümünde, doğrulanmamış.
 
 ## Sırada ne var
 
-Faz 11 (kod), 12 (Gemini hariç) ve 13 bitti; Faz 14'ün sıkıştırma özeti
-kodlandı, gerçek `/compact` `[SEN]`. MCP sondası yazıldı, Codex'le
-geçti; Copilot ve Cursor `[SEN]`. Qwen Code'un
-yakalama profili hazır, yakalama `[SEN]`; sonra eşleme. Ardından 15, 16
-ya da 17. Faz 16'nın kod adımları bitti; Faz 17 sürüyor. `[SEN]` taslak
-release'ler hâlâ bekliyor.
+Kod tarafında Claude'un sırada işi yok; kalan her şey kullanıcı adımı ya da
+veri bekliyor. Önce: bu depoda bir–iki hafta normal çalış (Faz 17 adım 4),
+sonra `forgelore report` ve Faz 18 kararı. Aynı sürede biriken sıkıştırma
+özetleri Faz 19'u karara bağlar. Bir sonraki sürüm (0.3.2) `mcpName`'i
+npm'e taşır; registry yayını ondan sonra.
