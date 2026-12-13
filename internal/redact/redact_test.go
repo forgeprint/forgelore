@@ -238,3 +238,30 @@ func TestAPortIsNotAPassword(t *testing.T) {
 		t.Errorf("a port was masked:\n%s", got)
 	}
 }
+
+func TestAPermissionIsNotASecret(t *testing.T) {
+	for _, in := range []string{
+		"the job needs id-token: write.",
+		"permissions:\n  id-token: write\n  contents: read",
+		"pull-requests: none, id-token: read",
+		"use_token: true",
+		"REQUIRE_PASSWORD=false",
+		"secret: null",
+	} {
+		if got, found := Text(in); got != in || found != nil {
+			t.Errorf("Text(%q) = %q, %v; want it untouched", in, got, found)
+		}
+	}
+}
+
+func TestAWordLikeValueThatIsNotAKeywordIsStillMasked(t *testing.T) {
+	for _, in := range []string{
+		"DB_PASSWORD=changeme",
+		"token: writer",
+		`api_key: "write"`,
+	} {
+		if got, _ := Text(in); !strings.Contains(got, markPrefix) {
+			t.Errorf("Text(%q) = %q, want a redaction mark", in, got)
+		}
+	}
+}

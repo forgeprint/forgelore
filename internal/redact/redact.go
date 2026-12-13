@@ -38,6 +38,8 @@ type pattern struct {
 	re   *regexp.Regexp
 	// group is the submatch to mask. 0 masks the whole match.
 	group int
+	// keep, when set, lets a matched value through unmasked.
+	keep func(value string) bool
 }
 
 // patterns are ordered: the most specific first, so that a GitHub token is
@@ -65,7 +67,24 @@ var patterns = []pattern{
 	// purpose, because the specific patterns cannot cover every provider.
 	// The leading run of name characters matters: DB_PASSWORD has no word
 	// boundary before PASSWORD, and that spelling is the common one.
-	{kind: "assigned-secret", re: regexp.MustCompile(`(?i)[A-Za-z0-9_.-]*(password|passwd|secret|token|api[_-]?key|access[_-]?key|auth[_-]?token|client[_-]?secret)\b\s*[:=]\s*("[^"\n]{4,}"|'[^'\n]{4,}'|[^\s,;)"']{4,})`), group: 2},
+	{kind: "assigned-secret", re: regexp.MustCompile(`(?i)[A-Za-z0-9_.-]*(password|passwd|secret|token|api[_-]?key|access[_-]?key|auth[_-]?token|client[_-]?secret)\b\s*[:=]\s*("[^"\n]{4,}"|'[^'\n]{4,}'|[^\s,;)"']{4,})`), group: 2, keep: isSettingKeyword},
+}
+
+// settingKeywords are values a setting named after a secret takes when it is
+// not one: a GitHub Actions permission (id-token: write), a flag
+// (use_token: true), an unset field (secret: null). No credential is one of
+// these words, and masking them taught readers that the mark means nothing.
+var settingKeywords = map[string]bool{
+	"read": true, "write": true, "none": true,
+	"true": true, "false": true, "null": true, "nil": true,
+}
+
+// isSettingKeyword reports whether an unquoted value is one of
+// settingKeywords, ignoring a full stop or colon that ends a sentence. A
+// quoted value is masked whatever it says: quoting is how a literal is
+// written.
+func isSettingKeyword(value string) bool {
+	return settingKeywords[strings.ToLower(strings.TrimRight(value, ".:"))]
 }
 
 // Text removes private sections and masks credentials. It returns the cleaned
@@ -117,6 +136,9 @@ func maskPattern(s string, p pattern, counts map[string]int) string {
 		// Already masked once by a more specific pattern: leave it alone.
 		value := match[sub[2*p.group]:sub[2*p.group+1]]
 		if strings.Contains(value, markPrefix) {
+			return match
+		}
+		if p.keep != nil && p.keep(value) {
 			return match
 		}
 		counts[p.kind]++

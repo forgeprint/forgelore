@@ -78,7 +78,8 @@ kaynakları `ilerleme.md`'nin aynı tarihli bölümünde, doğrulanmamış.
   github` cihaz akışı org ad alanını hiç veremiyor, registry#1468, bu yüzden
   `--token` ile `read:org` PAT ya da Actions OIDC), Claude Code plugin pazarı
   başvurusu. 0.3.2 yalnız registry için çıkarılmayacak (13 Aralık, ikinci kez
-  onaylandı).
+  onaylandı). Bu arada maskeleyicinin `id-token: write` yanlış alarmı
+  düzeltildi; 0.3.2'ye girecek ilk kullanıcıya görünen değişiklik o.
 - **Faz 19 bekliyor:** önce gerçek işten birkaç sıkıştırma özetine bakılmalı
   (PostCompact artık onları aday olarak topluyor).
 - `[SEN]` **Qwen Code yakalaması.** `npm install -g @qwen-code/qwen-code`,

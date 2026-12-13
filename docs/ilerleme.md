@@ -5291,3 +5291,15 @@ Kullanıcının `forgeprint`'teki rolü `admin` (Owner). `forgelore@0.3.1`'de
 `mcpName` yok, doğrulandı; yayın 0.3.2'yi bekliyor. Kullanıcı 0.3.2'yi yalnız
 bunun için çıkarmamayı ikinci kez onayladı. İleride `npm.yml`'e npm yayınından
 sonra bir OIDC adımı eklenebilir; sorulmadan eklenmedi.
+
+## 2026-12-13 — Maskeleyici: ayar sözcükleri sır değil
+
+Kayıt yazarken `id-token: write.` `assigned-secret` kuralına takıldı: sol taraf
+`token` içeriyor, değer dört harften uzun. Aynı şey `use_token: true`,
+`REQUIRE_PASSWORD=false`, `secret: null` için de oluyordu. Kurala bir `keep`
+denetimi eklendi: tırnaksız değer `read`, `write`, `none`, `true`, `false`,
+`null`, `nil` sözcüklerinden biriyse (sondaki nokta ya da iki nokta yok
+sayılarak) maskelenmez. Tırnaklı değer ne olursa olsun maskelenir;
+`DB_PASSWORD=changeme` ve `token: writer` maskelenmeye devam eder. Testler:
+`TestAPermissionIsNotASecret`, `TestAWordLikeValueThatIsNotAKeywordIsStillMasked`.
+`./scripts/test.sh` geçti. Kullanıcıya görünen bir değişiklik; 0.3.2'ye girer.
