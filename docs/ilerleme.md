@@ -5227,3 +5227,9 @@ Kullanıcı: "devam" (önceki yetki: sormadan, önerilerle, sona kadar).
 Kullanıcı: "Sil". Yedi yapıtlı taslak `gh release delete v0.1.11` ile
 silindi; `v0.1.11` etiketi uzakta duruyor (`294ba1d`). Artık taslak release
 yok; npm `latest` 0.3.1.
+
+## 2026-12-13 — 0.3.2 bekliyor
+
+`mcpName` npm'e ulaşsın diye ayrı bir 0.3.2 çıkarılmayacak; bir sonraki gerçek
+değişiklikle birlikte çıkacak. Registry yayını zaten org Owner adımına bağlı,
+erken sürümün bir getirisi yok. Kullanıcı öneriyi onayladı.

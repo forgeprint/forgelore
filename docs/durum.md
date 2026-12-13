@@ -76,4 +76,6 @@ Kod tarafında Claude'un sırada işi yok; kalan her şey kullanıcı adımı ya
 veri bekliyor. Önce: bu depoda bir–iki hafta normal çalış (Faz 17 adım 4),
 sonra `forgelore report` ve Faz 18 kararı. Aynı sürede biriken sıkıştırma
 özetleri Faz 19'u karara bağlar. Bir sonraki sürüm (0.3.2) `mcpName`'i
-npm'e taşır; registry yayını ondan sonra.
+npm'e taşır; registry yayını ondan sonra. 0.3.2 yalnız bunun için
+çıkarılmayacak, bir sonraki gerçek değişiklikle birlikte çıkacak (13 Aralık
+2026 kararı).
