@@ -5335,3 +5335,14 @@ version 0.3.2`. Registry API `active` diyor.
 
 Bu makinede `~/.local/bin/mcp-publisher` (1.8.1, Ekim) Homebrew'un 1.8.26'sını
 gölgeliyor; dokunulmadı.
+
+## 2026-12-13 — Claude dizini başvurusu hazırlığı
+
+Başvuru PR ile değil, https://claude.ai/directory/manage portalından (Submit
+new → Plugin bundle; Repository `forgeprint/forgelore`, Plugin path `plugin`).
+`claude plugin validate ./plugin --strict` geçiyor. `plugin/README.md` kurulum
+satırları (npm, brew, install.sh, `/plugin install forgelore --marketplace
+forgeprint/forgeprint`) ve veri bölümü (ağ çağrısı yok; varsayılan kapalı
+distillation açılırsa ajan CLI'ı üzerinden sağlayıcıya gider) eklendi
+(4f6c77f). Portal yerleşik tarayıcıda boş açıldı (giriş yok gibi); form
+doldurulmadı. Compliance onayları kullanıcının.
