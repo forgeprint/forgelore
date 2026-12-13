@@ -5303,3 +5303,19 @@ sayılarak) maskelenmez. Tırnaklı değer ne olursa olsun maskelenir;
 `DB_PASSWORD=changeme` ve `token: writer` maskelenmeye devam eder. Testler:
 `TestAPermissionIsNotASecret`, `TestAWordLikeValueThatIsNotAKeywordIsStillMasked`.
 `./scripts/test.sh` geçti. Kullanıcıya görünen bir değişiklik; 0.3.2'ye girer.
+
+## 2026-12-13 — v0.3.2 yayında
+
+Kullanıcı onayıyla (CI yeşil gelince) çıkarıldı. CI 49110682254 yeşil
+(Linux, macOS 26, Windows 2025, en son Go). `v0.3.2` etiketi 4481381'de;
+release 49110840568 taslağı 7 dosyayla kurdu (v0.3.1 ile aynı sayı);
+`shasum -c` tuttu, ikili `forgelore v0.3.2 darwin/arm64 go1.26.12` dedi,
+`gh attestation verify` geçti. Notlar eklenip `--latest` yayımlandı. npm
+49110992494: sarmalayıcı ve altı platform paketi (`forgelore-<os>-<cpu>`)
+`latest` 0.3.2; sarmalayıcıda `mcpName: io.github.forgeprint/forgelore` var.
+`manifests.sh v0.3.2`: `server.json` iki sürüm alanı 0.3.2; Homebrew tap
+3f6fe7c, Scoop bucket 8159903. winget PR'ı 0.3.1'de kaldı (PR başına tek
+sürüm); 0.3.2 manifestleri `dist/packaging`'de.
+
+İçerik: maskeleyicide ayar sözcükleri, Homebrew, `mcpName`, `manifests.sh`.
+Açık: MCP registry yayını (kullanıcı, `read:org` token), Windows denemeleri.

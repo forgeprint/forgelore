@@ -4,13 +4,13 @@
   "title": "Forgelore",
   "description": "Local-first, team-shared memory for coding agents",
   "repository": { "url": "https://github.com/forgeprint/forgelore", "source": "github" },
-  "version": "0.3.1",
+  "version": "0.3.2",
   "packages": [
     {
       "registryType": "npm",
       "registryBaseUrl": "https://registry.npmjs.org",
       "identifier": "forgelore",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "transport": { "type": "stdio" },
       "packageArguments": [
         { "type": "positional", "value": "mcp" }

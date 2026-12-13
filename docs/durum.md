@@ -11,7 +11,7 @@ yazma.
 
 | | |
 |---|---|
-| Son sürüm | **v0.3.1**: GitHub "Latest" ve npm `latest`, yedi paket (12 Aralık; `gh release list`, kayıt defterine `curl`). Taslak yok (v0.1.11 taslağı silindi, etiketi duruyor) |
+| Son sürüm | **v0.3.2**: GitHub "Latest" ve npm `latest`, yedi paket, sarmalayıcıda `mcpName` (13 Aralık; `gh release view`, kayıt defterine `curl`). Taslak yok (v0.1.11 taslağı silindi, etiketi duruyor) |
 | Kurulu ikili | `forgelore v0.3.1 darwin/arm64 go1.26.12` (`forgelore --version`, 12 Aralık) |
 | Kayıt şeması | 1 (`docs/record-format.md`) |
 | Eşleme formatı | 2: `claude-code` ve `codex-cli`; diğer üçü 1 (`internal/agent/mappings/*.json`) |
@@ -37,13 +37,13 @@ gerekçe `ilerleme.md`'nin aynı tarihli bölümünde):
 
 | Faz | Konu | İlk adım |
 |---|---|---|
-| 11 | Yayın zincirini kapat | **bitti**; v0.3.0, v0.3.1, v0.2.0 yayında; v0.1.11 taslağı silindi |
+| 11 | Yayın zincirini kapat | **bitti**; v0.3.0, v0.3.1, v0.3.2, v0.2.0 yayında; v0.1.11 taslağı silindi |
 | 12 | Doğrulanmış dört ajanın kayması | **bitti**, Gemini hariç (kullanıcı kararı) |
 | 13 | Codex CLI'ı doğrula | **bitti**: 0.174.0, ipucu modele ulaşıyor (`--probe`) |
 | 14 | Kapsam: sıkıştırma özeti, Gemini dökümü, MCP istemcileri, yeni ajanlar | **sıkıştırma gerçek yakalamayla doğrulandı; dört ajanın MCP'si bağlandı** (2026-12-12); kalan Gemini dökümü, Qwen |
 | 15 | Dağıtım: Homebrew, winget, MCP registry, plugin pazarı, çok sistemli CI | **depo içi işler bitti** (`manifests.sh`, `server.json`, README); kalan yayımlar `[SEN]` |
 | 16 | Bayat kayıt, npm parmak izi belirsizliği, ekip denemesi; komut metnini maskeleme ve üç belge/kod tutarsızlığı | **adım 1, 2, 4–7 bitti** (2026-12-11; ADR-0030, 0031); kalan `[SEN]` ekip denemesi |
-| 17 | Gölge ölçüm: araç çıktısının boyutu deftere | **adım 1–3 bitti** (ADR-0032 ek); kalan `[SEN]` 1–2 hafta kullanım, bu makinede v0.3.1 açık |
+| 17 | Gölge ölçüm: araç çıktısının boyutu deftere | **adım 1–3 bitti** (ADR-0032 ek); kalan `[SEN]` 1–2 hafta kullanım, bu makinede Homebrew'dan kurulu sürümde açık |
 | 18 | Büyük Bash çıktısını kısaltma (yalnız Claude Code) | Faz 17 "değer" demeden başlamaz |
 | 19 | Sıkıştırmadan sonra açık hataları geri verme | adım 1'in yakalaması bitti; adım 2–4 gerçek özetlere bakılmasını bekliyor |
 
@@ -62,24 +62,25 @@ kaynakları `ilerleme.md`'nin aynı tarihli bölümünde, doğrulanmamış.
   `forgelore` artık Homebrew'un: `~/.local/bin/forgelore` ona bir sembolik
   bağlantı (uygulamanın PATH'inde `/opt/homebrew/bin` yok, hook'lar onu
   bulsun diye); eski `install.sh` kopyası `~/.local/bin/forgelore.install-sh`. Her sürümde
-  `./scripts/manifests.sh vX.Y.Z` çıktısındaki formül tap deposuna konur.
+  `./scripts/manifests.sh vX.Y.Z` çıktısındaki formül tap deposuna konur;
+  0.3.2 tap'ta (3f6fe7c).
 - **Scoop bucket yayında** (2026-12-13): `forgeprint/scoop-bucket`,
-  `bucket/forgelore.json` (c1d2be8); hash'ler v0.3.1 `SHA256SUMS` ile aynı.
+  `bucket/forgelore.json`; 0.3.2'de (8159903), hash'ler o sürümün
+  `SHA256SUMS`'ından.
   Windows'ta `scoop install` henüz denenmedi; README/site satırı o denemeyi
   bekliyor.
 - **winget PR'ı taslak:** microsoft/winget-pkgs#505318 (fork
   `aliosmanmho/winget-pkgs`, branch `forgeprint-forgelore-0.3.1`). Manifestler
   şablonun istediği 1.28.0 şemasında. CLA `agree` yorumu yazıldı. Kalan:
   Windows'ta `winget validate` + `winget install --manifest`, kutuları
-  işaretlemek, `gh pr ready`.
+  işaretlemek, `gh pr ready`. PR 0.3.1 için; 0.3.2 ayrı bir PR olur (PR başına
+  tek sürüm), `dist/packaging/winget/.../0.3.2` hazır.
 - `[SEN]` **Faz 15'in kalanı.** Yukarıdaki iki Windows denemesi, temiz bir
   makinede (Linux ya da Intel Mac) `brew install`, MCP registry yayını
-  (0.3.2'den sonra; kullanıcı org'da `admin` yani Owner; `mcp-publisher login
-  github` cihaz akışı org ad alanını hiç veremiyor, registry#1468, bu yüzden
-  `--token` ile `read:org` PAT ya da Actions OIDC), Claude Code plugin pazarı
-  başvurusu. 0.3.2 yalnız registry için çıkarılmayacak (13 Aralık, ikinci kez
-  onaylandı). Bu arada maskeleyicinin `id-token: write` yanlış alarmı
-  düzeltildi; 0.3.2'ye girecek ilk kullanıcıya görünen değişiklik o.
+  (artık engelsiz: `forgelore@0.3.2` `mcpName` taşıyor, `server.json` 0.3.2;
+  kullanıcı org'da `admin` yani Owner; `mcp-publisher login github` cihaz
+  akışı org ad alanını hiç veremiyor, registry#1468, bu yüzden `--token` ile
+  `read:org` PAT ya da Actions OIDC), Claude Code plugin pazarı başvurusu.
 - **Faz 19 bekliyor:** önce gerçek işten birkaç sıkıştırma özetine bakılmalı
   (PostCompact artık onları aday olarak topluyor).
 - `[SEN]` **Qwen Code yakalaması.** `npm install -g @qwen-code/qwen-code`,
@@ -95,7 +96,5 @@ kaynakları `ilerleme.md`'nin aynı tarihli bölümünde, doğrulanmamış.
 Kod tarafında Claude'un sırada işi yok; kalan her şey kullanıcı adımı ya da
 veri bekliyor. Önce: bu depoda bir–iki hafta normal çalış (Faz 17 adım 4),
 sonra `forgelore report` ve Faz 18 kararı. Aynı sürede biriken sıkıştırma
-özetleri Faz 19'u karara bağlar. Bir sonraki sürüm (0.3.2) `mcpName`'i
-npm'e taşır; registry yayını ondan sonra. 0.3.2 yalnız bunun için
-çıkarılmayacak, bir sonraki gerçek değişiklikle birlikte çıkacak (13 Aralık
-2026 kararı).
+özetleri Faz 19'u karara bağlar. MCP registry yayını artık yalnız kullanıcının
+token'lı `mcp-publisher publish` adımını bekliyor.
