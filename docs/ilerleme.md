@@ -5278,3 +5278,16 @@ yorumuyla kabul etti (şirket belirtmeden).
 
 Açık: Windows'ta winget validate/install ve scoop install denemesi, sonra
 `gh pr ready`; birleşince README/siteye winget ve scoop satırları.
+
+## 2026-12-13 — MCP registry adımları
+
+registry belgeleri (quickstart, authentication, github-actions, package-types
+.mdx) okundu. `mcp-publisher login github` cihaz akışı bir GitHub App kullanıcı
+token'ı veriyor, org üyeliğini okuyamıyor; org ad alanına kimse bu yolla
+yayımlayamıyor (registry#1468). Yollar: `login github --token` ile yalnız
+`read:org` yetkili klasik PAT, ya da Actions'ta `login github-oidc`
+(`id-token: write`). Yetkisiz token sessizce yalnız kişisel ad alanını verir.
+Kullanıcının `forgeprint`'teki rolü `admin` (Owner). `forgelore@0.3.1`'de
+`mcpName` yok, doğrulandı; yayın 0.3.2'yi bekliyor. Kullanıcı 0.3.2'yi yalnız
+bunun için çıkarmamayı ikinci kez onayladı. İleride `npm.yml`'e npm yayınından
+sonra bir OIDC adımı eklenebilir; sorulmadan eklenmedi.

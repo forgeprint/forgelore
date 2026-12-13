@@ -74,8 +74,11 @@ kaynakları `ilerleme.md`'nin aynı tarihli bölümünde, doğrulanmamış.
   işaretlemek, `gh pr ready`.
 - `[SEN]` **Faz 15'in kalanı.** Yukarıdaki iki Windows denemesi, temiz bir
   makinede (Linux ya da Intel Mac) `brew install`, MCP registry yayını
-  (0.3.2'den sonra; org Owner, OIDC ya da `read:org` PAT), Claude Code plugin
-  pazarı başvurusu.
+  (0.3.2'den sonra; kullanıcı org'da `admin` yani Owner; `mcp-publisher login
+  github` cihaz akışı org ad alanını hiç veremiyor, registry#1468, bu yüzden
+  `--token` ile `read:org` PAT ya da Actions OIDC), Claude Code plugin pazarı
+  başvurusu. 0.3.2 yalnız registry için çıkarılmayacak (13 Aralık, ikinci kez
+  onaylandı).
 - **Faz 19 bekliyor:** önce gerçek işten birkaç sıkıştırma özetine bakılmalı
   (PostCompact artık onları aday olarak topluyor).
 - `[SEN]` **Qwen Code yakalaması.** `npm install -g @qwen-code/qwen-code`,
