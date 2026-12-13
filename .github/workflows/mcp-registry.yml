@@ -1,0 +1,57 @@
+name: MCP Registry
+
+# Lists Forgelore in the MCP Registry as io.github.forgeprint/forgelore.
+#
+# Run by hand, after the npm workflow has published the version that
+# server.json names: the registry checks that the npm package carries an
+# mcpName equal to the server's name, so the package has to exist first.
+#
+# From Actions rather than a laptop because a GitHub organisation namespace
+# needs a credential that can read the publisher's org role. The interactive
+# `mcp-publisher login github` flow cannot (modelcontextprotocol/registry#1468);
+# the OIDC token this job gets can, and no personal token has to exist.
+# Source: modelcontextprotocol/registry docs/modelcontextprotocol-io/github-actions.mdx
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    env:
+      # Bumping means replacing both lines, the checksum taken from the
+      # release's own registry_<version>_checksums.txt.
+      MCP_PUBLISHER_VERSION: "1.8.26"
+      MCP_PUBLISHER_SHA256: "0236fbded8db89b856ac1497158895350e29343e57d6106647ee30cd570af2e6"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # The registry would refuse a version npm does not have, or a package
+      # without mcpName, but it says so less plainly than this does.
+      - name: Check npm has the version server.json names
+        run: |
+          version=$(node -p 'require("./server.json").version')
+          name=$(node -p 'require("./server.json").name')
+          got=$(npm view "forgelore@$version" mcpName 2>/dev/null || true)
+          if [ "$got" != "$name" ]; then
+            echo "::error::forgelore@$version on npm has mcpName '$got', want '$name'"
+            exit 1
+          fi
+          echo "forgelore@$version carries mcpName $name"
+
+      - name: Install mcp-publisher, checksum verified
+        run: |
+          tarball=mcp-publisher_linux_amd64.tar.gz
+          curl -fsSLO "https://github.com/modelcontextprotocol/registry/releases/download/v${MCP_PUBLISHER_VERSION}/$tarball"
+          echo "${MCP_PUBLISHER_SHA256}  $tarball" | sha256sum -c -
+          tar xzf "$tarball" mcp-publisher
+          ./mcp-publisher --version
+
+      - name: Authenticate to the registry
+        run: ./mcp-publisher login github-oidc
+
+      - name: Publish
+        run: ./mcp-publisher publish
