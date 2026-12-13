@@ -76,11 +76,14 @@ kaynakları `ilerleme.md`'nin aynı tarihli bölümünde, doğrulanmamış.
   işaretlemek, `gh pr ready`. PR 0.3.1 için; 0.3.2 ayrı bir PR olur (PR başına
   tek sürüm), `dist/packaging/winget/.../0.3.2` hazır.
 - `[SEN]` **Faz 15'in kalanı.** Yukarıdaki iki Windows denemesi, temiz bir
-  makinede (Linux ya da Intel Mac) `brew install`, MCP registry yayını
-  (artık engelsiz: `forgelore@0.3.2` `mcpName` taşıyor, `server.json` 0.3.2;
-  kullanıcı org'da `admin` yani Owner; `mcp-publisher login github` cihaz
-  akışı org ad alanını hiç veremiyor, registry#1468, bu yüzden `--token` ile
-  `read:org` PAT ya da Actions OIDC), Claude Code plugin pazarı başvurusu.
+  makinede (Linux ya da Intel Mac) `brew install`, Claude Code plugin pazarı
+  başvurusu.
+- **MCP Registry'de yayında** (2026-12-13): `io.github.forgeprint/forgelore`
+  0.3.2, durum `active` (registry API `v0.1/servers?search=`). Yayım
+  `.github/workflows/mcp-registry.yml` ile, elle tetiklenir, OIDC; çalıştırma
+  49114074073. Her sürümde npm bittikten sonra `gh workflow run
+  mcp-registry.yml`. Yerelde token yolu üç kez takıldı (boş `read -s`
+  cihaz akışına düşüyor), o yüzden bırakıldı.
 - **Faz 19 bekliyor:** önce gerçek işten birkaç sıkıştırma özetine bakılmalı
   (PostCompact artık onları aday olarak topluyor).
 - `[SEN]` **Qwen Code yakalaması.** `npm install -g @qwen-code/qwen-code`,
@@ -96,5 +99,4 @@ kaynakları `ilerleme.md`'nin aynı tarihli bölümünde, doğrulanmamış.
 Kod tarafında Claude'un sırada işi yok; kalan her şey kullanıcı adımı ya da
 veri bekliyor. Önce: bu depoda bir–iki hafta normal çalış (Faz 17 adım 4),
 sonra `forgelore report` ve Faz 18 kararı. Aynı sürede biriken sıkıştırma
-özetleri Faz 19'u karara bağlar. MCP registry yayını artık yalnız kullanıcının
-token'lı `mcp-publisher publish` adımını bekliyor.
+özetleri Faz 19'u karara bağlar.

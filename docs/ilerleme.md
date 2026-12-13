@@ -5319,3 +5319,19 @@ sürüm); 0.3.2 manifestleri `dist/packaging`'de.
 
 İçerik: maskeleyicide ayar sözcükleri, Homebrew, `mcpName`, `manifests.sh`.
 Açık: MCP registry yayını (kullanıcı, `read:org` token), Windows denemeleri.
+
+## 2026-12-13 — MCP Registry yayını, Actions'tan
+
+Kullanıcı yerelde `mcp-publisher` ile denedi, iki kez 403 aldı: `read -s`
+token beklerken boş Enter `login github --token ""` yapıyor ve araç sessizce
+cihaz akışına düşüyor, o akış org rolünü okuyamıyor. Bir denemede token
+sohbete yapıştırıldı; kullanılmadı, silinmesi söylendi. Bir denemede 401
+(token geçersiz). Yerine `.github/workflows/mcp-registry.yml` yazıldı:
+`workflow_dispatch`, `id-token: write`, npm'de `server.json` sürümünün
+`mcpName`'i taşıdığını denetler, `mcp-publisher` 1.8.26'yı sabit sha256 ile
+indirir (registry_1.8.26_checksums.txt), `login github-oidc`, `publish`
+(4e491d7). Çalıştırma 49114074073: `✓ Server io.github.forgeprint/forgelore
+version 0.3.2`. Registry API `active` diyor.
+
+Bu makinede `~/.local/bin/mcp-publisher` (1.8.1, Ekim) Homebrew'un 1.8.26'sını
+gölgeliyor; dokunulmadı.
