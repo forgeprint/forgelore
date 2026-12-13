@@ -16,7 +16,7 @@
 #             per unpack_strategy/uncompressed.rb, and needs chmod)
 #   Scoop     github.com/ScoopInstaller/Scoop/wiki/App-Manifests
 #   winget    github.com/microsoft/winget-pkgs/blob/master/doc/Authoring.md
-#             (multi-file only; portable; manifest 1.12.0)
+#             (multi-file only; portable; manifest 1.28.0, which the winget-pkgs PR template asks for)
 #   Registry  static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -131,7 +131,7 @@ cat > "$out/scoop/forgelore.json" <<EOF
 EOF
 
 w="$out/winget/manifests/f/Forgeprint/Forgelore/$version"
-mv=1.12.0
+mv=1.28.0
 cat > "$w/Forgeprint.Forgelore.yaml" <<EOF
 # yaml-language-server: \$schema=https://aka.ms/winget-manifest.version.$mv.schema.json
 PackageIdentifier: Forgeprint.Forgelore
@@ -145,8 +145,8 @@ cat > "$w/Forgeprint.Forgelore.locale.en-US.yaml" <<EOF
 PackageIdentifier: Forgeprint.Forgelore
 PackageVersion: $version
 PackageLocale: en-US
-Publisher: forgeprint
-PackageName: forgelore
+Publisher: Forgeprint
+PackageName: Forgelore
 PackageUrl: https://github.com/forgeprint/forgelore
 License: Apache-2.0
 LicenseUrl: https://github.com/forgeprint/forgelore/blob/main/LICENSE
