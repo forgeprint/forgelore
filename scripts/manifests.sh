@@ -65,7 +65,6 @@ cat > "$out/homebrew/forgelore.rb" <<EOF
 class Forgelore < Formula
   desc "Local-first, team-shared memory for coding agents"
   homepage "https://github.com/forgeprint/forgelore"
-  version "$version"
   license "Apache-2.0"
 
   on_macos do

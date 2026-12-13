@@ -5233,3 +5233,21 @@ yok; npm `latest` 0.3.1.
 `mcpName` npm'e ulaşsın diye ayrı bir 0.3.2 çıkarılmayacak; bir sonraki gerçek
 değişiklikle birlikte çıkacak. Registry yayını zaten org Owner adımına bağlı,
 erken sürümün bir getirisi yok. Kullanıcı öneriyi onayladı.
+
+## 2026-12-13 — Homebrew tap
+
+Kullanıcı `forgeprint/homebrew-tap` deposunu açtı, `manifests.sh`'in ürettiği
+formülü `Formula/forgelore.rb` olarak koydu (4b8b6ea). Bu makineye Homebrew
+7.0.21 kuruldu (ilk denemede portable Ruby indirmesi HTTP/2 hatasıyla koptu,
+`brew update --force` ikinci denemede bitti). `install.sh` kopyası
+`~/.local/bin/forgelore.install-sh` olarak kenara alındı ki PATH'te önde
+durmasın.
+
+`brew install forgeprint/tap/forgelore` → `/opt/homebrew/bin/forgelore`,
+`forgelore v0.3.1 darwin/arm64 go1.26.12`; `brew test` geçti. `brew audit
+--tap` bir sorun buldu: `version 0.3.1` satırı URL'den okunan sürümle aynı,
+gereksiz. `manifests.sh`'ten o satır çıkarıldı, tap'a 2bf4de5 olarak gitti,
+audit temiz. README ve siteye `brew install` satırı eklendi.
+
+Açık: Scoop bucket, temiz makinede (Linux/Intel) brew denemesi, winget PR,
+MCP registry (0.3.2 sonrası), plugin pazarı.

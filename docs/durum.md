@@ -56,9 +56,14 @@ kaynakları `ilerleme.md`'nin aynı tarihli bölümünde, doğrulanmamış.
 - **v0.3.0 yayında.** Mevcut kurulumlarda eski `local/candidates.jsonl` ve oturum durumu
   maskesiz kalabilir; bir sonraki `review` yazımında maskelenir, taşıma
   yok.
-- `[SEN]` **Faz 15 yayımları.** Tap/bucket depoları açmak ve
-  `dist/packaging/`'i koymak (`./scripts/manifests.sh v0.3.1`), winget-pkgs
-  PR'ı, MCP registry yayını (0.3.2'den sonra; org Owner, OIDC ya da
+- **Homebrew tap yayında** (2026-12-13): `forgeprint/homebrew-tap`,
+  `brew install forgeprint/tap/forgelore` bu makinede v0.3.1 kurdu, `brew
+  test` geçti, `brew audit --tap forgeprint/tap` temiz. Bu makinedeki
+  `forgelore` artık `/opt/homebrew/bin`'den; eski `install.sh` kopyası
+  `~/.local/bin/forgelore.install-sh` adıyla duruyor. Her sürümde
+  `./scripts/manifests.sh vX.Y.Z` çıktısındaki formül tap deposuna konur.
+- `[SEN]` **Faz 15'in kalanı.** Scoop bucket deposu, temiz bir makinede
+  (Linux ya da Intel Mac) `brew install`, winget-pkgs PR'ı, MCP registry yayını (0.3.2'den sonra; org Owner, OIDC ya da
   `read:org` PAT), Claude Code plugin pazarı başvurusu.
 - **Faz 19 bekliyor:** önce gerçek işten birkaç sıkıştırma özetine bakılmalı
   (PostCompact artık onları aday olarak topluyor).

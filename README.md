@@ -114,6 +114,12 @@ no postinstall script, nothing downloaded at install time, so
 npm install -g forgelore
 ```
 
+Or through Homebrew, on macOS or Linux:
+
+```sh
+brew install forgeprint/tap/forgelore
+```
+
 To build it yourself instead, `./scripts/build.sh` puts a binary in `dist/`.
 
 ### Checking where a binary came from
