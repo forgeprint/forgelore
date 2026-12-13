@@ -63,9 +63,19 @@ kaynakları `ilerleme.md`'nin aynı tarihli bölümünde, doğrulanmamış.
   bağlantı (uygulamanın PATH'inde `/opt/homebrew/bin` yok, hook'lar onu
   bulsun diye); eski `install.sh` kopyası `~/.local/bin/forgelore.install-sh`. Her sürümde
   `./scripts/manifests.sh vX.Y.Z` çıktısındaki formül tap deposuna konur.
-- `[SEN]` **Faz 15'in kalanı.** Scoop bucket deposu, temiz bir makinede
-  (Linux ya da Intel Mac) `brew install`, winget-pkgs PR'ı, MCP registry yayını (0.3.2'den sonra; org Owner, OIDC ya da
-  `read:org` PAT), Claude Code plugin pazarı başvurusu.
+- **Scoop bucket yayında** (2026-12-13): `forgeprint/scoop-bucket`,
+  `bucket/forgelore.json` (c1d2be8); hash'ler v0.3.1 `SHA256SUMS` ile aynı.
+  Windows'ta `scoop install` henüz denenmedi; README/site satırı o denemeyi
+  bekliyor.
+- **winget PR'ı taslak:** microsoft/winget-pkgs#505318 (fork
+  `aliosmanmho/winget-pkgs`, branch `forgeprint-forgelore-0.3.1`). Manifestler
+  şablonun istediği 1.28.0 şemasında. CLA `agree` yorumu yazıldı. Kalan:
+  Windows'ta `winget validate` + `winget install --manifest`, kutuları
+  işaretlemek, `gh pr ready`.
+- `[SEN]` **Faz 15'in kalanı.** Yukarıdaki iki Windows denemesi, temiz bir
+  makinede (Linux ya da Intel Mac) `brew install`, MCP registry yayını
+  (0.3.2'den sonra; org Owner, OIDC ya da `read:org` PAT), Claude Code plugin
+  pazarı başvurusu.
 - **Faz 19 bekliyor:** önce gerçek işten birkaç sıkıştırma özetine bakılmalı
   (PostCompact artık onları aday olarak topluyor).
 - `[SEN]` **Qwen Code yakalaması.** `npm install -g @qwen-code/qwen-code`,

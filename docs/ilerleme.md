@@ -5256,3 +5256,25 @@ Ajan hook'ları ve git pre-commit uygulamanın PATH'iyle çalışıyor, orada
 `/opt/homebrew/bin` yok; `forgelore` bulunamadı. `~/.local/bin/forgelore` →
 `/opt/homebrew/bin/forgelore` sembolik bağlantısı açıldı, `brew upgrade` onu
 da izler.
+
+## 2026-12-13 — Scoop bucket ve winget PR'ı
+
+Kullanıcı `forgeprint/scoop-bucket`'ı açtı, `bucket/forgelore.json` koydu
+(c1d2be8). Yayımdaki iki Windows hash'i `SHA256SUMS` ile karşılaştırıldı, aynı.
+Scoop yalnız Windows'ta çalıştığı için kurulum henüz denenmedi.
+
+winget-pkgs'in PR şablonu 1.28 şemasını istiyor (doc/manifest/schema'da
+1.28.0 en yenisi; GitHub.cli 2.106.1 de 1.28.0 kullanıyor). 1.28 şemasında
+`portable` ve `Commands` duruyor, zorunlu alanlar bizimkilerle aynı.
+`manifests.sh` 1.28.0'a çekildi, Publisher/PackageName `Forgeprint`/`Forgelore`
+oldu (a7f0810). PR gövdesi `dist/packaging/winget/PR.md`'de, şablonun aynısı.
+Kaynaklar: winget-pkgs CONTRIBUTING.md, doc/README.md, doc/FirstContribution.md,
+.github/PULL_REQUEST_TEMPLATE.md.
+
+Kullanıcı fork'ladı, sparse klonladı (yeni yayıncının klasörü olmadığından
+`manifests/f` elle açılmak zorunda), gönderdi ve taslak PR açtı:
+microsoft/winget-pkgs#505318. CLA'yı `@microsoft-github-policy-service agree`
+yorumuyla kabul etti (şirket belirtmeden).
+
+Açık: Windows'ta winget validate/install ve scoop install denemesi, sonra
+`gh pr ready`; birleşince README/siteye winget ve scoop satırları.
