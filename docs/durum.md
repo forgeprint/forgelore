@@ -59,8 +59,9 @@ kaynakları `ilerleme.md`'nin aynı tarihli bölümünde, doğrulanmamış.
 - **Homebrew tap yayında** (2026-12-13): `forgeprint/homebrew-tap`,
   `brew install forgeprint/tap/forgelore` bu makinede v0.3.1 kurdu, `brew
   test` geçti, `brew audit --tap forgeprint/tap` temiz. Bu makinedeki
-  `forgelore` artık `/opt/homebrew/bin`'den; eski `install.sh` kopyası
-  `~/.local/bin/forgelore.install-sh` adıyla duruyor. Her sürümde
+  `forgelore` artık Homebrew'un: `~/.local/bin/forgelore` ona bir sembolik
+  bağlantı (uygulamanın PATH'inde `/opt/homebrew/bin` yok, hook'lar onu
+  bulsun diye); eski `install.sh` kopyası `~/.local/bin/forgelore.install-sh`. Her sürümde
   `./scripts/manifests.sh vX.Y.Z` çıktısındaki formül tap deposuna konur.
 - `[SEN]` **Faz 15'in kalanı.** Scoop bucket deposu, temiz bir makinede
   (Linux ya da Intel Mac) `brew install`, winget-pkgs PR'ı, MCP registry yayını (0.3.2'den sonra; org Owner, OIDC ya da
