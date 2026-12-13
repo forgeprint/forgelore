@@ -12,7 +12,7 @@ yazma.
 | | |
 |---|---|
 | Son sürüm | **v0.3.2**: GitHub "Latest" ve npm `latest`, yedi paket, sarmalayıcıda `mcpName` (13 Aralık; `gh release view`, kayıt defterine `curl`). Taslak yok (v0.1.11 taslağı silindi, etiketi duruyor) |
-| Kurulu ikili | `forgelore v0.3.1 darwin/arm64 go1.26.12` (`forgelore --version`, 12 Aralık) |
+| Kurulu ikili | `forgelore v0.3.2 darwin/arm64 go1.26.12`, Homebrew tap'ından (`brew upgrade`, `brew test` geçti, audit temiz; `forgelore --version`, 13 Aralık) |
 | Kayıt şeması | 1 (`docs/record-format.md`) |
 | Eşleme formatı | 2: `claude-code` ve `codex-cli`; diğer üçü 1 (`internal/agent/mappings/*.json`) |
 | Ajanlar, doğrulanan → yayımlanan | Claude Code 2.1.337 **güncel** · Copilot CLI 1.0.121 **güncel** · Gemini CLI 0.62.0 → 0.72.0 · Cursor (Grok Build) 2026.12.04 **güncel** · Codex CLI 0.174.0 **güncel** (`./scripts/drift-versions.sh`) |
