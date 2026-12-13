@@ -1,9 +1,46 @@
 # Forgelore as a Claude Code plugin
 
-This directory is the plugin. It carries no binary: a plugin with a `bin/`
-directory is not installable from claude.ai, so `forgelore` has to be on your
-`PATH` already. Build it with `./scripts/build.sh` and put `dist/forgelore`
-somewhere on your path.
+Forgelore is local-first, team-shared memory for coding agents. It remembers
+fixes and dead ends, and injects one only when the same error comes back.
+This directory is the Claude Code plugin that wires its hooks up.
+
+## Installing
+
+The plugin carries no binary: a plugin with a `bin/` directory is not
+installable from claude.ai. Install the `forgelore` program first, by any one
+of these, so that it is on your `PATH`:
+
+```sh
+npm install -g forgelore
+brew install forgeprint/tap/forgelore
+curl -fsSL https://raw.githubusercontent.com/forgeprint/forgelore/main/scripts/install.sh | bash
+```
+
+Then the plugin:
+
+```
+/plugin install forgelore --marketplace forgeprint/forgeprint
+```
+
+Without the program the hooks find nothing to run and the session carries on
+as if the plugin were not there.
+
+## What it does with your data
+
+Forgelore itself makes no network calls and holds no API key. Records live
+in `.forgelore/` in your repository, with its index and measurement ledger
+beside them. A record you mark `team` is shared only if you commit it, and it
+is masked for credentials and scanned again before it can be committed.
+Nothing is recorded without you accepting it with `forgelore review`.
+
+One feature can send text off the machine, and it is off by default:
+distillation, which asks your own agent's CLI (`claude -p` for Claude Code)
+to write a one-line title for a session's work. When you turn it on, that
+session material goes to the CLI you are already signed in to, and from there
+to its model provider, as any prompt you type would. `forgelore doctor` says
+whether it is on (`distill.enabled`).
+
+## Hooks
 
 The hooks it registers, and why each one:
 
