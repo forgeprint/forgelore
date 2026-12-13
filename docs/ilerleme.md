@@ -5251,3 +5251,8 @@ audit temiz. README ve siteye `brew install` satırı eklendi.
 
 Açık: Scoop bucket, temiz makinede (Linux/Intel) brew denemesi, winget PR,
 MCP registry (0.3.2 sonrası), plugin pazarı.
+
+Ajan hook'ları ve git pre-commit uygulamanın PATH'iyle çalışıyor, orada
+`/opt/homebrew/bin` yok; `forgelore` bulunamadı. `~/.local/bin/forgelore` →
+`/opt/homebrew/bin/forgelore` sembolik bağlantısı açıldı, `brew upgrade` onu
+da izler.
