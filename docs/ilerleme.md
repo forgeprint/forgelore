@@ -5346,3 +5346,16 @@ forgeprint/forgeprint`) ve veri bölümü (ağ çağrısı yok; varsayılan kapa
 distillation açılırsa ajan CLI'ı üzerinden sağlayıcıya gider) eklendi
 (4f6c77f). Portal yerleşik tarayıcıda boş açıldı (giriş yok gibi); form
 doldurulmadı. Compliance onayları kullanıcının.
+
+## 2026-12-14 — Claude dizini: Verified gerekiyor, bırakıldı
+
+Portal kullanıcının Chrome'unda açıldı (önceki boş sayfa geçti).
+`forgeprint/forgelore/tree/main/plugin` doğrulandı (main @ 46ecdcd, 7 check):
+1 engelleyici — "Hooks of type command accepted only from Verified
+organizations"; tür değiştirmek kuralı aşmıyor, plugin'in tamamı hook. 2 uyarı:
+ikon yok; README'de indir-ve-çalıştır (`curl … | bash`). Bilgi: hook komutu
+dosya yerine kabuk metni. Verified sayfası (Help and appeals): ücretli plan +
+DNS TXT ile kanıtlanmış alan adı; bir Anthropic çalışanı yasal adın ve sitenin
+alan adıyla eşleştiğine bakıyor ("a real company"). `forgeprint` yalnız
+`github.io`'da. Kullanıcı dizini şimdilik bıraktı; kendi pazarımız
+(`forgeprint/forgeprint`, `git-subdir` girdisi) yeterli.

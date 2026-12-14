@@ -76,8 +76,15 @@ kaynakları `ilerleme.md`'nin aynı tarihli bölümünde, doğrulanmamış.
   işaretlemek, `gh pr ready`. PR 0.3.1 için; 0.3.2 ayrı bir PR olur (PR başına
   tek sürüm), `dist/packaging/winget/.../0.3.2` hazır.
 - `[SEN]` **Faz 15'in kalanı.** Yukarıdaki iki Windows denemesi, temiz bir
-  makinede (Linux ya da Intel Mac) `brew install`, Claude Code plugin pazarı
-  başvurusu.
+  makinede (Linux ya da Intel Mac) `brew install`.
+- **Claude dizini bırakıldı** (2026-12-14, kullanıcı kararı): portal
+  `command` hook'larını yalnız Verified organizasyonlardan alıyor (engelleyici;
+  plugin'in tamamı hook). Verified için DNS TXT ile kanıtlanmış kendi alan adı
+  ve Anthropic'in eşleştirdiği yasal ad + web sitesi gerekiyor; `forgeprint`'in
+  alan adı yok (`github.io`). Plugin kendi pazarımızdan kurulur:
+  `/plugin install forgelore --marketplace forgeprint/forgeprint`. Alan adı
+  olursa: ikon (`.claude-plugin/icon.png`, ilk kayıtta alınır) ve plugin
+  README'sinden `curl | bash` satırı (uyarı) ele alınır.
 - **MCP Registry'de yayında** (2026-12-13): `io.github.forgeprint/forgelore`
   0.3.2, durum `active` (registry API `v0.1/servers?search=`). Yayım
   `.github/workflows/mcp-registry.yml` ile, elle tetiklenir, OIDC; çalıştırma
