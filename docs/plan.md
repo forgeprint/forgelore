@@ -740,6 +740,50 @@ davranış aynı.
 
 ---
 
+### Faz 20 — Yayımlanan ölçüm: eşli kıyaslama
+
+**Amaç:** "Tasarruf sağlıyor mu?" sorusuna yöntemi, ham satırları ve
+dökümleriyle yayımlanmış bir cevap vermek; cevap "fark görülmedi" olsa da.
+README'deki iddia bu sonuca bağlanır. ADR-0033. Faz 17–19'dan bağımsız:
+onlar çıktıyı kısaltmanın değerini sorar, bu hatırlamanın.
+
+Dayanağı 2026-12-14 araştırması (`ilerleme.md`): ürün ölçtüğünü söylüyor
+ama yayımlanmış rakamı yok; defter otuz günde altı arama gördü.
+
+Durum (2026-12-22): yöntem belgesi (`docs/measurement-method.md`), betik
+(`scripts/bench-recall.sh`) ve sayaç düzeltmesi main'de. Altı çiftlik haiku
+denemesi yalnız boyutlandırmaydı, hiçbir sonuca katılmaz.
+
+Adımlar:
+1. `[CLAUDE]` Betiğin varsayılan çıktı klasörünü `dist/` dışına al
+   (`release.sh` `dist/`'i siler); deneme satırlarını taşı.
+2. `[CLAUDE]` v0.3.3: tekrar eden hata sayacının düzeltmesi. `[SEN]` taslağı
+   yayımla.
+3. `[CLAUDE]` İkinci görev: ipucu olmadan da çözülebilen, ama cevabı hatanın
+   gösterdiği dosyada olmayan. Görev kümesi, modeller (haiku ve sonnet, ayrı
+   raporlanır) ve çift sayısı (görev × model başına 10) yöntem belgesine
+   yazılır ve koşudan önce commit edilir. Belgeye eklenir: yarıda kesilen
+   koşunun maliyeti alt sınırdır.
+4. `[CLAUDE]` Ölçülmemiş her hücrede bir çiftlik boyutlandırma koşusu;
+   açıklanır, sonuca katılmaz. Koşu sayısı ve tahmini maliyet sunulur.
+5. `[SEN]` Sayılacak koşuyu rakamları görerek onayla. `[CLAUDE]` temiz
+   commit'ten koş.
+6. `[CLAUDE]` Sonucu satırları, ortamı ve dökümleriyle yayımla; README'den
+   yöntem belgesine bağ ver, başlığı sonuca göre yaz; `CLAUDE.md` komut
+   listesine betiği ekle.
+
+Sorulacaklar:
+- Yayımlanan dökümler nerede durur: depoda mı, release eki olarak mı?
+  Boyutuna bağlı.
+- Sonuç "fark görülmedi" çıkarsa README başlığı ne der?
+
+Kabul kriterleri: Sayılacak koşudan önce görev kümesi, model ve çift sayısı
+commit edilmiş; yayımlanan her rakamın satırı ve dökümü erişilebilir;
+başarısız koşular sonuçta duruyor; her kolun çözdüğü koşu sayısı maliyetin
+yanında; README yayımlanmış sonuçtan fazlasını söylemiyor.
+
+---
+
 ## 5. Kullanıcıya ait işlerin özeti
 
 | Faz | Senin yapacakların |
@@ -761,6 +805,7 @@ davranış aynı.
 | 17 | Gölge ölçümle bir–iki hafta çalışmak |
 | 18 | A/B açıkken gerçek kullanım (Faz 17 "değer" derse) |
 | 19 | Gerçek bir sıkıştırmada denemek |
+| 20 | v0.3.3 taslağını yayımlamak, sayılacak koşuyu onaylamak |
 
 ---
 
