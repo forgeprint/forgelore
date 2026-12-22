@@ -4,8 +4,8 @@ Bu dosya **her adımın sonunda üzerine yazılır**: işler şu an nerede, sır
 var. Biten işin anlatısı burada durmaz; o `ilerleme.md`'de (kronolojik, yalnız
 eklenir) ve ilgili `adr/` kaydındadır. Bir madde kapandığında buradan silinir.
 
-Son güncelleme: **2026-12-20**, Sırada ne var (F1: ölçüm yöntemi); Plan, Açık
-işler ve kayıt sayısı 2026-12-11.
+Son güncelleme: **2026-12-22**, Plan'a Faz 20 ve Sırada ne var; Açık işler ve
+kayıt sayısı 2026-12-11.
 Tablo 2026-12-06'da kaynağından ölçüldü (kaynak parantez içinde) ve o günden
 beri yeniden koşulmadı. Bir satırı güncellerken kaynağı yeniden koş, ezberden
 yazma.
@@ -47,6 +47,7 @@ gerekçe `ilerleme.md`'nin aynı tarihli bölümünde):
 | 17 | Gölge ölçüm: araç çıktısının boyutu deftere | **adım 1–3 bitti** (ADR-0032 ek); kalan `[SEN]` 1–2 hafta kullanım, bu makinede Homebrew'dan kurulu sürümde açık |
 | 18 | Büyük Bash çıktısını kısaltma (yalnız Claude Code) | Faz 17 "değer" demeden başlamaz |
 | 19 | Sıkıştırmadan sonra açık hataları geri verme | adım 1'in yakalaması bitti; adım 2–4 gerçek özetlere bakılmasını bekliyor |
+| 20 | Yayımlanan ölçüm: eşli kıyaslama (ADR-0033) | yöntem belgesi, betik ve sayaç düzeltmesi main'de; sıradaki adım 1 (çıktı klasörünü `dist/` dışına almak) |
 
 Faz 17–19 2026-12-11'de context-mode incelemesinden eklendi; rakamlar ve
 kaynakları `ilerleme.md`'nin aynı tarihli bölümünde, doğrulanmamış.
@@ -104,23 +105,25 @@ kaynakları `ilerleme.md`'nin aynı tarihli bölümünde, doğrulanmamış.
 
 ## Sırada ne var
 
-Kod tarafında Claude'un sırada işi yok; kalan her şey kullanıcı adımı ya da
-veri bekliyor. Önce: bu depoda bir–iki hafta normal çalış (Faz 17 adım 4),
-sonra `forgelore report` ve Faz 18 kararı. Aynı sürede biriken sıkıştırma
-özetleri Faz 19'u karara bağlar.
+**Faz 20** (`plan.md`, ADR-0033; kararlar `ilerleme.md`'nin 2026-12-22
+bölümünde). Sayaç düzeltmesi, yöntem belgesi ve betik main'de ve push
+edildi (`02fac85`, CI yeşil). Faz 20'nin hiçbir adımı başlamadı. Sıra:
+
+1. Betiğin çıktı klasörünü `dist/` dışına al, deneme satırlarını taşı
+   (`release.sh` `dist/`'i siler; v0.3.3'ten önce şart).
+2. v0.3.3 (sayaç düzeltmesi; yayındaki v0.3.2 raporda yanlış rakam
+   gösteriyor). Taslağı yayımlamak `[SEN]`.
+3. İkinci görev; görev kümesi, modeller (haiku, sonnet) ve çift sayısı
+   (hücre başına 10) yöntem belgesine yazılıp commit edilir.
+4. Boyutlandırma koşuları (9 koşu, tavan 4,50 $), sonra `[SEN]` onayıyla
+   sayılacak koşu (84 koşu; koşu başına tavan 0,50 $, yani en kötü durumda
+   42 $; tavan tahmin değil).
+5. Sonuç yayımlanır; README başlığı ancak o zaman değişir.
+
+Bundan bağımsız, veri bekleyenler: bu depoda bir–iki hafta normal çalış
+(Faz 17 adım 4), sonra `forgelore report` ve Faz 18 kararı. Aynı sürede
+biriken sıkıştırma özetleri Faz 19'u karara bağlar.
 
 2026-12-14 araştırma raporu (`reports/Forgeprint projeleri için yenilik
-fikirleri.md`, yalnız bu makinede) öneri listesi verdi. İlki, F1 (ölçüm
-yöntemini yayımlamak), 2026-12-20'de başladı ve **commit edilmedi**:
-
-- `forgelore report`'un "tekrar eden hata" sayacı düzeltildi (çıktı boyutu
-  satırlarını tekrar sayıyordu; v0.3.2'de yayında). Yama sürümü kararı açık.
-- `docs/measurement-method.md` ve `scripts/bench-recall.sh` yazıldı; betik
-  `ci.sh` dışında, oturum açmış `claude` ister ve para harcar.
-- Pilot (haiku, 6 çift) koştu; yayımlanacak sonuç değil. Rakamlar ve sınırlar
-  `ilerleme.md`'nin 2026-12-20 bölümünde.
-
-Kullanıcıdan beklenen dört karar: koşuların modeli ve bütçesi; sayaç
-düzeltmesi için yama sürümü; README başlığının ne zaman değişeceği; işin
-`plan.md`'ye faz olarak (ADR ile) girip girmeyeceği. Ayrıca: daha zor bir
-görev eklenip eklenmeyeceği. Bunlar gelmeden adım 4 (sonucu yayımlama) yok.
+fikirleri.md`, yalnız bu makinede) Faz 20'nin dayanağı; diğer önerileri
+plana girmedi.

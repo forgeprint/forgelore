@@ -5456,3 +5456,53 @@ Açık kalanlar: daha zor ve önceden kararlaştırılmış ikinci/üçüncü bi
 (düzeltmesi depoda olmayan türden) eklenmeli mi; hangi modelle kaç çift;
 `CLAUDE.md`'nin komut listesine `bench-recall.sh` satırı (dokunulmadı);
 README'den yöntem belgesine bağlantı ve başlık (adım 4).
+
+## 2026-12-22 — Faz 20 ve ADR-0033: F1'in kararları
+
+2026-12-20'nin altı dosyası üç commit olarak main'e girdi ve push edildi
+(`db72413` sayaç düzeltmesi, `eeb3a33` yöntem belgesi ve betik, `02fac85`
+notlar); `02fac85` için CI yeşil (koşu 51084556597, dört iş).
+
+Kullanıcı beş kararı öneriye bıraktı ve öneriyi onayladı:
+
+1. **Faz ve ADR:** `plan.md`'ye Faz 20, yanında ADR-0033 (bu adım).
+2. **Daha zor görev:** bir tane; ipucu olmadan da çözülebilen, cevabı
+   hatanın gösterdiği dosyada olmayan. İpuçsuz çözülemeyen görev eklenmez:
+   yalnızca ipucunun bilgi taşıdığını gösterir.
+3. **Model, çift, bütçe:** haiku ve sonnet, ayrı raporlanır; görev × model
+   başına 10 çift. Hücre başına 21 koşu (10 çift × 2 + ısınma), dört hücrede
+   84. Koşu başına tavan `--max-budget-usd 0.50`. Sayılacak koşu, ölçülmemiş
+   hücrelerde birer çiftlik boyutlandırmadan sonra rakamlar görülerek ayrıca
+   onaylanır.
+4. **v0.3.3:** evet, sayaç düzeltmesi için.
+5. **README başlığı:** sonuçtan sonra.
+
+Çift sayısının dayanağı pilotun eşli yayılımı (`dist/bench/pilot-haiku-1`,
+6 çift): maliyet farkının standart sapması 0,00047 $, ortalaması 0,00079 $.
+10 çiftle görülebilecek en küçük fark kabaca 0,0004 $ (2,8 × sapma / √n).
+Bu yalnız kolay görev ve haiku için; zor görevin ve sonnet'in yayılımı
+ölçülmedi. Haiku + kolay görev hücresinin tahmini maliyeti ~0,09 $; diğer
+üçü için tahmin yok, yalnız tavan var: 84 koşunun tamamı için 42 $,
+boyutlandırmanın 9 koşusu için 4,50 $. Kullanıcıya önce yalnız sonnet'in
+21 $'ı söylendi; bu adımın raporunda düzeltildi.
+
+**İki düzeltme.** (a) Bir önceki bölüm ADR-0019'un yeniden bakma koşulunun
+oluştuğunu söylüyordu; yanlış. ADR tek seferlik bir sürecin, yani hook'un
+okuyabildiği kümülatif token'dan söz ediyor. `-p` sonucu yalnız oturumu
+başlatan sürece gidiyor; olağan kullanımda hook hâlâ kullanım görmüyor.
+ADR-0019 değişmedi; token yalnız kıyaslamada, maliyetin yanında ikinci
+rakam. (b) `release.sh` `dist/`'i siliyor (`rm -rf dist`), betik de
+sonuçları varsayılan olarak `dist/bench/` altına yazıyor. v0.3.3'ten önce
+varsayılan değişmeli ve deneme satırları taşınmalı (Faz 20 adım 1).
+
+ADR-0033'ün reddettikleri: defteri beklemek; `forgelore bench` komutu
+(ajan başlatır, kota harcar, tek ajanın bayraklarına bağlıdır; yakalama ve
+yoklama betikleri gibi `ci.sh` dışında kalır); başlık rakamı olarak token
+(dört tür, ayrı fiyatlar, alanlar belgesiz); ipuçsuz çözülemeyen görev;
+hazır kıyaslama takımları (depoları geçmişsiz gelir, kayıtları yine biz
+yazardık).
+
+Açık kalanlar: yayımlanan dökümler nerede duracak (depo mu, release eki
+mi); sonuç "fark görülmedi" çıkarsa README başlığı; `CLAUDE.md` komut
+listesine betik satırı (Faz 20 adım 6'ya yazıldı, henüz eklenmedi).
+`durum.md`'nin "Kayıt sayısı 18" satırı yeniden ölçülmedi.
