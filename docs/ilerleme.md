@@ -5506,3 +5506,25 @@ Açık kalanlar: yayımlanan dökümler nerede duracak (depo mu, release eki
 mi); sonuç "fark görülmedi" çıkarsa README başlığı; `CLAUDE.md` komut
 listesine betik satırı (Faz 20 adım 6'ya yazıldı, henüz eklenmedi).
 `durum.md`'nin "Kayıt sayısı 18" satırı yeniden ölçülmedi.
+
+## 2026-12-22 — Faz 20 adım 1: kıyaslama çıktısı `dist/` dışında
+
+Faz 20 ve ADR-0033 main'de ve push edildi (`78dcb6f`, `937d026`; CI yeşil,
+koşu 51089603804).
+
+`scripts/bench-recall.sh` artık varsayılan olarak `.bench/<UTC zaman>/`
+altına yazıyor; `.gitignore`'a `/.bench/` eklendi, yöntem belgesindeki
+klasör adı düzeltildi. Sebep: `release.sh` `dist/`'i siliyor. Üç deneme
+klasörü (`smoke-1`, `pilot-haiku-1`, `smoke-2`; 94 dosya) `dist/bench/`'ten
+`.bench/`'e taşındı, dosya sayısı aynı; bu notların önceki bölümlerindeki
+`dist/bench/...` yolları artık `.bench/...`.
+
+Doğrulanan: `bash -n`, `test.sh` (12 paket), `gitleaks.sh` temiz,
+`git check-ignore` klasörü tanıyor. **Doğrulanmayan:** betik yeni
+varsayılanla uçtan uca koşulmadı; koşmak ücretli oturum demek. Değişen
+yalnız varsayılan yolun metni, `--out` verilen yol aynı.
+
+`gitleaks.sh` ağacı `dir .` ile tarıyor ve taranan boyut taşımadan önce ve
+sonra aynı kaldı (2,52 MB → 2,53 MB), yani `.bench/` `dist/bench/` ile aynı
+muameleyi görüyor; hangisi olduğuna (ikisi de taranıyor mu, atlanıyor mu)
+bakılmadı.

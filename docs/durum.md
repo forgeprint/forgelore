@@ -4,7 +4,7 @@ Bu dosya **her adımın sonunda üzerine yazılır**: işler şu an nerede, sır
 var. Biten işin anlatısı burada durmaz; o `ilerleme.md`'de (kronolojik, yalnız
 eklenir) ve ilgili `adr/` kaydındadır. Bir madde kapandığında buradan silinir.
 
-Son güncelleme: **2026-12-22**, Plan'a Faz 20 ve Sırada ne var; Açık işler ve
+Son güncelleme: **2026-12-22**, Plan'da Faz 20 satırı ve Sırada ne var; Açık işler ve
 kayıt sayısı 2026-12-11.
 Tablo 2026-12-06'da kaynağından ölçüldü (kaynak parantez içinde) ve o günden
 beri yeniden koşulmadı. Bir satırı güncellerken kaynağı yeniden koş, ezberden
@@ -47,7 +47,7 @@ gerekçe `ilerleme.md`'nin aynı tarihli bölümünde):
 | 17 | Gölge ölçüm: araç çıktısının boyutu deftere | **adım 1–3 bitti** (ADR-0032 ek); kalan `[SEN]` 1–2 hafta kullanım, bu makinede Homebrew'dan kurulu sürümde açık |
 | 18 | Büyük Bash çıktısını kısaltma (yalnız Claude Code) | Faz 17 "değer" demeden başlamaz |
 | 19 | Sıkıştırmadan sonra açık hataları geri verme | adım 1'in yakalaması bitti; adım 2–4 gerçek özetlere bakılmasını bekliyor |
-| 20 | Yayımlanan ölçüm: eşli kıyaslama (ADR-0033) | yöntem belgesi, betik ve sayaç düzeltmesi main'de; sıradaki adım 1 (çıktı klasörünü `dist/` dışına almak) |
+| 20 | Yayımlanan ölçüm: eşli kıyaslama (ADR-0033) | **adım 1 bitti** (çıktı `.bench/` altında); sıradaki adım 2, v0.3.3 |
 
 Faz 17–19 2026-12-11'de context-mode incelemesinden eklendi; rakamlar ve
 kaynakları `ilerleme.md`'nin aynı tarihli bölümünde, doğrulanmamış.
@@ -107,10 +107,10 @@ kaynakları `ilerleme.md`'nin aynı tarihli bölümünde, doğrulanmamış.
 
 **Faz 20** (`plan.md`, ADR-0033; kararlar `ilerleme.md`'nin 2026-12-22
 bölümünde). Sayaç düzeltmesi, yöntem belgesi ve betik main'de ve push
-edildi (`02fac85`, CI yeşil). Faz 20'nin hiçbir adımı başlamadı. Sıra:
+edildi (CI yeşil). Adım 1 bitti: betik `.bench/` altına yazıyor, deneme
+satırları orada (`release.sh` `dist/`'i siler). Yeni varsayılanla uçtan
+uca koşu yapılmadı. Sıra:
 
-1. Betiğin çıktı klasörünü `dist/` dışına al, deneme satırlarını taşı
-   (`release.sh` `dist/`'i siler; v0.3.3'ten önce şart).
 2. v0.3.3 (sayaç düzeltmesi; yayındaki v0.3.2 raporda yanlış rakam
    gösteriyor). Taslağı yayımlamak `[SEN]`.
 3. İkinci görev; görev kümesi, modeller (haiku, sonnet) ve çift sayısı
