@@ -189,5 +189,5 @@ repository is synthetic, so there is nothing else of anybody's in there.
 ```
 
 It needs `claude` signed in, plus `go`, `git` and `python3`. It spends money:
-every run is a real session. Results go to `dist/bench/<time>/`, which is not
+every run is a real session. Results go to `.bench/<time>/`, which is not
 committed.

@@ -1,6 +1,10 @@
 # Build output
 /dist/
 
+# What scripts/bench-recall.sh writes: rows and transcripts of real agent
+# sessions. Kept apart from dist/, which release.sh removes.
+/.bench/
+
 # Pinned tooling downloaded and checksum-verified by scripts/
 /.tools/
 

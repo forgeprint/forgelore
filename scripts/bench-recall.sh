@@ -25,7 +25,8 @@
 #   --max-turns       the ceiling on one run (default 30); a run that hits it
 #                     is a failed run, and is kept
 #   --max-budget-usd  passed to the agent as a per-run ceiling
-#   --out             where results go (default dist/bench/<UTC time>)
+#   --out             where results go (default .bench/<UTC time>; not under
+#                     dist/, which release.sh removes)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 repo="$PWD"
@@ -48,7 +49,7 @@ for tool in claude go git python3; do
 done
 agent_version="$(claude --version | tr -d '\r' | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -1)"
 
-[ -n "$out" ] || out="$repo/dist/bench/$(date -u +%Y%m%dT%H%M%SZ)"
+[ -n "$out" ] || out="$repo/.bench/$(date -u +%Y%m%dT%H%M%SZ)"
 mkdir -p "$out/runs"
 out="$(cd "$out" && pwd)"
 
