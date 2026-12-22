@@ -186,10 +186,19 @@ func loopsPerSession(entries []Entry) map[string][]float64 {
 		if e.Session == "" {
 			continue
 		}
-		seen[key{e.Session, e.Fingerprint}]++
+		// Any line places its session in an arm: one that ran commands
+		// and met no error twice is a measurement of zero.
 		if e.Group != "" {
 			group[e.Session] = e.Group
 		}
+		// Only an error that was looked up can repeat. Output sizes,
+		// session summaries and prompts carry no fingerprint, so they
+		// would all share one key and read as the same error over and
+		// over.
+		if !isLookup(e) {
+			continue
+		}
+		seen[key{e.Session, e.Fingerprint}]++
 	}
 
 	loops := make(map[string]int, len(group))
@@ -208,6 +217,19 @@ func loopsPerSession(entries []Entry) map[string][]float64 {
 		byArm[arm] = append(byArm[arm], float64(n))
 	}
 	return byArm
+}
+
+// isLookup reports whether a line records one error being fingerprinted and
+// looked up, whatever came of it.
+func isLookup(e Entry) bool {
+	if e.Fingerprint == "" {
+		return false
+	}
+	switch e.Event {
+	case EventInject, EventControl, EventMiss:
+		return true
+	}
+	return false
 }
 
 // costPerSession reduces the usage log to one figure per session.
