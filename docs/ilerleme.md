@@ -5359,3 +5359,100 @@ DNS TXT ile kanıtlanmış alan adı; bir Anthropic çalışanı yasal adın ve 
 alan adıyla eşleştiğine bakıyor ("a real company"). `forgeprint` yalnız
 `github.io`'da. Kullanıcı dizini şimdilik bıraktı; kendi pazarımız
 (`forgeprint/forgeprint`, `git-subdir` girdisi) yeterli.
+
+## 2026-12-14 — Araştırma: üç projeye ne eklense ilgi çeker
+
+Kullanıcı isteği. Kod değişmedi, plana hiçbir şey girmedi. Üç tarama (ajan
+hafızası alanı; blueprint ve skill katalogları; benzer araçların nasıl
+benimsendiği) ve tek rapor: `reports/Forgeprint projeleri için yenilik
+fikirleri.md`, notları `research_notes/` altında. İkisi de
+`.git/info/exclude` içinde, yani yalnız bu makinede; git'e girmiyor.
+
+Raporun ana sonucu: en çok kanıtı olan hamle yeni özellik değil, ölçümün
+yayımlanması. README "measures whether it actually saves tokens" diyor,
+yayımlanmış gerçek kullanım rakamı yok; A/B kapalı, ekip denemesi koşmadı.
+Bağımsız ölçümler (arXiv 2607.12161, Quesma'nın RTK ölçümü) "token azalttım"
+iddialarını faturada doğrulayamadı. Faz 18'in "Faz 17 değer demeden başlamaz"
+şartı bununla uyumlu.
+
+Öne çıkan öneriler (hiçbiri kabul edilmedi, karar kullanıcıda): F1 yöntem ve
+eşli ölçüm yayımı; F2 kayıt lint'i ve köken sınıfı (K13 uzantısı, ADR ister);
+F3 uygulanabilirlik koşulu; F4 CI hata hafızası. Kilitli karar isteyenler
+raporda ayrı tabloda (web arayüzü K8, anlamsal arama K3, kuruluş kapsamı K10).
+
+Sınırlar: arXiv rakamları yalnız özetlerden; "kimse yapmıyor" iddiaları az
+aramaya dayanıyor; Evomem ve Forgeprint depoları okunmadı; Reddit/X taranmadı.
+
+## 2026-12-20 — F1: sayaç hatası, yöntem belgesi, kıyaslama betiği, pilot
+
+Kullanıcı "önce adımları tamamla" dedi; dört karar (bütçe/model, yama sürümü,
+README başlığı, plana faz) hâlâ açık. Commit yok.
+
+**Hata bulundu ve düzeltildi.** `loopsPerSession` (`internal/measure/report.go`)
+olay türüne bakmadan her defter satırını sayıyordu. Faz 17'nin `output`
+satırlarının parmak izi boş, hepsi tek anahtara düşüyor ve "tekrar eden hata"
+okunuyordu: bu depoda `forgelore report` medyan 145 dedi, doğrusu 0. Aynı şey
+`session` ve `prompt` satırları için de geçerli, yani `measure.output_sizes`
+kapalıyken de küçük bir şişme olabilir. Düzeltme: yalnız parmak izi taşıyan
+`inject`/`control`/`miss` sayılır (`isLookup`); oturum yine kola yazılır, sıfırı
+ölçümdür. Test: `TestLinesThatAreNotErrorsAreNotLoops` (önce kırmızı görüldü:
+159 ve 160). v0.3.2'de yayında; yama sürümü kararı kullanıcıda.
+
+**Yöntem belgesi:** `docs/measurement-method.md` (İngilizce, yeni). Rakamdan
+önce yazıldı: soru, iki araç (defter ve eşli kıyaslama), kollar, bir koşunun
+tanımı, neyin karşılaştırılacağı, neyin yayımlanacağı, sınırlar. "Henüz sonuç
+yayımlanmadı" diyor. README'den bağlanmadı (adım 4, karar bekliyor).
+
+**Betik:** `scripts/bench-recall.sh` (yeni, +x, `ci.sh` dışında). Geçici dizinde
+sentetik Go deposu (üretilmiş dosya commit edilmemiş, `undefined: table`), tek
+kayıt, eklentinin `hooks.json`'u aynen. Kol `FORGELORE_MEASURE_AB_CONTROL_PERCENT`
+ile koşu başına zorlanıyor (0 ya da 100); kod değişikliği gerekmedi. Koşu:
+`claude -p --output-format stream-json --verbose --setting-sources project
+--strict-mcp-config --disable-slash-commands`. Başarıyı betik kendi ölçüyor
+(`go test`, test dosyaları değişmemiş). Çıktı `dist/bench/<zaman>/` (gitignore):
+`results.tsv`, koşu başına döküm, diff, defter, `environment.txt`,
+`summary.txt`. Yollar ve hesap adı temizleniyor; kalırsa betik duruyor.
+
+Belgeden doğrulananlar (code.claude.com/docs, 2026-12-20; `headless.md`,
+`cli-reference.md`, `costs.md`, `hooks.md`): proje hook'ları `-p` modunda güven
+penceresi olmadan çalışır; `total_cost_usd` istemci tarafı tahmindir, abonelikte
+fatura değildir; `--max-turns`, `--max-budget-usd`, `--setting-sources` belgeli.
+CLI JSON'unun alan listesi belgede açık yok; `num_turns`, `duration_ms`, `usage`,
+`modelUsage` 2.1.337'nin gerçek çıktısında görüldü. Durum satırının `-p`'de
+çalışıp çalışmadığı belgede bulunamadı; betik ona dayanmıyor. Hook ortak
+alanlarında model ya da bağlam penceresi yok (araştırma raporundaki F7 iddiası
+bugünkü belgeyle doğrulanmadı).
+
+**Pilot (ölçüm değil, boyutlandırma):** `--model haiku`, 6 çift, 12 koşu,
+`dist/bench/pilot-haiku-1/`. İki kol da 6/6 çözdü. Maliyet medyanı ipuçlu
+0,0039 $, ipuçsuz 0,0047 $; eşli fark ortalama +0,0008 $ (%95 aralık +0,0005
+ile +0,0012), 6 çiftin 6'sında ipuçlu ucuz; tur farkı ortalama +1,0 (4'e karşı
+5). Fark bir turdan geliyor: soyulmuş ortamda bile tur başına ~44 bin önbellek
+okuma token'ı var. Üç koşturmanın toplamı (tek çift, pilot, ısınmalı tek
+çift) 17 gerçek oturum, ajanın tahminiyle ~0.08 $. Model seçimi (haiku)
+kullanıcının kararıydı; en ucuzu seçildi ve bu kendisine söylendi.
+
+Bunun söylemediği: görev kolay (üretici `tools/genrates` altında, bir dizin
+listesi uzakta), tek hata, tek model, en ucuz model. Mutlak fark bir sentin
+onda birinden az. Bu rakam yayımlanacak bir sonuç değil.
+
+Danışman denetiminden sonra: yöntem belgesinde dört ifade düzeltildi (kurallar
+"hiçbir koşudan önce" değil, yayımlanacak ilk koşturmadan önce sabitlenir ve
+deneme satırları sonuca katılmaz; sayaç hatası `output_sizes` kapalıyken de
+vardı; "bir haftada altı arama" değil otuz günde altı; diğer ajanlar için
+yalnız "Forgelore bugün maliyeti Claude Code'dan okuyor"). Belge alıntıları
+tırnaksız aktarıldı, çünkü sayfalar bir alt ajan üzerinden ve kırpılmış okundu.
+Betiğe atılan bir ısınma koşusu eklendi (çift 0, hiçbir rakama girmez):
+soğuk önbelleği dolduran koşu ilk çiftin ilk kolu olmasın diye. Soğuk
+önbelleğin gerçekten ne kadar tuttuğu **doğrulanmadı**; bugünkü her koşu sıcak
+önbellekle başladı (~9 bin önbellek yazma token'ı).
+
+Sayılacak ilk koşturmadan önce: görev kümesi, model ve çift sayısı belgeye
+yazılır; temiz commit'ten koşulur. ADR-0019 "ajan kümülatif token'ı tek seferlik
+bir sürecin okuyabileceği yerde verirse yeniden bakılmalı" diyor; `-p` JSON
+sonucu tam bunu veriyor, yani o ADR'ye bakılması faz kararının parçası.
+
+Açık kalanlar: daha zor ve önceden kararlaştırılmış ikinci/üçüncü bir görev
+(düzeltmesi depoda olmayan türden) eklenmeli mi; hangi modelle kaç çift;
+`CLAUDE.md`'nin komut listesine `bench-recall.sh` satırı (dokunulmadı);
+README'den yöntem belgesine bağlantı ve başlık (adım 4).

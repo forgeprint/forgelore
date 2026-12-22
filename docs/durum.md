@@ -4,7 +4,8 @@ Bu dosya **her adımın sonunda üzerine yazılır**: işler şu an nerede, sır
 var. Biten işin anlatısı burada durmaz; o `ilerleme.md`'de (kronolojik, yalnız
 eklenir) ve ilgili `adr/` kaydındadır. Bir madde kapandığında buradan silinir.
 
-Son güncelleme: **2026-12-11**, Plan, Açık işler, Sırada ne var ve kayıt sayısı.
+Son güncelleme: **2026-12-20**, Sırada ne var (F1: ölçüm yöntemi); Plan, Açık
+işler ve kayıt sayısı 2026-12-11.
 Tablo 2026-12-06'da kaynağından ölçüldü (kaynak parantez içinde) ve o günden
 beri yeniden koşulmadı. Bir satırı güncellerken kaynağı yeniden koş, ezberden
 yazma.
@@ -107,3 +108,19 @@ Kod tarafında Claude'un sırada işi yok; kalan her şey kullanıcı adımı ya
 veri bekliyor. Önce: bu depoda bir–iki hafta normal çalış (Faz 17 adım 4),
 sonra `forgelore report` ve Faz 18 kararı. Aynı sürede biriken sıkıştırma
 özetleri Faz 19'u karara bağlar.
+
+2026-12-14 araştırma raporu (`reports/Forgeprint projeleri için yenilik
+fikirleri.md`, yalnız bu makinede) öneri listesi verdi. İlki, F1 (ölçüm
+yöntemini yayımlamak), 2026-12-20'de başladı ve **commit edilmedi**:
+
+- `forgelore report`'un "tekrar eden hata" sayacı düzeltildi (çıktı boyutu
+  satırlarını tekrar sayıyordu; v0.3.2'de yayında). Yama sürümü kararı açık.
+- `docs/measurement-method.md` ve `scripts/bench-recall.sh` yazıldı; betik
+  `ci.sh` dışında, oturum açmış `claude` ister ve para harcar.
+- Pilot (haiku, 6 çift) koştu; yayımlanacak sonuç değil. Rakamlar ve sınırlar
+  `ilerleme.md`'nin 2026-12-20 bölümünde.
+
+Kullanıcıdan beklenen dört karar: koşuların modeli ve bütçesi; sayaç
+düzeltmesi için yama sürümü; README başlığının ne zaman değişeceği; işin
+`plan.md`'ye faz olarak (ADR ile) girip girmeyeceği. Ayrıca: daha zor bir
+görev eklenip eklenmeyeceği. Bunlar gelmeden adım 4 (sonucu yayımlama) yok.
