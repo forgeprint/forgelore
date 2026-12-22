@@ -5528,3 +5528,22 @@ yalnız varsayılan yolun metni, `--out` verilen yol aynı.
 sonra aynı kaldı (2,52 MB → 2,53 MB), yani `.bench/` `dist/bench/` ile aynı
 muameleyi görüyor; hangisi olduğuna (ikisi de taranıyor mu, atlanıyor mu)
 bakılmadı.
+
+## 2026-12-22 — v0.3.3 taslağı hazır
+
+Adım 1 push edildi (`5caf6b8`, `a4e6716`). CI 51095304543'te macOS işi iki
+kez hiç başlamadan iptal oldu ("The job was not acquired by Runner of type
+hosted"; GitHub'ın macOS arm64 kapasite notuyla); kullanıcı "tekrar dene"
+dedi, üçüncü denemede çalıştırıcı bulundu ve dört iş yeşil.
+
+Kullanıcı onayıyla (CI yeşilse) `v0.3.3` etiketi `a4e6716`'ya atıldı,
+öncekiler gibi imzasız açıklamalı. Release 51107487772 taslağı 7 dosyayla
+kurdu. Denetim: `shasum -c` altı ikilide tuttu; `gh attestation verify`
+altısında geçti; ikili `forgelore v0.3.3 darwin/arm64 go1.26.12` dedi.
+Bu deponun defterinde taslak ikili "tekrar eden hata" için 0,00 gösteriyor,
+kurulu v0.3.2 aynı defterde medyan 44,00 / ortalama 141,67 (3 oturum).
+Sürüm notları taslağa yazıldı (Measurement, Versions); taslak yayımlanmadı.
+
+Kalan, sırayla: `[SEN]` taslağı yayımlamak → `npm.yml` yedi paketi yayımlar
+→ `manifests.sh v0.3.3` (`server.json`, Homebrew tap, Scoop bucket) →
+`mcp-registry.yml`. winget'e dokunulmadı (0.3.1 PR'ı taslak).

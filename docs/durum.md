@@ -12,7 +12,7 @@ yazma.
 
 | | |
 |---|---|
-| Son sürüm | **v0.3.2**: GitHub "Latest" ve npm `latest`, yedi paket, sarmalayıcıda `mcpName` (13 Aralık; `gh release view`, kayıt defterine `curl`). Taslak yok (v0.1.11 taslağı silindi, etiketi duruyor) |
+| Son sürüm | **v0.3.2**: GitHub "Latest" ve npm `latest`, yedi paket, sarmalayıcıda `mcpName` (13 Aralık; `gh release view`, kayıt defterine `curl`). **v0.3.3 taslak**: etiket `a4e6716`'da, 7 dosya, hash ve attest doğrulandı, yayımlanmayı bekliyor (22 Aralık; `gh release list`) |
 | Kurulu ikili | `forgelore v0.3.2 darwin/arm64 go1.26.12`, Homebrew tap'ından (`brew upgrade`, `brew test` geçti, audit temiz; `forgelore --version`, 13 Aralık) |
 | Kayıt şeması | 1 (`docs/record-format.md`) |
 | Eşleme formatı | 2: `claude-code` ve `codex-cli`; diğer üçü 1 (`internal/agent/mappings/*.json`) |
@@ -47,7 +47,7 @@ gerekçe `ilerleme.md`'nin aynı tarihli bölümünde):
 | 17 | Gölge ölçüm: araç çıktısının boyutu deftere | **adım 1–3 bitti** (ADR-0032 ek); kalan `[SEN]` 1–2 hafta kullanım, bu makinede Homebrew'dan kurulu sürümde açık |
 | 18 | Büyük Bash çıktısını kısaltma (yalnız Claude Code) | Faz 17 "değer" demeden başlamaz |
 | 19 | Sıkıştırmadan sonra açık hataları geri verme | adım 1'in yakalaması bitti; adım 2–4 gerçek özetlere bakılmasını bekliyor |
-| 20 | Yayımlanan ölçüm: eşli kıyaslama (ADR-0033) | **adım 1 bitti** (çıktı `.bench/` altında); sıradaki adım 2, v0.3.3 |
+| 20 | Yayımlanan ölçüm: eşli kıyaslama (ADR-0033) | **adım 1 bitti** (çıktı `.bench/` altında); adım 2'de v0.3.3 taslağı hazır, `[SEN]` yayımlamak |
 
 Faz 17–19 2026-12-11'de context-mode incelemesinden eklendi; rakamlar ve
 kaynakları `ilerleme.md`'nin aynı tarihli bölümünde, doğrulanmamış.
@@ -112,7 +112,9 @@ satırları orada (`release.sh` `dist/`'i siler). Yeni varsayılanla uçtan
 uca koşu yapılmadı. Sıra:
 
 2. v0.3.3 (sayaç düzeltmesi; yayındaki v0.3.2 raporda yanlış rakam
-   gösteriyor). Taslağı yayımlamak `[SEN]`.
+   gösteriyor). Taslak hazır ve denetlendi. `[SEN]` taslağı yayımla;
+   sonra npm'i doğrula, `manifests.sh v0.3.3` (`server.json`, Homebrew
+   tap, Scoop bucket), `mcp-registry.yml`.
 3. İkinci görev; görev kümesi, modeller (haiku, sonnet) ve çift sayısı
    (hücre başına 10) yöntem belgesine yazılıp commit edilir.
 4. Boyutlandırma koşuları (9 koşu, tavan 4,50 $), sonra `[SEN]` onayıyla
