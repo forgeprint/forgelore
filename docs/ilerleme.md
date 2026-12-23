@@ -5547,3 +5547,46 @@ Sürüm notları taslağa yazıldı (Measurement, Versions); taslak yayımlanmad
 Kalan, sırayla: `[SEN]` taslağı yayımlamak → `npm.yml` yedi paketi yayımlar
 → `manifests.sh v0.3.3` (`server.json`, Homebrew tap, Scoop bucket) →
 `mcp-registry.yml`. winget'e dokunulmadı (0.3.1 PR'ı taslak).
+
+## 2026-12-22 — v0.3.3 yayında
+
+Kullanıcı taslağı yayımladı (`gh release edit v0.3.3 --draft=false
+--latest`); `gh release list` v0.3.3'ü "Latest" gösteriyor. npm 51115964117
+başarılı; günlükte yedi `+ <paket>@0.3.3` satırı var (altı platform paketi,
+sonra sarmalayıcı), her biri provenance ile.
+
+Kayıt defteri yayından sonraki ilk dakikalarda geriden geldi: ilk sorguda
+yedi paket de 0.3.2 ve `/0.3.3` 404'tü; yaklaşık yedi dakika sonra beşi
+0.3.3 (`forgelore`, `-darwin-arm64`, `-linux-arm64`, `-linux-x64`,
+`-windows-x64`), ikisi hâlâ 404 (`-darwin-x64`, `-windows-arm64`).
+Sarmalayıcı 0.3.3'te `mcpName` ve altı `optionalDependencies` 0.3.3.
+**Doğrulanmayan:** o iki paketin kayıt defterinde görünmesi; günlük
+yayımlandı diyor, yeniden sorulmalı.
+
+Kalan: `manifests.sh v0.3.3` (`server.json`, Homebrew tap, Scoop bucket),
+`mcp-registry.yml`; her biri kullanıcıya ayrıca sorulacak. Bu makinede
+kurulu ikili hâlâ v0.3.2 (Homebrew; tap güncellenince `brew upgrade`).
+
+## 2026-12-22 — v0.3.3 manifestleri
+
+`./scripts/manifests.sh v0.3.3` (kullanıcı onayıyla): `server.json` iki
+sürüm alanı 0.3.3; `dist/packaging/` altında Homebrew formülü, Scoop
+manifesti ve winget'in üç dosyası. Yayımlanan `SHA256SUMS` taslakta
+doğrulananla aynı; altı hash'in her biri beklenen manifestte bir kez
+geçiyor (dördü formülde, iki Windows ikilisi Scoop ve winget'te).
+`ruby -c` ve JSON ayrıştırma geçti. Betik `dist/packaging/`'i silip yeniden
+yazıyor, yani 0.3.2 winget manifestleri artık orada yok (aynı betikle
+yeniden üretilir; winget PR'ı zaten 0.3.1'de taslak).
+
+Hiçbir şey başka bir depoya ya da kayıt defterine gitmedi. Kalan: tap,
+bucket, `mcp-registry.yml`.
+
+`6bd1e71` için CI 51114254779'da macOS işi yine çalıştırıcı bulamadan iptal
+oldu; yeniden başlatıldı. İkinci denemede de iptal oldu (`ci`,
+`windows-2025`, `latest-go` yeşil). Üçüncü kez başlatılmadı: commit yalnız
+iki not dosyası, `v0.3.3` etiketinin dışında, ve sıradaki push yeni koşu
+başlatıyor.
+
+npm, 17:09Z yeniden soruldu: yedi paketin yedisi de `latest` 0.3.3
+(`-darwin-x64` ve `-windows-arm64` yayından yaklaşık on üç dakika sonra
+göründü). Yukarıdaki "doğrulanmayan" kapandı.
