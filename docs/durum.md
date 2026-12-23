@@ -12,8 +12,8 @@ yazma.
 
 | | |
 |---|---|
-| Son sürüm | **v0.3.3**: GitHub "Latest" (22 Aralık; `gh release list`), 7 dosya, hash ve attest doğrulandı. npm `latest` yedi pakette 0.3.3, sarmalayıcıda `mcpName` (kayıt defterine `curl`, 17:09Z). `server.json` 0.3.3 (`manifests.sh v0.3.3`); Homebrew tap, Scoop bucket ve MCP Registry hâlâ 0.3.2'de |
-| Kurulu ikili | `forgelore v0.3.2 darwin/arm64 go1.26.12`, Homebrew tap'ından (`brew upgrade`, `brew test` geçti, audit temiz; `forgelore --version`, 13 Aralık) |
+| Son sürüm | **v0.3.3**: GitHub "Latest" (22 Aralık; `gh release list`), 7 dosya, hash ve attest doğrulandı. npm `latest` yedi pakette 0.3.3, sarmalayıcıda `mcpName` (kayıt defterine `curl`, 17:09Z). `server.json` 0.3.3 `main`'de (`bd49a18`). Homebrew tap 0.3.3 (`9e0c03c`) ve Scoop bucket 0.3.3 (`558a653`), 23 Aralık. MCP Registry 0.3.3 `isLatest` (kayıt defterine `curl`, 23 Aralık 13:16Z). winget 0.3.1 taslak PR'da |
+| Kurulu ikili | `forgelore v0.3.3 darwin/arm64 go1.26.12`, Homebrew tap'ından (`brew upgrade`, `brew test` ve `brew audit --strict` çıkış 0; `forgelore --version`, 23 Aralık) |
 | Kayıt şeması | 1 (`docs/record-format.md`) |
 | Eşleme formatı | 2: `claude-code` ve `codex-cli`; diğer üçü 1 (`internal/agent/mappings/*.json`) |
 | Ajanlar, doğrulanan → yayımlanan | Claude Code 2.1.337 **güncel** · Copilot CLI 1.0.121 **güncel** · Gemini CLI 0.62.0 → 0.72.0 · Cursor (Grok Build) 2026.12.04 **güncel** · Codex CLI 0.174.0 **güncel** (`./scripts/drift-versions.sh`) |
@@ -47,7 +47,7 @@ gerekçe `ilerleme.md`'nin aynı tarihli bölümünde):
 | 17 | Gölge ölçüm: araç çıktısının boyutu deftere | **adım 1–3 bitti** (ADR-0032 ek); kalan `[SEN]` 1–2 hafta kullanım, bu makinede Homebrew'dan kurulu sürümde açık |
 | 18 | Büyük Bash çıktısını kısaltma (yalnız Claude Code) | Faz 17 "değer" demeden başlamaz |
 | 19 | Sıkıştırmadan sonra açık hataları geri verme | adım 1'in yakalaması bitti; adım 2–4 gerçek özetlere bakılmasını bekliyor |
-| 20 | Yayımlanan ölçüm: eşli kıyaslama (ADR-0033) | **adım 1 bitti** (çıktı `.bench/` altında); adım 2'de v0.3.3 yayında, manifestler `dist/packaging/`'de; kalan tap, bucket, MCP Registry |
+| 20 | Yayımlanan ölçüm: eşli kıyaslama (ADR-0033) | **adım 1 bitti** (çıktı `.bench/` altında); adım 2'de v0.3.3 yayında, **adım 2 bitti**: v0.3.3 npm, Homebrew tap, Scoop bucket ve MCP Registry'de; sırada adım 3 |
 
 Faz 17–19 2026-12-11'de context-mode incelemesinden eklendi; rakamlar ve
 kaynakları `ilerleme.md`'nin aynı tarihli bölümünde, doğrulanmamış.
@@ -113,8 +113,8 @@ uca koşu yapılmadı. Sıra:
 
 2. v0.3.3 (sayaç düzeltmesi; yayındaki v0.3.2 raporda yanlış rakam
    gösteriyordu). Yayında. `manifests.sh v0.3.3` koştu, npm yedi pakette 0.3.3.
-   Kalan: formülü tap'a, manifesti bucket'a koy; `mcp-registry.yml`.
-   Her biri ayrıca sorulur.
+   Homebrew tap 0.3.3'te, bu makinede kurulu; Scoop bucket 0.3.3'te
+   (Windows'ta denenmedi); MCP Registry 0.3.3. Bitti.
 3. İkinci görev; görev kümesi, modeller (haiku, sonnet) ve çift sayısı
    (hücre başına 10) yöntem belgesine yazılıp commit edilir.
 4. Boyutlandırma koşuları (9 koşu, tavan 4,50 $), sonra `[SEN]` onayıyla

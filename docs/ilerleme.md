@@ -5590,3 +5590,43 @@ başlatıyor.
 npm, 17:09Z yeniden soruldu: yedi paketin yedisi de `latest` 0.3.3
 (`-darwin-x64` ve `-windows-arm64` yayından yaklaşık on üç dakika sonra
 göründü). Yukarıdaki "doğrulanmayan" kapandı.
+
+## 2026-12-23 — v0.3.3 dağıtımı: `server.json` ve Homebrew tap
+
+`server.json` 0.3.3 ile notlar commit edilip push edildi (`bd49a18`,
+`03df4c2`; kullanıcı onayıyla). MCP Registry iş akışının önkoşulu
+(`server.json`'ın `main`'de olması) sağlandı; iş akışı tetiklenmedi.
+
+Homebrew tap (kullanıcı onayıyla): `dist/packaging/homebrew/forgelore.rb`
+`forgeprint/homebrew-tap`'e `Formula/forgelore.rb` olarak kondu, `9e0c03c`
+"forgelore 0.3.3". Önceki formülle fark yalnız dört `url`/`sha256` çifti;
+dört hash yayımlanan `SHA256SUMS`'la aynı (`gh release download`), `ruby -c`
+geçti.
+
+Bu makinede `brew upgrade forgeprint/tap/forgelore`: 0.3.2 → 0.3.3.
+`brew test` ve `brew audit --strict` çıkış 0. `forgelore --version`:
+`forgelore v0.3.3 darwin/arm64 go1.26.12` (`~/.local/bin/forgelore`
+`/opt/homebrew/bin/forgelore`'a bağ). Faz 17'nin gölge ölçümü bundan sonra
+0.3.3'le sürüyor.
+
+**Doğrulanmayan:** formülün Linux ve Intel macOS'ta kurulması (önceki
+sürümlerde de denenmedi). `03df4c2`'nin CI koşusu (51339528377) bu not
+yazılırken bitmemişti; sonradan dört işiyle yeşil bitti (macOS işi bu
+sefer çalıştırıcı buldu).
+
+Scoop bucket (kullanıcı onayıyla): `dist/packaging/scoop/forgelore.json`
+`forgeprint/scoop-bucket`'a `bucket/forgelore.json` olarak kondu, `558a653`
+"forgelore 0.3.3". Fark yalnız `version` ile iki `url`/`hash` çifti; iki
+hash yayımlanan `SHA256SUMS`'la aynı, JSON ayrıştırıldı. **Doğrulanmayan:**
+`scoop install`/`scoop update` (Windows makinesi yok; 0.3.2'de de denenmedi).
+
+MCP Registry (kullanıcı onayıyla): `gh workflow run mcp-registry.yml --ref
+main`, koşu 51341472650 (`03df4c2`), altı adım yeşil. Günlük:
+"Successfully published … io.github.forgeprint/forgelore version 0.3.3"
+(`mcp-publisher` 1.8.26, Actions OIDC). Kayıt defteri
+(`/v0/servers?search=…`) iki sürüm gösteriyor: 0.3.3 `isLatest` true,
+`active`, 13:16:12Z; 0.3.2 `isLatest` false.
+
+Faz 20 adım 2 bitti. winget'e dokunulmadı (0.3.1 PR'ı hâlâ taslak, Windows
+testlerini bekliyor). Sırada adım 3: ikinci görev ve yöntem belgesinin
+dondurulması.
