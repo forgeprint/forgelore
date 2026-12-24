@@ -5709,3 +5709,90 @@ geçici klasör sistem geçici dizininde kaldı (`tmp.4BUAUBXry4`,
 Sırada adım 4: üç ölçülmemiş hücrede birer çift, 9 koşu, tavan 4,50 $;
 kullanıcının açık onayı olmadan koşulmaz.
 
+
+## 2026-12-24 — Faz 20 adım 4: boyutlandırma koşuları
+
+Adım 3 `c3ae172` olarak commit ve push edildi. CI'da (koşu 51524366478)
+`ci`, `latest-go` ve `windows-2025` yeşil; `macos-26` işi 15 dakika
+kuyrukta bekleyip hiçbir adımı çalışmadan iptal oldu ("The job was not
+acquired by Runner of type hosted even after multiple attempts", yanında
+GitHub'ın macOS arm64 kapasite uyarısı). Yeniden koşturulmadı.
+
+Onay nasıl okundu: kullanıcının yanıtı "Evet, başlat" idi; bu, adım 4
+kutusunun ("9 ücretli boyutlandırma koşusu, tavan 4,50 $") düğmesinin
+metni. Aynı anda açık olan "macOS işini yeniden koşturayım mı" sorusuna
+yanıt sayılmadı, o iş koşturulmadı. Üç hücre art arda, temiz
+`c3ae172` ağacından, her biri `--pairs 1 --max-budget-usd 0.50` ile koştu
+(`.bench/sizing-haiku-stale`, `.bench/sizing-sonnet-missing`,
+`.bench/sizing-sonnet-stale`; `.bench/` gitignore'da). CLI 2.1.337.
+
+| hücre | koşu | çözdü | maliyet (ısınma / treatment / kontrol) | toplam |
+|---|---|---|---|---|
+| haiku × stale | 3 | 3 | 0,0050 / 0,0040 / 0,0050 | 0,014 $ |
+| sonnet × missing | 3 | 3 | 0,1952 / 0,0558 / 0,0551 | 0,306 $ |
+| sonnet × stale | 3 | 3 | 0,0607 / 0,0520 / 0,0598 | 0,173 $ |
+
+Toplam **0,4925 $**. Dokuz koşunun dokuzu `success`, 4–5 tur, 3–4 araç
+çağrısı, 7–10 saniye; yarıda kesilen yok, tavana yaklaşan yok. Birer çift
+ölçüm değildir; aşağıdakiler gözlem.
+
+**Doğrulanan:** betiğin ücretli yolu adım 3'ün değişikliklerinden sonra
+uçtan uca çalışıyor (satırlar, `record_read`, `tool_calls`, özet).
+İkinci görev ipuçsuz çözülüyor (haiku kontrol, kaydı okumadan). Haiku ×
+stale'de kollar tutuldu: treatment `inject`, kontrol `control`.
+
+**Bulgu 1 — sonnet kaydı kendi okuyor.** Sonnet'in dört kontrol koşusunun
+dördünde (iki ısınma dahil) ikinci komut `cat … .forgelore/records/*.md`
+idi; `record_read` 1. Missing hücresinde treatment koşusu da okudu.
+Haiku'nun üç koşusunda okuma yok. Yöntem belgesi bu koşuların her rakamda
+kalacağını söylüyor; ama sonnet hücrelerinde kontrol kolu fiilen
+"kayıtsız" değil, yani sayılacak koşu o hücrelerde ipucunun değil, ipucunun
+*bir dosya okumasına göre* farkını ölçer. Stale hücresinde ipucu alan
+treatment koşusu kaydı ayrıca okumadı ("The generator does what the stored
+fix says").
+
+**Bulgu 2 — zincirde sonda olmayan düşen komut bulunmuyor.** Sonnet ×
+missing'in üç koşusunda ilk komut `go test ./... 2>&1 | head -60; git
+ls-files | head -50` (treatment'ta `tail -60`), stale çift 1 kontrolde `go test ./... 2>&1; git
+ls-files` idi. Çıkış kodu 0, `PostToolUse` yolu çıktıdan hatayı çıkarıyor
+ama parmak izi zincirin son komutuna yazılıyor. İlk görevin (missing)
+sentetik deposunda `forgelore recall --json --command` ile denendi; stale
+görevinde ayrıca denenmedi. Bu iki biçimde `command: git`, parmak izi
+`de467d99f26207f6`, eşleşme yok; `git ls-files && go test … | tail -40` ve
+`git ls-files; go test …` biçimlerinde `command: go`, `ebfe9a8df5102329`,
+kayıt bulunuyor. Sonuç: sonnet × missing'in üç koşusunda defter boş
+(treatment ipucu almadı), stale çift 1 kontrolde `control` satırı yok.
+Hook'un kendisiyle de denendi: yakalanmış `PostToolUse-1.json` (2.1.337)
+yüküne zincirli komut ve çıktısı konunca yanıt boş ve defter dosyası hiç
+oluşmuyor (`miss` de yok); aynı çıktı `go test ./... 2>&1 | head -60` ile
+verilince başlık dönüyor ve `inject` yazılıyor. Kayıt
+`01M47KN8KW…` "ikisi de artık ele alınıyor" diyor; bu biçim için doğru
+değil. Bu bir ürün bulgusu, düzenek hatası değil; kod değiştirilmedi.
+
+**Bulgu 3 — CLI model adını tanımıyor.** Sonnet koşularının hepsinde
+`stderr.txt`: `[claude-code:unrecognized_model]
+{"model":"claude-sonnet-5-6","query_source":"sdk"}`. Koşu yine de yapıldı
+ve satırın `model` sütununda bu ad var. Dökümün `result` satırında
+`modelUsage` tek model faturalıyor (`claude-sonnet-5-6`, `canonicalModel`
+aynı, `costBasis: list`) ve `costUSD` toplamla aynı. Fiyatın kendisi
+ayrıca denetlenmedi. Missing hücresinin 0,1952 $'lık ısınması soğuk
+önbellek: 44 164 önbellek yazma tokenı, sonraki koşularda ~8 000.
+
+**Sayılacak koşunun boyutu (dokuz koşudan tahmin, tavan değil):** haiku
+koşu başına ~0,005 $, sonnet ~0,06 $ ve soğuk önbellekli ısınma ~0,20 $;
+84 koşu yaklaşık 3 $. Onaylanacak tavan yine 42 $.
+
+**Açık, `[SEN]` kararı:** (a) bulgu 1 ile sonnet hücreleri olduğu gibi mi
+koşulsun (dürüst ama büyük olasılıkla sıfır fark), yoksa yöntem belgesi
+sayılacak koşudan önce değiştirilsin mi; (b) bulgu 2 önce üründe
+düzeltilip yeni sürümle mi ölçülsün, yoksa bugünkü haliyle ölçülüp sınır
+olarak mı yazılsın; (c) bulgu 2 için takım kaydı ve `01M47KN8KW…`
+kaydının düzeltilmesi; (d) yöntem belgesindeki pilot paragrafı (altı
+kontrol koşusundan biri kaydı okudu) sonnet'in dörtte dördüyle eskidi ve
+belge boyutlandırma çiftlerinin açıklanacağını söylüyor, sayılacak koşudan
+önce güncellenmeli. Hiçbiri yapılmadı. macOS CI işinin yeniden
+koşturulması da yanıtsız.
+
+Önceki adımdan kalan iki geçici klasör (`tmp.4BUAUBXry4`,
+`tmp.3oLhKxdJFS`) hâlâ duruyor; zincir denemesi için ilkinin `template`
+kopyası oturumun scratchpad'ine alındı.

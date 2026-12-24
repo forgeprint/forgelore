@@ -4,8 +4,8 @@ Bu dosya **her adımın sonunda üzerine yazılır**: işler şu an nerede, sır
 var. Biten işin anlatısı burada durmaz; o `ilerleme.md`'de (kronolojik, yalnız
 eklenir) ve ilgili `adr/` kaydındadır. Bir madde kapandığında buradan silinir.
 
-Son güncelleme: **2026-12-22**, Plan'da Faz 20 satırı ve Sırada ne var; Açık işler ve
-kayıt sayısı 2026-12-11.
+Son güncelleme: **2026-12-24**, Plan'da Faz 20 satırı ve Sırada ne var (adım 4
+bitti); Açık işler 2026-12-11.
 Tablo 2026-12-06'da kaynağından ölçüldü (kaynak parantez içinde) ve o günden
 beri yeniden koşulmadı. Bir satırı güncellerken kaynağı yeniden koş, ezberden
 yazma.
@@ -47,7 +47,7 @@ gerekçe `ilerleme.md`'nin aynı tarihli bölümünde):
 | 17 | Gölge ölçüm: araç çıktısının boyutu deftere | **adım 1–3 bitti** (ADR-0032 ek); kalan `[SEN]` 1–2 hafta kullanım, bu makinede Homebrew'dan kurulu sürümde açık |
 | 18 | Büyük Bash çıktısını kısaltma (yalnız Claude Code) | Faz 17 "değer" demeden başlamaz |
 | 19 | Sıkıştırmadan sonra açık hataları geri verme | adım 1'in yakalaması bitti; adım 2–4 gerçek özetlere bakılmasını bekliyor |
-| 20 | Yayımlanan ölçüm: eşli kıyaslama (ADR-0033) | **adım 1–3 bitti**: çıktı `.bench/` altında; v0.3.3 dağıtıldı; ikinci görev (`generated-stale`) betikte, görev kümesi, modeller ve çift sayısı yöntem belgesinde. Sırada adım 4, `[SEN]` onayıyla (9 ücretli koşu) |
+| 20 | Yayımlanan ölçüm: eşli kıyaslama (ADR-0033) | **adım 1–3 bitti**: çıktı `.bench/` altında; v0.3.3 dağıtıldı; ikinci görev (`generated-stale`) betikte, görev kümesi, modeller ve çift sayısı yöntem belgesinde. **Adım 4 bitti** (2026-12-24): 9 boyutlandırma koşusu, 0,49 $, dokuzu da çözdü; iki bulgu sayılacak koşudan önce `[SEN]` kararı bekliyor (aşağıda) |
 
 Faz 17–19 2026-12-11'de context-mode incelemesinden eklendi; rakamlar ve
 kaynakları `ilerleme.md`'nin aynı tarihli bölümünde, doğrulanmamış.
@@ -107,10 +107,12 @@ kaynakları `ilerleme.md`'nin aynı tarihli bölümünde, doğrulanmamış.
 
 **Faz 20** (`plan.md`, ADR-0033; kararlar `ilerleme.md`'nin 2026-12-22
 bölümünde). Sayaç düzeltmesi, yöntem belgesi ve betik main'de ve push
-edildi (CI yeşil). Adım 1 bitti: betik `.bench/` altına yazıyor, deneme
-satırları orada (`release.sh` `dist/`'i siler). Adım 3'ten sonra betik
-ücretli yoldan uçtan uca hiç koşulmadı; oturumsuz denetimler
-(`--check-fixture`, iki görev) geçiyor. Sıra:
+edildi. `c3ae172` için CI'da `ci`, `latest-go` ve `windows-2025` yeşil;
+`macos-26` işi koşucu bulunamadığı için başlamadan iptal oldu ve yeniden
+koşturulmadı, yani bu commit CI'da macOS'ta doğrulanmadı. Adım 1 bitti: betik `.bench/` altına yazıyor, deneme
+satırları orada (`release.sh` `dist/`'i siler). Betik adım 3'ten sonra ücretli yoldan uçtan uca koştu
+(adım 4, `c3ae172`); oturumsuz denetimler (`--check-fixture`, iki görev)
+geçiyor. Sıra:
 
 2. v0.3.3 (sayaç düzeltmesi; yayındaki v0.3.2 raporda yanlış rakam
    gösteriyordu). Yayında. `manifests.sh v0.3.3` koştu, npm yedi pakette 0.3.3.
@@ -119,13 +121,22 @@ satırları orada (`release.sh` `dist/`'i siler). Adım 3'ten sonra betik
 3. İkinci görev `generated-stale` (bayat üretilmiş tablo); görev kümesi,
    modeller (`claude-haiku-5-5`, `claude-sonnet-5-6`), çift sayısı (hücre
    başına 10) ve raporlama kuralları yöntem belgesinde. Bitti.
-   Doğrulanmayan: ikinci görevin ipuçsuz çözülebildiği, `claude-sonnet-5-6`
-   adını CLI'nin kabul ettiği.
-4. Boyutlandırma: ölçülmemiş üç hücrede birer çift, 9 koşu, tavan 4,50 $;
-   `[SEN]` açık onayı olmadan koşulmaz. Sonra yine `[SEN]` onayıyla
-   sayılacak koşu (84 koşu; koşu başına tavan 0,50 $, yani en kötü durumda
-   42 $; tavan tahmin değil).
-5. Sonuç yayımlanır; README başlığı ancak o zaman değişir.
+4. Boyutlandırma bitti (2026-12-24, `.bench/sizing-*`, commit edilmez):
+   9 koşu, toplam 0,49 $ (tavan 4,50 $), dokuzu da çözdü, hiçbiri yarıda
+   kesilmedi. İkinci görev ipuçsuz çözülüyor. CLI 2.1.337
+   `claude-sonnet-5-6` için `unrecognized_model` uyarısı basıyor ama
+   koşuyor; dökümde faturalanan model o ad, `costBasis` `list`. Fiyatın
+   kendisi ayrıca denetlenmedi. Sayılacak koşudan önce `[SEN]` kararı
+   bekleyen iki bulgu (ayrıntı `ilerleme.md` 2026-12-24):
+   - sonnet dört kontrol koşusunun dördünde kaydı dosyadan kendi okudu;
+     bu hücrelerde kontrol kolu "kayıtsız" değil.
+   - `go test ./... 2>&1; git ls-files` gibi, düşen komutun zincirin sonunda
+     olmadığı biçimlerde parmak izi son komuta (`git`) yazılıyor ve kayıt
+     bulunmuyor; sonnet'in altı koşusunun dördünde ilk komut bu biçimdeydi.
+5. `[SEN]` onayıyla sayılacak koşu (84 koşu; koşu başına tavan 0,50 $, en
+   kötü durumda 42 $; dokuz koşudan tahmin yaklaşık 3 $, tahmin tavan
+   değil). Adım 4'ün bulguları karara bağlanmadan koşulmaz.
+6. Sonuç yayımlanır; README başlığı ancak o zaman değişir.
 
 Bundan bağımsız, veri bekleyenler: bu depoda bir–iki hafta normal çalış
 (Faz 17 adım 4), sonra `forgelore report` ve Faz 18 kararı. Aynı sürede
