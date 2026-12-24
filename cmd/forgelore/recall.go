@@ -19,6 +19,13 @@ type recallMatch struct {
 	Code        string    `json:"code,omitempty"`
 	Message     string    `json:"message"`
 	Matches     []hitJSON `json:"matches"`
+
+	// lookups is every fingerprint to try, and key the one the ledger is
+	// given. Neither is printed: Fingerprint is the same whether or not
+	// anything matched, which is what keeps a control session's output
+	// indistinguishable from a miss.
+	lookups []string
+	key     string
 }
 
 // cmdRecall is the injection path: an error has just happened and the
@@ -53,6 +60,8 @@ func cmdRecall(e env, args []string) error {
 			Code:        ev.Code,
 			Message:     ev.Message,
 			Matches:     []hitJSON{},
+			lookups:     ev.Lookups(),
+			key:         ev.Sum,
 		})
 	}
 
@@ -70,11 +79,12 @@ func cmdRecall(e env, args []string) error {
 		if idx, err := openIndex(s); err == nil {
 			defer idx.Close()
 			for i := range results {
-				hits, err := idx.ByFingerprintOr(results[i].Fingerprint, results[i].Fallback)
+				hits, matched, err := idx.ByFingerprints(results[i].lookups...)
 				if err != nil {
 					continue
 				}
 				results[i].Matches = toHitJSON(hits)
+				results[i].key = events[i].Key(matched)
 			}
 		}
 
@@ -162,7 +172,7 @@ func logRecall(s *store.Store, session, group string, results []recallMatch, had
 			Session:     session,
 			Group:       group,
 			Event:       measure.EventMiss,
-			Fingerprint: r.Fingerprint,
+			Fingerprint: r.key,
 		}
 		if hadMatch[i] {
 			e.Event = measure.EventInject

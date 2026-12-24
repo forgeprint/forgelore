@@ -260,10 +260,15 @@ func onCommandFailed(s *store.Store, cfg *config.Config, e agent.Event, deadline
 			break
 		}
 
-		hits, err := idx.ByFingerprintOr(ev.Sum, ev.Fallback)
+		hits, matched, err := idx.ByFingerprints(ev.Lookups()...)
 		if err != nil {
 			continue
 		}
+		// What gets written down is the key the records are under when
+		// that is not the one this command would have been given: a
+		// chain is keyed on its last link, and the diagnostic may belong
+		// to an earlier one (ADR-0034).
+		key := ev.Key(matched)
 
 		// An inferred failure that matches nothing leaves no trace. The
 		// agent never said this command failed; the mapping guessed it
@@ -278,11 +283,11 @@ func onCommandFailed(s *store.Store, cfg *config.Config, e agent.Event, deadline
 		if e.Inferred && len(hits) == 0 {
 			continue
 		}
-		state.Failed[ev.Sum] = storedCommand(e.Command)
+		state.Failed[key] = storedCommand(e.Command)
 
 		entry := measure.Entry{
 			Time: e.Time, Session: e.Session, Group: group,
-			Event: measure.EventMiss, Fingerprint: ev.Sum,
+			Event: measure.EventMiss, Fingerprint: key,
 		}
 		if len(hits) > 0 {
 			entry.Event = measure.EventInject

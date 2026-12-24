@@ -5796,3 +5796,88 @@ koşturulması da yanıtsız.
 Önceki adımdan kalan iki geçici klasör (`tmp.4BUAUBXry4`,
 `tmp.3oLhKxdJFS`) hâlâ duruyor; zincir denemesi için ilkinin `template`
 kopyası oturumun scratchpad'ine alındı.
+
+## 2026-12-24 — Zincirde sonda olmayan düşen komut: ADR-0034
+
+Adım 4'ün notları `6d71dd7` olarak commit ve push edildi. CI (koşu
+51529327443): `ci`, `latest-go`, `windows-2025` yeşil, `macos-26` yine
+iptal; gerekçesi okunmadı, yeniden koşturulmadı.
+
+Kullanıcı planı ve önerilen dört kararı onayladı ("Evet, başla"): (1)
+parmak izine dokunmadan aramayı genişlet; (2) alternatif eşleşince deftere
+ve oturum durumuna eşleşen kaydın parmak izi yazılsın; (3) kayıt tarafı bu
+adımda değişmesin, ADR'de sınır olarak yazılsın; (4) yeni takım kaydı
+yazılsın ve `01M47KN8KW…` onunla değiştirilsin.
+
+**Neden son halkayı değiştirmek değil:** kayıtlar çıktıyı değil yalnız
+parmak izini tutar, yeniden anahtarlanamaz; `fingerprint_test.go`'nun
+zincir vakaları ve var olan kayıtlar bugünkü sonucu sabitliyor.
+
+**Kod:**
+- `internal/fingerprint/command.go`: `NormalizeCommand` aynı (gövdesi
+  `normalizeLink`'e taşındı); yeni `chainLinks` (`&&`, `||`, `;`; `\;`
+  hariç) ve `chainTools` (son halkanınki dışındaki araçlar, sondan başa,
+  her biri bir kez, en çok dört; alt kabuğun `(`'i yalnız burada atılır).
+- `internal/fingerprint/fingerprint.go`: `Event.Alternates`, `Lookups()`,
+  `Key(matched)`. `Sum` değişmedi.
+- `internal/store/index.go`: `ByFingerprintOr` yerine `ByFingerprints`
+  (sırayla dener, eşleşen adayı da döner).
+- `cmd/forgelore/hook.go`, `recall.go`, `internal/mcp/tools.go`: üçü de
+  onu çağırıyor. Alternatif eşleşince defter satırı ve `state.Failed` o
+  parmak iziyle yazılıyor; fallback (ADR-0030) eşleşmesinde eskisi gibi
+  `Sum`, öbür aracın fallback'i eşleşirse o aracın özgül parmak izi (ilk
+  yazdığım `Key` burada kod-yalnız anahtarı döndürüyordu; gözden geçirmede
+  yakalandı, testiyle düzeltildi). `recall` ve `recall_error`'ın **yazdırdığı** parmak izi hep `Sum`:
+  eşleşmeye göre değişseydi kontrol kolu kaçaktan ayırt edilebilirdi.
+
+**Testler (yeni):** `TestAChainOffersItsOtherTools`,
+`TestAlternatesLeaveTheFingerprintAlone`,
+`TestByFingerprintsReturnsTheFirstThatMatches`,
+`TestAFailureThatIsNotTheLastLinkIsFound` (çıkarılmış ve bildirilmiş
+hata, defter anahtarı, `recall` çıktısı, aday önerisinin anahtarı),
+`TestAChainThatMatchesNothingBehavesAsBefore` (iz bırakmayan çıkarılmış
+kaçak, bildirilmiş kaçak, kontrol kolu), `TestRecallErrorFindsAFixBehindAChain`.
+İlk yazdığım beklentilerden biri yanlıştı (`cd web && npm test ; cd -` için
+`cd` zaten son halkanın aracı); test düzeltildi, kod değil.
+
+**Kabul denetimi (ücretsiz):** eski ikili (`c3ae172`) ve yeni ikili,
+dökümlerdeki her zincirli Bash çağrısı için `recall --json` ile, oturumun
+koştuğu deponun kopyasında karşılaştırıldı (betik oturum scratchpad'inde,
+depoda değil):
+
+| dökümler | Bash çağrısı | teşhisli (tekil) | yeni bulunan | değişen/kaybolan |
+|---|---|---|---|---|
+| dokuz boyutlandırma koşusu | 29 | 8 | 3 komut, 4 koşuda | 0 |
+| on iki pilot koşusu | 44 | 1 | 0 | 0 |
+| yakalanmış `2.1.337/transcript.jsonl` | 2 | 1 | 0 | 0 |
+| bu deponun uzun oturumu | 941 | 59 | 0 | 0 |
+
+İlk koşuda ayırıcı içermeyen çağrılar "fark edemez" diye atlanmıştı; bu
+yanlıştı (alt kabuk `(go test ./...)` tek halkadır ama artık alternatifi
+var), tablo hiçbir çağrı atlanmadan yeniden koşuldu.
+
+Yeni bulunan üç komut, boyutlandırmadaki dört kaçağın ta kendisi. Son satır
+göründüğünden az şey söylüyor: o depoda parmak izli yedi kayıt var.
+Yakalanmış `PostToolUse-1.json` yüküyle hook da denendi: zincirli komutta
+treatment artık başlığı alıyor ve `inject` kaydın parmak iziyle
+(`ebfe9a8df5102329`) yazılıyor; kontrolde çıktı boş, `control` yazılıyor.
+
+**Denetimler:** `test.sh` çıkış 0 (12 paket), `crosscheck.sh` çıkış 0,
+`gitleaks.sh` temiz, `--check-fixture` iki görevde çıkış 0, `forgelore
+check` 21 kayıtta temiz.
+
+**Belgeler ve kayıt:** `docs/adr/0034-…md` (bedeli: ADR-0022'nin riski
+büyüyor; kayıt tarafı onarılmadı; bölme tırnak tanımıyor; en çok dört
+araç; satır sonuyla ayrılan komutlar ve `for …; do …; done` bulunmuyor)
+ve ADR dizini. Takım kaydı `01MAKGHS5T…` yazıldı; `01M47KN8KW…`'ya
+`superseded_by` elle eklendi (npm kaydında yapıldığı gibi; `dedupe` yalnız
+aynı parmak izli kayıtlar için). `plan.md`'ye dokunulmadı: kilitli bir
+karar değişmedi.
+
+**Doğrulanmayan / açık:** düzeltme gerçek bir ajan oturumunda denenmedi
+(yalnız yeniden oynatma ve yakalanmış yük); kurulu ikili hâlâ v0.3.3, yani
+bu makinedeki oturumlar eski aramayı kullanıyor; bu bölüm yazılırken
+değişiklikler commit edilmemişti. `[SEN]` kararları: commit; v0.3.4; yöntem belgesinin
+güncellenmesi (alet boyutlandırmadan sonra değişti, pilot paragrafı
+eskidi); yeniden boyutlandırma (ücretli); sonnet'in kaydı kendi okuması;
+macOS CI işi.

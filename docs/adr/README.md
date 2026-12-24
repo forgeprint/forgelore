@@ -44,6 +44,7 @@ keeps its number and its text; the ADR that replaces it says so.
 | [0031](0031-a-record-naming-a-missing-file-is-shown-not-dropped.md) | Phase 16 | A record naming a missing file is shown, not dropped |
 | [0032](0032-command-output-size-is-measured-not-kept.md) | Phase 17 | Command output size is measured, never kept |
 | [0033](0033-a-paired-benchmark-is-the-second-instrument.md) | Phase 20 | A paired benchmark is the second instrument |
+| [0034](0034-a-chain-is-looked-up-under-every-tool-it-names.md) | Phase 20 | A chain is looked up under every tool it names |
 
 ## Writing a new one
 

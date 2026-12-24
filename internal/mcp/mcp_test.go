@@ -287,6 +287,22 @@ func TestRecallErrorFindsAFixByFingerprint(t *testing.T) {
 	}
 }
 
+// TestRecallErrorFindsAFixBehindAChain: the same widening the hook has
+// (ADR-0034), because an agent that calls the tool passes the command it
+// ran, and that command is as likely to be a chain here as there.
+func TestRecallErrorFindsAFixBehindAChain(t *testing.T) {
+	s, r := newServer(t)
+	res := recallWith(t, s, `"command":"go build ./... 2>&1 | head -40; git status --short","output":"./main.go:5:14: undefined: greet"`)
+	text := res["content"].([]any)[0].(map[string]any)["text"].(string)
+	if !strings.Contains(text, "greet lives in internal/greeter") {
+		t.Errorf("the fix was not recalled:\n%s", text)
+	}
+	l := ledgerOf(t, s)
+	if len(l.Entries) != 1 || l.Entries[0].Event != "inject" || l.Entries[0].Fingerprint != r.Fingerprint {
+		t.Errorf("entries = %+v, want one inject under the record's %s", l.Entries, r.Fingerprint)
+	}
+}
+
 func TestRecallErrorOnNonsenseSaysSo(t *testing.T) {
 	s, _ := newServer(t)
 	replies := session(t, s,

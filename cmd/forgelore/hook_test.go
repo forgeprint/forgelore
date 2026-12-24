@@ -612,3 +612,92 @@ func TestNpmFallsBackToTheCodeOnly(t *testing.T) {
 		t.Errorf("recall for another 403 should fall back to the old record only:\n%s", out)
 	}
 }
+
+// TestAFailureThatIsNotTheLastLinkIsFound is the miss the sizing runs of
+// 2026-12-24 found (ADR-0034). An agent ran the failing tests, piped them
+// through head and listed the repository in the same call; the chain was
+// keyed on git, the record on go, and the hint never arrived. Both commands
+// here are what was written in those runs and in this repository's own
+// sessions.
+func TestAFailureThatIsNotTheLastLinkIsFound(t *testing.T) {
+	const output = "./main.go:5:14: undefined: greet\n"
+	const title = "Import the package that defines greet"
+	recorded := fingerprint.Scan("go test ./...", output)[0].Sum
+
+	dir := newProject(t)
+	mustCLI(t, dir, output, "record", "--type", "fix", "--title", title,
+		"--command", "go test ./...", "--error-file", "-")
+
+	// The exit status was the last link's, so this one is inferred.
+	piped := "go test ./... 2>&1 | head -60; git ls-files | head -50"
+	if got := hookContext(t, dir, hookPayload("PostToolUse", "s1", piped, output)); !strings.Contains(got, title) {
+		t.Errorf("the fix was not injected for %q:\n%s", piped, got)
+	}
+	// And this one the agent reported, because && stops at the failure.
+	stopped := "go test ./... && echo ok"
+	if got := hookContext(t, dir, hookPayload("PostToolUseFailure", "s2", stopped, output)); !strings.Contains(got, title) {
+		t.Errorf("the fix was not injected for %q:\n%s", stopped, got)
+	}
+
+	// The ledger names the fingerprint the record is under, not the one a
+	// chain ending in git or echo would have: `report` counts errors by it.
+	l := readLedger(t, dir)
+	if len(l.Entries) != 2 {
+		t.Fatalf("entries = %+v", l.Entries)
+	}
+	for _, e := range l.Entries {
+		if e.Event != "inject" || e.Fingerprint != recorded {
+			t.Errorf("entry = %+v, want an inject under %s", e, recorded)
+		}
+	}
+
+	// What recall prints is the same whether or not anything matched, so a
+	// control session cannot tell: the last link's fingerprint, as before.
+	shown := fingerprint.Scan(piped, output)[0].Sum
+	out := mustCLI(t, dir, output, "recall", "--command", piped, "--error-file", "-")
+	if !strings.Contains(out, title) || !strings.Contains(out, shown) || strings.Contains(out, recorded) {
+		t.Errorf("recall should find the fix and still print %s:\n%s", shown, out)
+	}
+
+	// When the same chain later runs clean, the fix is proposed under the
+	// record's fingerprint too.
+	mustCLI(t, dir, hookPayload("PostToolUse", "s2", stopped, "ok"), "hook")
+	if out := mustCLI(t, dir, "", "review"); !strings.Contains(out, recorded) {
+		t.Errorf("the candidate is not under the record's fingerprint %s:\n%s", recorded, out)
+	}
+}
+
+// TestAChainThatMatchesNothingBehavesAsBefore: the alternates are only more
+// places to look. A guess that finds nothing still leaves no trace
+// (ADR-0022), a reported miss is still one line under the last link's
+// fingerprint, and the control arm is still told nothing.
+func TestAChainThatMatchesNothingBehavesAsBefore(t *testing.T) {
+	const output = "./main.go:5:14: undefined: greet\n"
+	const chain = `go test ./...; echo "exit=$?"`
+
+	dir := newProject(t)
+	if got := mustCLI(t, dir, hookPayload("PostToolUse", "s1", chain, output), "hook"); got != "" {
+		t.Errorf("hook spoke: %q", got)
+	}
+	if l := readLedger(t, dir); len(l.Entries) != 0 {
+		t.Errorf("an inferred miss was written to the ledger: %+v", l.Entries)
+	}
+
+	mustCLI(t, dir, hookPayload("PostToolUseFailure", "s1", "go test ./... && echo ok", output), "hook")
+	l := readLedger(t, dir)
+	want := fingerprint.Scan("go test ./... && echo ok", output)[0].Sum
+	if len(l.Entries) != 1 || l.Entries[0].Event != "miss" || l.Entries[0].Fingerprint != want {
+		t.Errorf("entries = %+v, want one miss under %s", l.Entries, want)
+	}
+
+	control := newProject(t)
+	mustCLI(t, control, output, "record", "--type", "fix", "--title", "A known fix",
+		"--command", "go test ./...", "--error-file", "-")
+	teamConfig(t, control, "measure.ab.control_percent: 100\n")
+	if got := hookContext(t, control, hookPayload("PostToolUse", "s1", chain, output)); got != "" {
+		t.Errorf("the control arm was given context:\n%s", got)
+	}
+	if l := readLedger(t, control); len(l.Entries) != 1 || l.Entries[0].Event != "control" {
+		t.Errorf("entries = %+v", l.Entries)
+	}
+}

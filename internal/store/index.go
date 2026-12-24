@@ -370,16 +370,30 @@ func (i *Index) Search(query string, limit int) ([]Hit, error) {
 	return scanHits(rows)
 }
 
-// ByFingerprintOr returns the records for fingerprint or, when there are
-// none, those for fallback (ADR-0030). The fallback is a less specific key for
-// the same error, and records written before the specific one existed are
-// keyed on it; once something is keyed specifically, it wins.
-func (i *Index) ByFingerprintOr(fingerprint, fallback string) ([]Hit, error) {
-	hits, err := i.ByFingerprint(fingerprint)
-	if err != nil || len(hits) > 0 || fallback == "" || fallback == fingerprint {
-		return hits, err
+// ByFingerprints returns the records for the first of candidates that has
+// any, and which candidate that was. With no match, matched is empty.
+//
+// The order is the caller's, and it is a ranking: the specific key for an
+// error before its less specific fallback (ADR-0030), and both before the
+// keys the same error has under the other tools of a chain (ADR-0034). Once
+// something is keyed on an earlier candidate, it wins. Empty candidates and
+// repeats are skipped.
+func (i *Index) ByFingerprints(candidates ...string) (hits []Hit, matched string, err error) {
+	tried := make(map[string]bool, len(candidates))
+	for _, candidate := range candidates {
+		if candidate == "" || tried[candidate] {
+			continue
+		}
+		tried[candidate] = true
+		hits, err = i.ByFingerprint(candidate)
+		if err != nil {
+			return nil, "", err
+		}
+		if len(hits) > 0 {
+			return hits, candidate, nil
+		}
 	}
-	return i.ByFingerprint(fallback)
+	return nil, "", nil
 }
 
 // ByFingerprint returns the records recorded against an error fingerprint,

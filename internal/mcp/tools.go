@@ -251,15 +251,18 @@ func (s *Server) toolRecallError(raw json.RawMessage) (string, any, error) {
 	out := make([]recalled, 0, len(events))
 	known := 0
 	for _, ev := range events {
-		found, err := idx.ByFingerprintOr(ev.Sum, ev.Fallback)
+		found, matched, err := idx.ByFingerprints(ev.Lookups()...)
 		if err != nil {
 			continue
 		}
 		hits := toHits(found)
 
+		// The ledger gets the key the records are under (ADR-0034); what
+		// the caller is shown stays ev.Sum, so a control call still looks
+		// exactly like a miss.
 		entry := measure.Entry{
 			Time: now, Session: args.Session, Group: group,
-			Event: measure.EventMiss, Fingerprint: ev.Sum,
+			Event: measure.EventMiss, Fingerprint: ev.Key(matched),
 		}
 		if len(hits) > 0 {
 			entry.Event = measure.EventInject

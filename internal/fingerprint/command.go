@@ -53,7 +53,12 @@ var wrapperFlagsWithValue = map[string]bool{
 // fix recorded under one of them has to be found under the others. What the
 // verb would have told the fingerprint apart, the message already does.
 func NormalizeCommand(command string) string {
-	words := strings.Fields(lastInChain(command))
+	return normalizeLink(lastInChain(command))
+}
+
+// normalizeLink reduces one link of a chain to its tool.
+func normalizeLink(link string) string {
+	words := strings.Fields(link)
 
 	// Leading VAR=value assignments belong to the environment, not the
 	// command.
@@ -125,6 +130,69 @@ func lastInChain(command string) string {
 		}
 	}
 	return last
+}
+
+// maxChainTools bounds how many other tools of a chain are offered as
+// alternates. Each one is another lookup per diagnostic on the injection
+// path, which has a deadline, and a chain that names more tools than this is
+// not one anybody has been seen to write.
+const maxChainTools = 4
+
+// chainTools returns the tools named by the links of a chain other than the
+// one NormalizeCommand picks, nearest the end first, each once.
+//
+// NormalizeCommand's choice of the last link is a guess, and it is wrong
+// whenever the failing command is followed by another: `go test ./...; echo
+// "exit=$?"` is echo, `go test ./... 2>&1 | head -60; git ls-files` is git.
+// Changing the guess would change every fingerprint already recorded under
+// it, so the guess stays and the lookup is given the other candidates to try
+// when the first finds nothing (ADR-0034).
+//
+// A subshell's opening parenthesis is dropped here, so `(cd web && npm
+// test); echo done` offers npm. NormalizeCommand does not drop it, for the
+// same reason it does not change anything else.
+func chainTools(command string) []string {
+	seen := map[string]bool{"": true, NormalizeCommand(command): true}
+
+	var tools []string
+	links := chainLinks(command)
+	for i := len(links) - 1; i >= 0 && len(tools) < maxChainTools; i-- {
+		tool := normalizeLink(strings.TrimLeft(links[i], " \t({"))
+		if seen[tool] {
+			continue
+		}
+		seen[tool] = true
+		tools = append(tools, tool)
+	}
+	return tools
+}
+
+// chainLinks splits a command on the separators lastInChain knows, with the
+// one exception it makes: a semicolon after a backslash is find's argument.
+//
+// The split is not quote-aware. `git commit -m "a; b"` comes apart inside
+// the message and yields a link that names no tool anything was recorded
+// under; a candidate that matches nothing costs a lookup and changes nothing.
+func chainLinks(command string) []string {
+	var links []string
+	start := 0
+	for i := 0; i < len(command); {
+		width := 0
+		switch {
+		case strings.HasPrefix(command[i:], "&&"), strings.HasPrefix(command[i:], "||"):
+			width = 2
+		case command[i] == ';' && (i == 0 || command[i-1] != '\\'):
+			width = 1
+		}
+		if width == 0 {
+			i++
+			continue
+		}
+		links = append(links, command[start:i])
+		i += width
+		start = i
+	}
+	return append(links, command[start:])
 }
 
 // skipWrapper drops the leading flags of a wrapper, and the values of the

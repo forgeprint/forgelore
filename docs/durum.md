@@ -4,8 +4,8 @@ Bu dosya **her adımın sonunda üzerine yazılır**: işler şu an nerede, sır
 var. Biten işin anlatısı burada durmaz; o `ilerleme.md`'de (kronolojik, yalnız
 eklenir) ve ilgili `adr/` kaydındadır. Bir madde kapandığında buradan silinir.
 
-Son güncelleme: **2026-12-24**, Plan'da Faz 20 satırı ve Sırada ne var (adım 4
-bitti); Açık işler 2026-12-11.
+Son güncelleme: **2026-12-24**, Plan'da Faz 20 satırı, Sırada ne var (adım 4
+ve zincir düzeltmesi, ADR-0034) ve kayıt sayısı; Açık işler 2026-12-11.
 Tablo 2026-12-06'da kaynağından ölçüldü (kaynak parantez içinde) ve o günden
 beri yeniden koşulmadı. Bir satırı güncellerken kaynağı yeniden koş, ezberden
 yazma.
@@ -47,14 +47,14 @@ gerekçe `ilerleme.md`'nin aynı tarihli bölümünde):
 | 17 | Gölge ölçüm: araç çıktısının boyutu deftere | **adım 1–3 bitti** (ADR-0032 ek); kalan `[SEN]` 1–2 hafta kullanım, bu makinede Homebrew'dan kurulu sürümde açık |
 | 18 | Büyük Bash çıktısını kısaltma (yalnız Claude Code) | Faz 17 "değer" demeden başlamaz |
 | 19 | Sıkıştırmadan sonra açık hataları geri verme | adım 1'in yakalaması bitti; adım 2–4 gerçek özetlere bakılmasını bekliyor |
-| 20 | Yayımlanan ölçüm: eşli kıyaslama (ADR-0033) | **adım 1–3 bitti**: çıktı `.bench/` altında; v0.3.3 dağıtıldı; ikinci görev (`generated-stale`) betikte, görev kümesi, modeller ve çift sayısı yöntem belgesinde. **Adım 4 bitti** (2026-12-24): 9 boyutlandırma koşusu, 0,49 $, dokuzu da çözdü; iki bulgu sayılacak koşudan önce `[SEN]` kararı bekliyor (aşağıda) |
+| 20 | Yayımlanan ölçüm: eşli kıyaslama (ADR-0033) | **adım 1–3 bitti**: çıktı `.bench/` altında; v0.3.3 dağıtıldı; ikinci görev (`generated-stale`) betikte, görev kümesi, modeller ve çift sayısı yöntem belgesinde. **Adım 4 bitti** (2026-12-24): 9 boyutlandırma koşusu, 0,49 $, dokuzu da çözdü; iki bulgu çıktı (aşağıda). Zincir bulgusu üründe düzeltildi (ADR-0034; **sürümü yok**, kurulu v0.3.3'te değil); sonnet'in kaydı kendi okuması `[SEN]` kararı bekliyor |
 
 Faz 17–19 2026-12-11'de context-mode incelemesinden eklendi; rakamlar ve
 kaynakları `ilerleme.md`'nin aynı tarihli bölümünde, doğrulanmamış.
 
 ## Açık işler
 
-- **Kayıt sayısı 20** (`ls .forgelore/records | wc -l`, 23 Aralık).
+- **Kayıt sayısı 21** (`ls .forgelore/records | wc -l`, 24 Aralık); biri bugün yazıldı (`01MAKGHS5T…`) ve `01M47KN8KW…` onunla değiştirildi.
 - **v0.3.0 yayında.** Mevcut kurulumlarda eski `local/candidates.jsonl` ve oturum durumu
   maskesiz kalabilir; bir sonraki `review` yazımında maskelenir, taşıma
   yok.
@@ -107,9 +107,10 @@ kaynakları `ilerleme.md`'nin aynı tarihli bölümünde, doğrulanmamış.
 
 **Faz 20** (`plan.md`, ADR-0033; kararlar `ilerleme.md`'nin 2026-12-22
 bölümünde). Sayaç düzeltmesi, yöntem belgesi ve betik main'de ve push
-edildi. `c3ae172` için CI'da `ci`, `latest-go` ve `windows-2025` yeşil;
-`macos-26` işi koşucu bulunamadığı için başlamadan iptal oldu ve yeniden
-koşturulmadı, yani bu commit CI'da macOS'ta doğrulanmadı. Adım 1 bitti: betik `.bench/` altına yazıyor, deneme
+edildi. `c3ae172` ve `6d71dd7` için CI'da `ci`, `latest-go` ve
+`windows-2025` yeşil; `macos-26` işi ikisinde de iptal oldu (ilkinde koşucu
+bulunamadı, ikincisinin gerekçesi okunmadı) ve yeniden koşturulmadı, yani
+bu commit'ler CI'da macOS'ta doğrulanmadı. Adım 1 bitti: betik `.bench/` altına yazıyor, deneme
 satırları orada (`release.sh` `dist/`'i siler). Betik adım 3'ten sonra ücretli yoldan uçtan uca koştu
 (adım 4, `c3ae172`); oturumsuz denetimler (`--check-fixture`, iki görev)
 geçiyor. Sıra:
@@ -132,10 +133,20 @@ geçiyor. Sıra:
      bu hücrelerde kontrol kolu "kayıtsız" değil.
    - `go test ./... 2>&1; git ls-files` gibi, düşen komutun zincirin sonunda
      olmadığı biçimlerde parmak izi son komuta (`git`) yazılıyor ve kayıt
-     bulunmuyor; sonnet'in altı koşusunun dördünde ilk komut bu biçimdeydi.
+     bulunmuyordu; sonnet'in altı koşusunun dördünde ilk komut bu biçimdeydi.
+     **Düzeltildi (ADR-0034):** parmak izi aynı, arama
+     zincirdeki öbür araçları da deniyor. Eski ve yeni ikili dökümlerde
+     karşılaştırıldı: dört kaçak bulunuyor, başka yeni eşleşme yok, hiçbir
+     parmak izi değişmedi. `test.sh`, `crosscheck.sh`, `gitleaks.sh` temiz.
+     Gerçek bir ajan oturumunda denenmedi. Kalan: sürüm (v0.3.4) kararı;
+     yöntem belgesine aletin
+     boyutlandırmadan sonra değiştiğinin yazılması; yeniden boyutlandırma
+     (ücretli) kararı. Kayıt tarafı onarılmadı: zincirden yazılan kayıt hâlâ
+     son halkaya anahtarlanıyor (ADR-0034'te sınır).
 5. `[SEN]` onayıyla sayılacak koşu (84 koşu; koşu başına tavan 0,50 $, en
    kötü durumda 42 $; dokuz koşudan tahmin yaklaşık 3 $, tahmin tavan
-   değil). Adım 4'ün bulguları karara bağlanmadan koşulmaz.
+   değil). Sonnet bulgusu karara bağlanmadan ve zincir düzeltmesi
+   yayımlanıp yöntem belgesine yazılmadan koşulmaz.
 6. Sonuç yayımlanır; README başlığı ancak o zaman değişir.
 
 Bundan bağımsız, veri bekleyenler: bu depoda bir–iki hafta normal çalış

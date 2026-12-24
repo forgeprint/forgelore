@@ -432,3 +432,101 @@ func TestNpmErrorsSeparateByReason(t *testing.T) {
 		t.Errorf("an error with nothing to fall back to has a fallback: %+v", got)
 	}
 }
+
+// TestAChainOffersItsOtherTools: the last link is still the guess, and the
+// rest of the chain is what the lookup tries when the guess finds nothing
+// (ADR-0034). The first four commands are what agents wrote in the sizing
+// runs of 2026-12-24 and in this repository's own sessions; each of them
+// used to be keyed on a tool that printed nothing.
+func TestAChainOffersItsOtherTools(t *testing.T) {
+	cases := []struct {
+		command string
+		want    string
+		why     string
+	}{
+		{"go test ./... 2>&1 | head -60; git ls-files | head -50", "go", "the failure is piped and something is listed after it"},
+		{`go test ./...; echo "exit=$?"`, "go", "the exit status is printed after it"},
+		{"go test ./... && echo ok", "go", "the link that never ran"},
+		{"go test ./... || true", "go", "a failure that was waved through"},
+		{"cd web && npm test ; cd -", "npm", "cd is the last link's, which Sum already has"},
+		{"cd web && npm test ; echo done", "npm cd", "nearest the end first, each once"},
+		{"(cd web && npm test); echo done", "npm cd", "a subshell's parenthesis is not part of the tool"},
+		{"go vet ./... && go test ./...", "", "one tool is one candidate, and Sum already is it"},
+		{"go build ./...", "", "no chain, no alternates"},
+		{`find . -name '*.tmp' -exec rm {} \;`, "", "an escaped semicolon is still find's argument"},
+		{"a; b; c; d; e; f; g", "f e d c", "bounded, because each is a lookup on a path with a deadline"},
+	}
+	for _, c := range cases {
+		if got := strings.Join(chainTools(c.command), " "); got != c.want {
+			t.Errorf("chainTools(%q) = %q, want %q (%s)", c.command, got, c.want, c.why)
+		}
+	}
+}
+
+// TestAlternatesLeaveTheFingerprintAlone is the constraint the whole change
+// was built around: nothing recorded before it may stop matching, so Sum is
+// what it always was and the alternates sit beside it.
+func TestAlternatesLeaveTheFingerprintAlone(t *testing.T) {
+	const output = "./main.go:5:14: undefined: greet\n"
+	plain := Scan("go test ./...", output)
+	if len(plain) != 1 || len(plain[0].Alternates) != 0 {
+		t.Fatalf("a command that names one tool has alternates: %+v", plain)
+	}
+
+	chained := Scan(`go test ./...; echo "exit=$?"`, output)
+	if len(chained) != 1 {
+		t.Fatalf("got %+v", chained)
+	}
+	got := chained[0]
+	if want := sum("echo", "", got.Message); got.Sum != want {
+		t.Errorf("Sum = %s, want the last link's %s: a record keyed on it would stop matching", got.Sum, want)
+	}
+	if len(got.Alternates) != 1 || got.Alternates[0] != plain[0].Sum {
+		t.Errorf("Alternates = %v, want the fingerprint the plain command has, %s", got.Alternates, plain[0].Sum)
+	}
+	if lookups := got.Lookups(); lookups[0] != got.Sum || lookups[len(lookups)-1] != plain[0].Sum {
+		t.Errorf("Lookups = %v, want Sum first and the alternate last", lookups)
+	}
+
+	// What is written down is the key the records are under, and only an
+	// alternate moves it: a fallback match is still written under Sum, as
+	// it was before there were alternates.
+	if key := got.Key(plain[0].Sum); key != plain[0].Sum {
+		t.Errorf("Key(alternate) = %s, want the alternate", key)
+	}
+	if key := got.Key(got.Sum); key != got.Sum {
+		t.Errorf("Key(Sum) = %s, want Sum", key)
+	}
+	if key := got.Key(""); key != got.Sum {
+		t.Errorf("Key of no match = %s, want Sum", key)
+	}
+
+	// An error with a fallback has one under the other tool too.
+	npm := "npm error code E403\nnpm error 403 403 Forbidden - PUT https://registry.npmjs.org/x - Package name triggered spam detection\n"
+	alone := Scan("npm publish", npm)
+	after := Scan("npm publish; echo done", npm)
+	if len(alone) != 1 || len(after) != 1 || alone[0].Fallback == "" {
+		t.Fatalf("no npm fallback to test with: %+v %+v", alone, after)
+	}
+	if want := []string{alone[0].Sum, alone[0].Fallback}; strings.Join(after[0].Alternates, " ") != strings.Join(want, " ") {
+		t.Errorf("Alternates = %v, want %v", after[0].Alternates, want)
+	}
+	if key := after[0].Key(after[0].Fallback); key != after[0].Sum {
+		t.Errorf("Key(fallback) = %s, want Sum", key)
+	}
+	// And when it is the other tool's fallback that matched, what is
+	// written down is still that tool's specific fingerprint (ADR-0030): a
+	// fix proposed under the code alone would be the unspecific record
+	// that decision did away with.
+	if key := after[0].Key(alone[0].Fallback); key != alone[0].Sum {
+		t.Errorf("Key(the alternate's fallback) = %s, want the specific %s", key, alone[0].Sum)
+	}
+
+	// A subshell is the one single-link command with an alternate: Sum
+	// keeps the parenthesis it always had, and the tool is offered beside it.
+	sub := Scan("(go test ./...) 2>&1 | tail -20", output)
+	if len(sub) != 1 || sub[0].Sum != sum("(go", "", sub[0].Message) ||
+		len(sub[0].Alternates) != 1 || sub[0].Alternates[0] != plain[0].Sum {
+		t.Errorf("a subshell: %+v, want Sum under (go and %s beside it", sub, plain[0].Sum)
+	}
+}

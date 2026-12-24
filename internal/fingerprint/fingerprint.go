@@ -40,6 +40,44 @@ type Event struct {
 	// the whole fingerprint before ADR-0030; every record written then is
 	// keyed on it. Empty for every other error.
 	Fallback string
+
+	// Alternates are the fingerprints this diagnostic has under the other
+	// tools the command's chain names, to look up when neither Sum nor
+	// Fallback matches anything (ADR-0034). Sum is keyed on the chain's
+	// last link, which is a guess; these are the other guesses. Empty when
+	// the chain names no other tool, which is every command that is one
+	// link and not a subshell.
+	Alternates []string
+
+	// alternateKeys says, for each of Alternates, which fingerprint to
+	// write down when it is the one that matched. See Key.
+	alternateKeys []string
+}
+
+// Lookups returns every fingerprint to try for this diagnostic, in the order
+// to try them: the first that has records is the answer.
+func (e Event) Lookups() []string {
+	return append([]string{e.Sum, e.Fallback}, e.Alternates...)
+}
+
+// Key returns the fingerprint to write down for this diagnostic once matched
+// is the one that found records.
+//
+// That is Sum, except when an alternate matched. Then Sum is keyed on a tool
+// that did not print the diagnostic, and whatever is written under it — a
+// ledger line, a proposed fix — would be about an error nobody will meet
+// under that key again.
+//
+// It is the specific fingerprint under the tool that matched, also when what
+// matched was that tool's fallback: ADR-0030 keeps the ledger and a proposed
+// fix on the specific key, and a chain does not change that.
+func (e Event) Key(matched string) string {
+	for i, alternate := range e.Alternates {
+		if alternate == matched {
+			return e.alternateKeys[i]
+		}
+	}
+	return e.Sum
 }
 
 // Scan extracts the diagnostics from a command's combined output. The events
@@ -53,6 +91,7 @@ type Event struct {
 // unparsed blob would attach memories to noise.
 func Scan(command, output string) []Event {
 	normalised := NormalizeCommand(command)
+	others := chainTools(command)
 
 	var events []Event
 	seen := make(map[string]bool)
@@ -61,6 +100,15 @@ func Scan(command, output string) []Event {
 		e.Sum = sum(e.Command, e.Code, e.Message)
 		if d.fallback != "" {
 			e.Fallback = sum(e.Command, e.Code, d.fallback)
+		}
+		for _, tool := range others {
+			specific := sum(tool, e.Code, e.Message)
+			e.Alternates = append(e.Alternates, specific)
+			e.alternateKeys = append(e.alternateKeys, specific)
+			if d.fallback != "" {
+				e.Alternates = append(e.Alternates, sum(tool, e.Code, d.fallback))
+				e.alternateKeys = append(e.alternateKeys, specific)
+			}
 		}
 		if seen[e.Sum] {
 			continue

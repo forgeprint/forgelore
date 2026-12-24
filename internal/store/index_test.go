@@ -374,3 +374,48 @@ func touch(t *testing.T) {
 	t.Helper()
 	time.Sleep(10 * time.Millisecond)
 }
+
+// TestByFingerprintsReturnsTheFirstThatMatches: the candidates are a
+// ranking, and the caller is told which one answered, because what it
+// writes down afterwards depends on it (ADR-0034).
+func TestByFingerprintsReturnsTheFirstThatMatches(t *testing.T) {
+	s := New(t.TempDir())
+	first := newRecord(idA, record.ScopeTeam)
+	if _, err := s.Put(first); err != nil {
+		t.Fatalf("Put: %v", err)
+	}
+	second := newRecord(idB, record.ScopeTeam)
+	second.Fingerprint = "1111111111111111"
+	if _, err := s.Put(second); err != nil {
+		t.Fatalf("Put: %v", err)
+	}
+	idx := openIndex(t, s)
+	if _, err := idx.Sync(); err != nil {
+		t.Fatalf("Sync: %v", err)
+	}
+
+	cases := []struct {
+		candidates []string
+		wantID     string
+		wantKey    string
+	}{
+		{[]string{"9f2c4a1e7b3d0856", "1111111111111111"}, idA, "9f2c4a1e7b3d0856"},
+		{[]string{"1111111111111111", "9f2c4a1e7b3d0856"}, idB, "1111111111111111"},
+		{[]string{"0000000000000000", "", "0000000000000000", "1111111111111111"}, idB, "1111111111111111"},
+		{[]string{"0000000000000000", ""}, "", ""},
+		{nil, "", ""},
+	}
+	for _, c := range cases {
+		hits, matched, err := idx.ByFingerprints(c.candidates...)
+		if err != nil {
+			t.Fatalf("ByFingerprints(%v): %v", c.candidates, err)
+		}
+		var id string
+		if len(hits) == 1 {
+			id = hits[0].ID
+		}
+		if id != c.wantID || matched != c.wantKey || len(hits) > 1 {
+			t.Errorf("ByFingerprints(%v) = %+v, %q; want %q under %q", c.candidates, hits, matched, c.wantID, c.wantKey)
+		}
+	}
+}
