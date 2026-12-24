@@ -47,14 +47,14 @@ gerekçe `ilerleme.md`'nin aynı tarihli bölümünde):
 | 17 | Gölge ölçüm: araç çıktısının boyutu deftere | **adım 1–3 bitti** (ADR-0032 ek); kalan `[SEN]` 1–2 hafta kullanım, bu makinede Homebrew'dan kurulu sürümde açık |
 | 18 | Büyük Bash çıktısını kısaltma (yalnız Claude Code) | Faz 17 "değer" demeden başlamaz |
 | 19 | Sıkıştırmadan sonra açık hataları geri verme | adım 1'in yakalaması bitti; adım 2–4 gerçek özetlere bakılmasını bekliyor |
-| 20 | Yayımlanan ölçüm: eşli kıyaslama (ADR-0033) | **adım 1 bitti** (çıktı `.bench/` altında); adım 2'de v0.3.3 yayında, **adım 2 bitti**: v0.3.3 npm, Homebrew tap, Scoop bucket ve MCP Registry'de; sırada adım 3 |
+| 20 | Yayımlanan ölçüm: eşli kıyaslama (ADR-0033) | **adım 1–3 bitti**: çıktı `.bench/` altında; v0.3.3 dağıtıldı; ikinci görev (`generated-stale`) betikte, görev kümesi, modeller ve çift sayısı yöntem belgesinde. Sırada adım 4, `[SEN]` onayıyla (9 ücretli koşu) |
 
 Faz 17–19 2026-12-11'de context-mode incelemesinden eklendi; rakamlar ve
 kaynakları `ilerleme.md`'nin aynı tarihli bölümünde, doğrulanmamış.
 
 ## Açık işler
 
-- **Kayıt sayısı 18** (`ls .forgelore/records | wc -l`).
+- **Kayıt sayısı 20** (`ls .forgelore/records | wc -l`, 23 Aralık).
 - **v0.3.0 yayında.** Mevcut kurulumlarda eski `local/candidates.jsonl` ve oturum durumu
   maskesiz kalabilir; bir sonraki `review` yazımında maskelenir, taşıma
   yok.
@@ -108,16 +108,21 @@ kaynakları `ilerleme.md`'nin aynı tarihli bölümünde, doğrulanmamış.
 **Faz 20** (`plan.md`, ADR-0033; kararlar `ilerleme.md`'nin 2026-12-22
 bölümünde). Sayaç düzeltmesi, yöntem belgesi ve betik main'de ve push
 edildi (CI yeşil). Adım 1 bitti: betik `.bench/` altına yazıyor, deneme
-satırları orada (`release.sh` `dist/`'i siler). Yeni varsayılanla uçtan
-uca koşu yapılmadı. Sıra:
+satırları orada (`release.sh` `dist/`'i siler). Adım 3'ten sonra betik
+ücretli yoldan uçtan uca hiç koşulmadı; oturumsuz denetimler
+(`--check-fixture`, iki görev) geçiyor. Sıra:
 
 2. v0.3.3 (sayaç düzeltmesi; yayındaki v0.3.2 raporda yanlış rakam
    gösteriyordu). Yayında. `manifests.sh v0.3.3` koştu, npm yedi pakette 0.3.3.
    Homebrew tap 0.3.3'te, bu makinede kurulu; Scoop bucket 0.3.3'te
    (Windows'ta denenmedi); MCP Registry 0.3.3. Bitti.
-3. İkinci görev; görev kümesi, modeller (haiku, sonnet) ve çift sayısı
-   (hücre başına 10) yöntem belgesine yazılıp commit edilir.
-4. Boyutlandırma koşuları (9 koşu, tavan 4,50 $), sonra `[SEN]` onayıyla
+3. İkinci görev `generated-stale` (bayat üretilmiş tablo); görev kümesi,
+   modeller (`claude-haiku-5-5`, `claude-sonnet-5-6`), çift sayısı (hücre
+   başına 10) ve raporlama kuralları yöntem belgesinde. Bitti.
+   Doğrulanmayan: ikinci görevin ipuçsuz çözülebildiği, `claude-sonnet-5-6`
+   adını CLI'nin kabul ettiği.
+4. Boyutlandırma: ölçülmemiş üç hücrede birer çift, 9 koşu, tavan 4,50 $;
+   `[SEN]` açık onayı olmadan koşulmaz. Sonra yine `[SEN]` onayıyla
    sayılacak koşu (84 koşu; koşu başına tavan 0,50 $, yani en kötü durumda
    42 $; tavan tahmin değil).
 5. Sonuç yayımlanır; README başlığı ancak o zaman değişir.

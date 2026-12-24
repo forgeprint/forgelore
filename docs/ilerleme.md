@@ -5630,3 +5630,82 @@ main`, koşu 51341472650 (`03df4c2`), altı adım yeşil. Günlük:
 Faz 20 adım 2 bitti. winget'e dokunulmadı (0.3.1 PR'ı hâlâ taslak, Windows
 testlerini bekliyor). Sırada adım 3: ikinci görev ve yöntem belgesinin
 dondurulması.
+
+## 2026-12-23 — Faz 20 adım 3: ikinci görev ve dondurulan yöntem
+
+v0.3.3 dağıtımının notları push edildi (`3bf39c7`); CI 51341837246'da macOS
+işi yine iptal oldu, üç iş yeşil, yeniden başlatılmadı (yalnız notlar).
+
+**Bulgu (plan aşamasında).** Pilotun (`.bench/pilot-haiku-1`) altı kontrol
+koşusundan birinde (çift 2) ajan `grep` ile `.forgelore/records/` altındaki
+kaydı buldu ve cevabı oradan aldı; diğer beşi dosyanın yalnız adını gördü.
+Betiğin sızıntı denetimi yalnız defterdeki `inject` satırına bakıyordu.
+İkinci bulgu: hook'un cevabı stream-json dökümüne hiç düşmüyor (altı
+treatment koşusunda ipucu var, dökümde başlık yok).
+
+**Kullanıcının onayladığı yedi karar** (öneri olarak sunuldu):
+1. İkinci görev bayat üretilmiş tablo.
+2. Kontrol tanımı değişmez (kayıt var, ipucu yok); kaydı kendi okuyan
+   koşular sayılır, raporlanır, rakamlardan çıkarılmaz. Reddedilen: kontrol
+   kolunda kaydı depodan kaldırmak (ölçülen "ipucu" değil "Forgelore
+   var/yok" olurdu, ADR'deki ve defterdeki `control`'den saparak).
+3. İpucu hiç gitmeyen treatment çiftleri rakamlarda kalır.
+4. Ajana ulaşılamayan hücre bütünüyle atılır, baştan koşulur, atılan
+   satırlar yayımlanır.
+5. Boyutlandırma tasarımı bozarsa sayılacak koşudan önce açıklanan bir
+   düzeltme commit'i; sonra değişiklik yok.
+6. Tokenlar kol başına ortanca, türüne göre; karşılaştırılmaz.
+7. Model adları tam: `claude-haiku-5-5`, `claude-sonnet-5-6`.
+
+**`scripts/bench-recall.sh`.** `--task generated-missing|generated-stale`.
+İkinci görev aynı modül: `zz_table.go` eski CSV'den üretilmiş, son commit
+üç kuru (EUR, GBP, TRY) değiştirmiş; `cmd/ledgerd`'deki `TestQuote` yalnız
+sayılarla düşüyor. Kayıt `--- FAIL: TestQuote` parmak izine açıkça
+bağlanıyor, çünkü test hatası dört tanı üretiyor ve `forgelore record
+--error-file` birden fazlasında seçmeyi reddediyor; parmak izi depo
+dışında `recall --json` ile bulunuyor ki şablona defter satırı düşmesin.
+Her koşudan önce görev denetleniyor (düşen çıktı kaydı buluyor, kaydın
+söylediği düzeltme testi geçiriyor); `--check-fixture` orada durur, oturum
+açmaz. Satırlara `task`, `record_read`, `tool_calls` eklendi; özete yarıda
+kesilen, kaydı okuyan ve ajana ulaşılamayan koşular ile token ortancaları.
+`changes.diff`'e koşunun bıraktığı tablo eklendi (git izlemediği için doğru
+çözümün farkı boştu).
+
+**`docs/measurement-method.md`.** İki görev, kontrol kolunun kaydı
+okuyabildiği, alt sınır cümlesi, yeni kurallar ve "The first batch that
+counts" bölümü: görevler, modeller, 10 çift × 4 hücre (84 koşu), 30 tur ve
+0,50 $, boyutlandırma ve hücre atma kuralı.
+
+**Karar 4'ün yazılışı onaylanandan dar.** Atma kuralı satırlardan okunur
+hale getirildi: hücrede 21'den az satır varsa, ya da herhangi bir koşu
+(ısınma dahil) olağan bitmediyse ve hiç araç çağırmadıysa. En az bir araç
+çağırıp sonra düşen koşu, sebebi kota olsa da, başarısız koşu olarak
+kalır. Sebep: betik ajanın çıkış kodunu yutuyor (`|| true`), yani "betik
+durdu" tek başına kotayı yakalamaz. Kullanıcıya raporda söylendi.
+
+**Doğrulanan (hepsi oturumsuz, sıfır maliyet):** `bash -n`;
+`--check-fixture` iki görevde çıkış 0; ilk görevin parmak izi pilotla aynı
+(`ebfe9a8df5102329`), ikincinin `2b9399f86caa548f`. Yakalanmış
+`PostToolUseFailure-1.json` (2.1.337) yüküne görevin çıktısı konup
+`forgelore hook`'a verildi: iki görevde de treatment'ta başlık dönüyor ve
+`inject` yazılıyor, kontrolde çıktı boş ve `control` yazılıyor.
+`SessionStart-1.json` ile hook iki kolda da boş dönüyor, yani kollar
+arasında ipucundan başka fark yok. Yeni satır yazıcı pilotun on iki
+dökümünde eski satırların aynısını üretti, `record_read` yalnız çift 2
+kontrolde 1. `test.sh` (12 paket) ve `gitleaks.sh` temiz.
+
+**Doğrulanmayan:** betiğin ücretli yolu bu değişikliklerden sonra uçtan
+uca koşulmadı; yarıda kesilen ya da kotadan reddedilen gerçek bir koşunun
+satırı hiç görülmedi; hook denetimi elle yapıldı, `--check-fixture`'ın
+parçası değil; ikinci görevin ipuçsuz çözülebildiği; `claude-sonnet-5-6`
+adını CLI'nin kabul ettiği.
+
+Hook denetimi için betiğin temizliği kapatılmış bir kopyası koşuldu; iki
+geçici klasör sistem geçici dizininde kaldı (`tmp.4BUAUBXry4`,
+`tmp.3oLhKxdJFS`), silme komutu güvenlik denetimine takıldı, silinmedi.
+
+`durum.md`'deki kayıt sayısı yeniden ölçüldü.
+
+Sırada adım 4: üç ölçülmemiş hücrede birer çift, 9 koşu, tavan 4,50 $;
+kullanıcının açık onayı olmadan koşulmaz.
+
